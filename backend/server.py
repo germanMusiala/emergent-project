@@ -119,6 +119,20 @@ class UserCarCreate(BaseModel):
     car_model: str
     car_year: str
 
+class Advertisement(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    url: str
+    image: str
+    active: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    heroImage: str = ""
+    primaryColor: str = "#dc2626"
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
