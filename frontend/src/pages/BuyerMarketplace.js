@@ -272,6 +272,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               </div>
             </div>
             <div className="flex items-center gap-3">
+              <Button
+                onClick={() => setShowAISearch(true)}
+                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
+              >
+                🤖 Busca Inteligente
+              </Button>
               {selectedCar && (
                 <Button
                   onClick={() => { setSelectedCar(null); setSelectedCategory(null); fetchAllParts(); }}
