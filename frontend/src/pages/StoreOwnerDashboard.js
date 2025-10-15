@@ -92,12 +92,13 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
       toast.success("Part added successfully! Awaiting approval.");
       setShowAddModal(false);
       setFormData({
+        car_brand: "",
         car_model: "",
         part_type: "",
+        category: "Other",
         title: "",
         description: "",
-        price: "",
-        category: "Other"
+        price: ""
       });
       setImages([]);
       fetchData();
