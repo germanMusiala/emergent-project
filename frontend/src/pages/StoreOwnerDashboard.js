@@ -12,6 +12,8 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
   const [myParts, setMyParts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingPart, setEditingPart] = useState(null);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     car_brand: "",
