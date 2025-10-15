@@ -352,6 +352,141 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         )}
       </main>
 
+      {/* Garage Modal */}
+      <Dialog open={showGarageModal} onOpenChange={setShowGarageModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">🚗 Minha Garagem</DialogTitle>
+          </DialogHeader>
+          
+          {myGarage.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🚗</div>
+              <p className="text-slate-600 mb-6">Adicione seus carros para filtrar peças facilmente</p>
+              <Button onClick={() => { setShowGarageModal(false); setShowAddCar(true); }} className="bg-red-600 hover:bg-red-700">
+                ➕ Adicionar Primeiro Carro
+              </Button>
+            </div>
+          ) : (
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <p className="text-slate-600">Selecione um carro para filtrar as peças</p>
+                <Button onClick={() => { setShowGarageModal(false); setShowAddCar(true); }} variant="outline">
+                  ➕ Adicionar Carro
+                </Button>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                {myGarage.map((car) => (
+                  <Card
+                    key={car.id}
+                    className="p-6 cursor-pointer hover:shadow-lg transition-shadow border-2 hover:border-red-500"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="text-5xl">🚘</div>
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-slate-800">{car.car_name}</h3>
+                        <p className="text-slate-600">{car.car_model}</p>
+                        <p className="text-sm text-slate-500">Ano: {car.car_year}</p>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          onClick={() => {
+                            setSelectedCar(car);
+                            setShowGarageModal(false);
+                            setSelectedCategory(null);
+                            fetchAllParts();
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700 text-white"
+                          size="sm"
+                        >
+                          Ver Peças
+                        </Button>
+                        <Button
+                          onClick={(e) => { e.stopPropagation(); deleteCar(car.id); }}
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          🗑️ Remover
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {selectedCar && (
+                <div className="border-t pt-6">
+                  <h3 className="text-lg font-bold mb-4">Filtrar por Categoria (Opcional):</h3>
+                  <div className="grid grid-cols-4 gap-3">
+                    {CATEGORIES.map((category) => (
+                      <Card
+                        key={category.id}
+                        onClick={() => {
+                          setSelectedCategory(category.id);
+                          setShowGarageModal(false);
+                        }}
+                        className="p-4 cursor-pointer hover:shadow-lg transition-all border-2 hover:border-red-500"
+                      >
+                        <div className="text-center">
+                          <div className="text-4xl mb-2">{category.icon}</div>
+                          <h4 className="text-xs font-bold text-slate-800">{language === "pt" ? category.namePt : category.nameEn}</h4>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Car Modal */}
+      <Dialog open={showAddCar} onOpenChange={setShowAddCar}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Adicionar Novo Carro</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={addCarToGarage} className="space-y-4">
+            <div>
+              <label className="font-medium">Nome do Carro</label>
+              <Input
+                value={carForm.car_name}
+                onChange={(e) => setCarForm({ ...carForm, car_name: e.target.value })}
+                placeholder="Ex: O meu Toyota"
+                className="h-12 mt-2"
+                required
+              />
+            </div>
+            <div>
+              <label className="font-medium">Modelo</label>
+              <Input
+                value={carForm.car_model}
+                onChange={(e) => setCarForm({ ...carForm, car_model: e.target.value })}
+                placeholder="Ex: Toyota Corolla"
+                className="h-12 mt-2"
+                required
+              />
+            </div>
+            <div>
+              <label className="font-medium">Ano</label>
+              <Input
+                value={carForm.car_year}
+                onChange={(e) => setCarForm({ ...carForm, car_year: e.target.value })}
+                placeholder="Ex: 2020"
+                className="h-12 mt-2"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full h-12 bg-red-600 hover:bg-red-700">
+              Adicionar
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {/* Cart Modal */}
       <Dialog open={showCart} onOpenChange={setShowCart}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="cart-modal">
