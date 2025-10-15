@@ -233,12 +233,21 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               </div>
             </div>
             <div className="flex items-center gap-3">
+              {selectedCar && (
+                <Button
+                  onClick={() => { setSelectedCar(null); setSelectedCategory(null); fetchAllParts(); }}
+                  variant="outline"
+                  size="sm"
+                >
+                  ✕ Limpar Filtro
+                </Button>
+              )}
               <Button
-                onClick={() => setSelectedCategory(null)}
+                onClick={() => setShowGarageModal(true)}
                 variant="outline"
-                size="sm"
+                className="bg-blue-50 hover:bg-blue-100 border-blue-300"
               >
-                ← Categorias
+                🚗 Minha Garagem
               </Button>
               <Button
                 onClick={() => setShowCart(true)}
@@ -250,6 +259,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                     {cart.length}
                   </span>
                 )}
+              </Button>
+              <Button onClick={() => setShowOrders(true)} variant="outline">
+                📦 Pedidos
               </Button>
               <Button onClick={toggleLanguage} variant="outline" data-testid="language-toggle-btn">
                 {language === "en" ? "🇵🇹 PT" : "🇬🇧 EN"}
