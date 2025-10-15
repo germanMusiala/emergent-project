@@ -498,10 +498,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                   </div>
                   <Button
                     onClick={() => addToCart(part)}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    className="w-full bg-red-600 hover:bg-red-700 text-white h-12 text-lg"
                     data-testid={`add-to-cart-${part.id}`}
                   >
-                    {t.addToCart}
+                    ➕ Adicionar ao Carrinho
                   </Button>
                 </div>
               </Card>
