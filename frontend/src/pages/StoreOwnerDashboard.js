@@ -14,12 +14,13 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
   const [showAddModal, setShowAddModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
+    car_brand: "",
     car_model: "",
     part_type: "",
+    category: "Other",
     title: "",
     description: "",
-    price: "",
-    category: "Other"
+    price: ""
   });
   const [images, setImages] = useState([]);
   const t = translations[language];
