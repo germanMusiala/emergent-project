@@ -396,6 +396,118 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         )}
       </main>
 
+      {/* AI Problem Search Modal */}
+      <Dialog open={showAISearch} onOpenChange={(open) => { setShowAISearch(open); if (!open) { setAiSuggestions(null); setProblemDescription(""); } }}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">🤖 Busca Inteligente de Peças</DialogTitle>
+          </DialogHeader>
+          
+          {!aiSuggestions ? (
+            <div>
+              <p className="text-slate-600 mb-6">
+                Descreva o problema do seu carro e nossa IA vai sugerir as peças que você pode precisar.
+              </p>
+              
+              <form onSubmit={handleAISearch} className="space-y-4">
+                <div>
+                  <label className="font-medium text-lg mb-2 block">Qual é o problema?</label>
+                  <textarea
+                    value={problemDescription}
+                    onChange={(e) => setProblemDescription(e.target.value)}
+                    placeholder="Ex: O meu carro está a sobreaquecer, o motor está muito quente..."
+                    className="w-full px-4 py-3 border border-slate-300 rounded-md min-h-[120px] text-base"
+                    required
+                    disabled={aiLoading}
+                  />
+                </div>
+                
+                <Button 
+                  type="submit" 
+                  className="w-full h-14 text-lg bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
+                  disabled={aiLoading}
+                >
+                  {aiLoading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Analisando...
+                    </div>
+                  ) : (
+                    "🔍 Analisar Problema"
+                  )}
+                </Button>
+              </form>
+              
+              <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-sm text-yellow-800">
+                  ⚠️ <strong>Importante:</strong> Estas são apenas sugestões. Sempre consulte um mecânico especializado para diagnóstico preciso.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Problem Summary */}
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h3 className="font-bold text-blue-900 mb-2">Problema Identificado:</h3>
+                <p className="text-blue-800">{aiSuggestions.problem_summary || problemDescription}</p>
+              </div>
+              
+              {/* Suggested Parts */}
+              {aiSuggestions.suggested_parts && aiSuggestions.suggested_parts.length > 0 && (
+                <div>
+                  <h3 className="font-bold text-lg text-slate-800 mb-4">Peças Sugeridas:</h3>
+                  <div className="space-y-3">
+                    {aiSuggestions.suggested_parts.map((part, idx) => (
+                      <div key={idx} className="p-4 border border-slate-200 rounded-lg hover:bg-slate-50">
+                        <div className="flex items-start gap-3">
+                          <div className="text-3xl">
+                            {CATEGORIES.find(c => c.id === part.category)?.icon || "🔧"}
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-slate-800">{part.name}</h4>
+                            <p className="text-sm text-slate-600 mt-1">{part.reason}</p>
+                            <span className="inline-block mt-2 px-3 py-1 bg-slate-100 text-slate-700 text-xs rounded-full">
+                              {part.category}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {/* Warning */}
+              <div className="p-5 bg-red-50 border-2 border-red-300 rounded-lg">
+                <p className="text-red-800 font-semibold text-lg mb-2">
+                  ⚠️ AVISO IMPORTANTE
+                </p>
+                <p className="text-red-700">
+                  {aiSuggestions.warning || "Estas são apenas sugestões baseadas na descrição. SEMPRE consulte um mecânico especializado antes de comprar qualquer peça. Um diagnóstico profissional é essencial para garantir a compra correta."}
+                </p>
+              </div>
+              
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => { setAiSuggestions(null); setProblemDescription(""); }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Nova Pesquisa
+                </Button>
+                <Button
+                  onClick={() => { setShowAISearch(false); setAiSuggestions(null); }}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                >
+                  Ver Peças Disponíveis
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* Garage Modal */}
       <Dialog open={showGarageModal} onOpenChange={setShowGarageModal}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
