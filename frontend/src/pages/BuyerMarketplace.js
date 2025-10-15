@@ -839,6 +839,70 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </DialogContent>
       </Dialog>
 
+      {/* Image Gallery Modal */}
+      <Dialog open={showImageGallery} onOpenChange={setShowImageGallery}>
+        <DialogContent className="max-w-6xl max-h-[95vh] p-0 bg-black">
+          <div className="relative">
+            {/* Close button */}
+            <button
+              onClick={() => setShowImageGallery(false)}
+              className="absolute top-4 right-4 z-50 bg-white/90 hover:bg-white rounded-full w-12 h-12 flex items-center justify-center text-black font-bold text-2xl"
+            >
+              ✕
+            </button>
+            
+            {/* Image counter */}
+            <div className="absolute top-4 left-4 z-50 bg-black/70 text-white px-4 py-2 rounded-full font-bold">
+              {currentImageIndex + 1} / {selectedPartImages.length}
+            </div>
+            
+            {/* Main image */}
+            <div className="relative flex items-center justify-center bg-black" style={{ height: '85vh' }}>
+              <img
+                src={selectedPartImages[currentImageIndex]}
+                alt={`Image ${currentImageIndex + 1}`}
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+            
+            {/* Navigation arrows */}
+            {selectedPartImages.length > 1 && (
+              <>
+                <button
+                  onClick={prevImage}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white rounded-full w-16 h-16 flex items-center justify-center text-black font-bold text-3xl shadow-2xl"
+                >
+                  ‹
+                </button>
+                <button
+                  onClick={nextImage}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white rounded-full w-16 h-16 flex items-center justify-center text-black font-bold text-3xl shadow-2xl"
+                >
+                  ›
+                </button>
+              </>
+            )}
+            
+            {/* Thumbnail strip */}
+            <div className="bg-black/90 p-4 overflow-x-auto">
+              <div className="flex gap-3 justify-center">
+                {selectedPartImages.map((img, idx) => (
+                  <img
+                    key={idx}
+                    src={img}
+                    alt={`Thumbnail ${idx + 1}`}
+                    onClick={() => setCurrentImageIndex(idx)}
+                    className={`w-24 h-24 object-cover rounded cursor-pointer border-4 transition-all ${
+                      idx === currentImageIndex ? 'border-red-500 scale-110' : 'border-white/30 hover:border-white/60'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Orders Modal */}
       <Dialog open={showOrders} onOpenChange={setShowOrders}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="orders-modal">
