@@ -538,6 +538,68 @@ async def delete_car_part(
     
     return {"message": "Part deleted successfully"}
 
+@api_router.patch("/car-parts/{part_id}")
+async def update_car_part(
+    part_id: str,
+    price: Optional[float] = Form(None),
+    images: Optional[str] = Form(None),
+    current_user: dict = Depends(get_current_user)
+):
+    # Only allow store owner to edit their own parts
+    part = await db.car_parts.find_one({"id": part_id}, {"_id": 0})
+    
+    if not part:
+        raise HTTPException(status_code=404, detail="Car part not found")
+    
+    if part["store_owner_id"] != current_user["id"]:
+        raise HTTPException(status_code=403, detail="You can only edit your own parts")
+    
+    update_data = {}
+    
+    # Update price if provided
+    if price is not None:
+        update_data["price"] = price
+    
+    # Update images if provided
+    if images:
+        images_list = images.split("|||")
+        
+        # Require minimum 3 images
+        if len(images_list) < 3:
+            raise HTTPException(status_code=400, detail="Mínimo 3 imagens obrigatórias!")
+        
+        # Validate images are same part
+        validation_result = await validate_images_are_same_part(images_list)
+        if not validation_result["is_valid"]:
+            raise HTTPException(status_code=400, detail=f"Imagens rejeitadas: {validation_result['reason']}")
+        
+        # Auto-adjust images
+        adjusted_images = []
+        quality_scores = []
+        
+        for img in images_list:
+            adjusted_img = auto_adjust_image(img)
+            adjusted_images.append(adjusted_img)
+            quality_score = calculate_image_quality(adjusted_img)
+            quality_scores.append(quality_score)
+        
+        avg_quality = sum(quality_scores) / len(quality_scores)
+        
+        update_data["images"] = adjusted_images
+        update_data["quality_score"] = avg_quality
+        update_data["status"] = "approved" if avg_quality >= 0.75 else "pending"
+    
+    if update_data:
+        result = await db.car_parts.update_one(
+            {"id": part_id},
+            {"$set": update_data}
+        )
+        
+        if result.matched_count == 0:
+            raise HTTPException(status_code=404, detail="Car part not found")
+    
+    return {"message": "Part updated successfully"}
+
 # Order Routes
 @api_router.post("/orders", response_model=Order)
 async def create_order(
