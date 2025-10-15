@@ -450,7 +450,7 @@ async def create_car_part(
         title=title,
         description=description,
         price=price,
-        images=images_list,
+        images=adjusted_images,  # Use auto-adjusted images
         category=category,
         quality_score=avg_quality,
         status="approved" if avg_quality >= 0.75 else "pending"  # Auto-approve high quality images
