@@ -362,16 +362,19 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </header>
 
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-24">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <img 
-            src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
-            alt="BANKADA" 
-            className="h-32 w-auto object-contain mx-auto mb-6"
-          />
-          <h2 className="text-6xl font-bold mb-4">Mercado Digital de Peças Auto</h2>
-          <p className="text-2xl text-white/95">Peças Autênticas para o Seu Carro em Angola</p>
+      {/* Hero Section - Advertising Space */}
+      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="bg-white rounded-2xl p-12 shadow-2xl border-4 border-white/30">
+            <div className="text-center">
+              <p className="text-3xl font-bold text-slate-700 mb-3">📢 ESPAÇO PUBLICITÁRIO</p>
+              <p className="text-xl text-slate-600 mb-4">Anuncie a sua empresa automotiva aqui</p>
+              <p className="text-base text-slate-500">Tamanho: 1400x300px | Visibilidade máxima no topo da página</p>
+              <div className="mt-6 inline-block px-8 py-3 bg-red-600 text-white rounded-full font-bold text-lg">
+                Contacte-nos para reservar este espaço
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
