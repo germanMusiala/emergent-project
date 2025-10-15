@@ -308,43 +308,47 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
               </select>
             </div>
             <div>
-              <Label htmlFor="title">{t.title}</Label>
+              <Label htmlFor="title" className="text-base font-semibold">5. Título (Title) *</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Part title"
+                placeholder="Ex: Radiador Alumínio para Toyota Corolla"
                 required
+                className="h-11 mt-2"
                 data-testid="title-input"
               />
             </div>
             <div>
-              <Label htmlFor="description">{t.description}</Label>
+              <Label htmlFor="description" className="text-base font-semibold">6. Descrição (Description) *</Label>
               <textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Detailed description"
+                placeholder="Descreva a peça em detalhe: estado, compatibilidade, garantia, etc."
                 required
-                className="w-full px-3 py-2 border border-slate-300 rounded-md min-h-[100px]"
+                className="w-full px-3 py-2 border border-slate-300 rounded-md min-h-[120px] mt-2"
                 data-testid="description-input"
               />
             </div>
             <div>
-              <Label htmlFor="price">{t.price} (AOA)</Label>
+              <Label htmlFor="price" className="text-base font-semibold">7. Preço (Price) - AOA *</Label>
               <Input
                 id="price"
                 type="number"
                 step="0.01"
+                min="0"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                placeholder="0.00"
+                placeholder="Ex: 15000.00"
                 required
+                className="h-11 mt-2"
                 data-testid="price-input"
               />
             </div>
             <div>
-              <Label htmlFor="images">{t.images}</Label>
+              <Label htmlFor="images" className="text-base font-semibold">8. Imagens (Images) *</Label>
+              <p className="text-sm text-slate-600 mb-2">Carregue fotos claras da peça. Sistema irá ajustar automaticamente.</p>
               <input
                 id="images"
                 type="file"
@@ -354,11 +358,22 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
                 className="w-full px-3 py-2 border border-slate-300 rounded-md"
                 data-testid="images-input"
               />
-              <div className="flex gap-2 mt-2 flex-wrap">
-                {images.map((img, idx) => (
-                  <img key={idx} src={img} alt="Preview" className="w-20 h-20 object-cover rounded" />
-                ))}
-              </div>
+              {images.length > 0 && (
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  {images.map((img, idx) => (
+                    <div key={idx} className="relative">
+                      <img src={img} alt={`Preview ${idx + 1}`} className="w-24 h-24 object-cover rounded border-2 border-slate-300" />
+                      <button
+                        type="button"
+                        onClick={() => setImages(images.filter((_, i) => i !== idx))}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white" data-testid="submit-part-btn">
               {t.addPart}
