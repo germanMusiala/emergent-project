@@ -662,6 +662,91 @@ async def delete_car_from_garage(
     
     return {"message": "Car deleted successfully"}
 
+async def validate_images_are_same_part(images_list: List[str]) -> dict:
+    """
+    Use AI vision to validate that all images show the SAME car part
+    Prevents uploading family photos, different parts, or unrelated images
+    """
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+        
+        api_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not api_key:
+            logging.warning("EMERGENT_LLM_KEY not found, skipping image validation")
+            return {"is_valid": True, "reason": "Validation skipped"}
+        
+        # Prepare images for vision API
+        image_contents = []
+        for img_data in images_list[:5]:  # Limit to 5 images for API efficiency
+            try:
+                # Extract base64 data (remove data:image/...;base64, prefix)
+                if ',' in img_data:
+                    base64_data = img_data.split(',')[1]
+                else:
+                    base64_data = img_data
+                
+                image_contents.append(ImageContent(image_base64=base64_data))
+            except Exception as e:
+                logging.error(f"Error preparing image: {str(e)}")
+                continue
+        
+        if len(image_contents) < 3:
+            return {"is_valid": False, "reason": "Falha ao processar imagens"}
+        
+        # Initialize AI chat with vision model
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"image_validation_{uuid.uuid4()}",
+            system_message="""Você é um especialista em validação de imagens para marketplace de peças automotivas.
+Sua tarefa é verificar se TODAS as imagens mostram a MESMA peça automotiva.
+
+Responda APENAS com JSON:
+{
+  "is_valid": true/false,
+  "reason": "explicação breve em português"
+}
+
+Rejeite se:
+- Imagens mostram pessoas, crianças, família
+- Imagens mostram peças DIFERENTES
+- Imagens não são de peças automotivas
+- Imagens são de objetos não relacionados
+
+Aprove se:
+- Todas mostram a MESMA peça automotiva
+- Apenas ângulos diferentes da mesma peça
+- Todas são fotos reais de peças de carro"""
+        ).with_model("openai", "gpt-4o-mini")
+        
+        # Create validation message
+        user_message = UserMessage(
+            text=f"Analise estas {len(image_contents)} imagens. Elas mostram a MESMA peça automotiva em ângulos diferentes? Ou mostram coisas diferentes (pessoas, peças diferentes, objetos não relacionados)?",
+            file_contents=image_contents
+        )
+        
+        # Get AI validation
+        response = await chat.send_message(user_message)
+        
+        # Parse response
+        import json
+        try:
+            result = json.loads(response)
+            return {
+                "is_valid": result.get("is_valid", False),
+                "reason": result.get("reason", "Imagens não validadas")
+            }
+        except:
+            # If not JSON, check response text
+            if "true" in response.lower() or "sim" in response.lower() or "mesma peça" in response.lower():
+                return {"is_valid": True, "reason": "Validação aprovada"}
+            else:
+                return {"is_valid": False, "reason": "Imagens parecem não ser da mesma peça"}
+                
+    except Exception as e:
+        logging.error(f"Image validation error: {str(e)}")
+        # Don't block upload if validation fails - admin can review
+        return {"is_valid": True, "reason": "Validação automática falhou, será revisado por admin"}
+
 # AI-Powered Problem Search
 @api_router.post("/search/ai-problem")
 async def search_by_problem(problem: str = Form(...)):
