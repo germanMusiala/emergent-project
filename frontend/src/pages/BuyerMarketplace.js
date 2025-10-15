@@ -362,39 +362,16 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </header>
 
-      {/* Hero Section with Smart Search */}
-      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-20">
-        <div className="max-w-5xl mx-auto px-4">
-          <h2 className="text-5xl font-bold mb-4 text-center">Encontre a Peça Perfeita</h2>
-          <p className="text-xl text-white/90 mb-8 text-center">Pesquisa inteligente com IA</p>
-          
-          {/* Smart AI Search Bar */}
-          <div className="relative">
-            <form onSubmit={handleAISearch} className="flex gap-3">
-              <input
-                type="text"
-                value={problemDescription}
-                onChange={(e) => setProblemDescription(e.target.value)}
-                placeholder="Ex: Air filter para Toyota Rush, Radiador para Honda Civic..."
-                className="flex-1 px-6 py-5 rounded-full text-slate-800 text-lg shadow-2xl border-4 border-white/30 focus:outline-none focus:border-white"
-                disabled={aiLoading}
-              />
-              <Button
-                type="submit"
-                className="px-8 py-5 bg-white text-red-600 hover:bg-red-50 rounded-full text-lg font-bold shadow-2xl"
-                disabled={aiLoading}
-              >
-                {aiLoading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-                    Procurando...
-                  </div>
-                ) : (
-                  <>🔍 Buscar</>
-                )}
-              </Button>
-            </form>
-          </div>
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-24">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <img 
+            src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+            alt="BANKADA" 
+            className="h-32 w-auto object-contain mx-auto mb-6"
+          />
+          <h2 className="text-6xl font-bold mb-4">Mercado Digital de Peças Auto</h2>
+          <p className="text-2xl text-white/95">Peças Autênticas para o Seu Carro em Angola</p>
         </div>
       </div>
 
