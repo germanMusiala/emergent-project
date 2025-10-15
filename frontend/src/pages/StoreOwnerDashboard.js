@@ -260,6 +260,24 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
               />
             </div>
             <div>
+              <Label htmlFor="category">Categoria</Label>
+              <select
+                id="category"
+                value={formData.category || "Other"}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-md"
+              >
+                <option value="Cooling">Sistema de Arrefecimento</option>
+                <option value="Engine">Motor</option>
+                <option value="Brakes">Travões</option>
+                <option value="Tires">Pneus</option>
+                <option value="Electrical">Sistema Elétrico</option>
+                <option value="Body">Carroçaria</option>
+                <option value="Maintenance">Kits de Manutenção</option>
+                <option value="Other">Outros</option>
+              </select>
+            </div>
+            <div>
               <Label htmlFor="title">{t.title}</Label>
               <Input
                 id="title"
