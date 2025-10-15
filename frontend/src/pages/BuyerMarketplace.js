@@ -33,6 +33,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [selectedCar, setSelectedCar] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [showAddCar, setShowAddCar] = useState(false);
+  const [showGarageModal, setShowGarageModal] = useState(false);
   const [carForm, setCarForm] = useState({ car_name: "", car_model: "", car_year: "" });
   
   const t = translations[language];
