@@ -362,22 +362,6 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </header>
 
-      {/* Hero Section - Advertising Space */}
-      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-white rounded-2xl p-8 shadow-2xl border-4 border-white/30">
-            <div className="text-center">
-              <p className="text-3xl font-bold text-slate-700 mb-2">📢 ESPAÇO PUBLICITÁRIO</p>
-              <p className="text-xl text-slate-600 mb-3">Anuncie a sua empresa automotiva aqui</p>
-              <p className="text-base text-slate-500">Tamanho: 1400x300px | Visibilidade máxima no topo da página</p>
-              <div className="mt-4 inline-block px-8 py-3 bg-red-600 text-white rounded-full font-bold text-lg">
-                Contacte-nos para reservar este espaço
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Search Bar Section */}
       <div className="bg-white py-6 border-b-2 border-slate-200">
         <div className="max-w-[1600px] mx-auto px-6">
