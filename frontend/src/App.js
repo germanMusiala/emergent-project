@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
 import AdminDashboard from "@/pages/AdminDashboard";
 import StoreOwnerDashboard from "@/pages/StoreOwnerDashboard";
-import BuyerMarketplace from "@/pages/BuyerMarketplace";
+import BuyerMarketplace from "@/pages/BuyerMarketplaceNew";
 import AuthPage from "@/pages/AuthPage";
 import { Toaster } from "@/components/ui/sonner";
 
