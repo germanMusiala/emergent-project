@@ -101,6 +101,20 @@ class Transaction(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     released_at: Optional[str] = None
 
+class UserCar(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    car_name: str
+    car_model: str
+    car_year: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class UserCarCreate(BaseModel):
+    car_name: str
+    car_model: str
+    car_year: str
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
