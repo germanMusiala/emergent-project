@@ -15,20 +15,24 @@ const AdminDashboard = ({ user, onLogout, language, toggleLanguage, token }) => 
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [activeTab]);
 
   const fetchData = async () => {
     try {
-      const [statsRes, partsRes] = await Promise.all([
+      const [statsRes, partsRes, usersRes] = await Promise.all([
         axios.get(`${API}/admin/stats`, {
           headers: { Authorization: `Bearer ${token}` }
         }),
         axios.get(`${API}/car-parts?status=pending`, {
           headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get(`${API}/admin/users`, {
+          headers: { Authorization: `Bearer ${token}` }
         })
       ]);
       setStats(statsRes.data);
       setPendingParts(partsRes.data);
+      setAllUsers(usersRes.data);
     } catch (error) {
       toast.error("Failed to fetch data");
     } finally {
