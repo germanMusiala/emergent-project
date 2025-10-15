@@ -8,7 +8,9 @@ import { API, translations } from "@/App";
 const AdminDashboard = ({ user, onLogout, language, toggleLanguage, token }) => {
   const [stats, setStats] = useState(null);
   const [pendingParts, setPendingParts] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("dashboard"); // dashboard, users, settings
   const t = translations[language];
 
   useEffect(() => {
