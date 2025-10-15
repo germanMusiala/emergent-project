@@ -170,6 +170,12 @@ def calculate_image_quality(image_data: str) -> float:
     except:
         return 0.5
 
+
+# Root Route
+@api_router.get("/")
+async def root():
+    return {"message": "MotorSpare Market API", "status": "active"}
+
 # Authentication Routes
 @api_router.post("/auth/register")
 async def register(user_data: UserRegister):
