@@ -466,10 +466,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         
         {filteredParts.length === 0 ? (
           <div className="text-center py-20">
-            <svg className="w-20 h-20 mx-auto mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p className="text-slate-500 text-lg">No parts found</p>
+            <div className="text-6xl mb-4">😔</div>
+            <p className="text-xl text-slate-600 mb-4">Nenhuma peça disponível nesta categoria para o seu carro</p>
+            <Button onClick={() => setSelectedCategory(null)} className="mt-6 bg-red-600 hover:bg-red-700" variant="outline">
+              Tentar outra categoria
+            </Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
