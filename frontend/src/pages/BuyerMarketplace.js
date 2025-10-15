@@ -57,21 +57,72 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     setFilteredParts(filtered);
   }, [searchQuery, parts]);
 
-  const fetchData = async () => {
+  const fetchGarage = async () => {
     try {
-      const [partsRes, ordersRes] = await Promise.all([
-        axios.get(`${API}/car-parts?status=approved`),
-        axios.get(`${API}/orders`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-      ]);
-      setParts(partsRes.data);
-      setFilteredParts(partsRes.data);
-      setOrders(ordersRes.data);
+      const response = await axios.get(`${API}/garage/cars`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setMyGarage(response.data);
     } catch (error) {
-      toast.error("Failed to fetch data");
+      console.error("Failed to fetch garage");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchParts = async () => {
+    if (!selectedCar || !selectedCategory) return;
+    try {
+      const response = await axios.get(
+        `${API}/car-parts?status=approved&car_model=${encodeURIComponent(selectedCar.car_model)}&category=${selectedCategory}`
+      );
+      setParts(response.data);
+      setFilteredParts(response.data);
+    } catch (error) {
+      toast.error("Erro ao buscar peças");
+    }
+  };
+
+  const fetchOrders = async () => {
+    try {
+      const response = await axios.get(`${API}/orders`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setOrders(response.data);
+    } catch (error) {
+      console.error("Failed to fetch orders");
+    }
+  };
+
+  const addCarToGarage = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/garage/cars`, carForm, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Carro adicionado!");
+      setShowAddCar(false);
+      setCarForm({ car_name: "", car_model: "", car_year: "" });
+      fetchGarage();
+    } catch (error) {
+      toast.error("Erro ao adicionar carro");
+    }
+  };
+
+  const deleteCar = async (carId) => {
+    try {
+      await axios.delete(`${API}/garage/cars/${carId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Carro removido");
+      fetchGarage();
+      if (selectedCar?.id === carId) {
+        setSelectedCar(null);
+        setSelectedCategory(null);
+        setParts([]);
+      }
+    } catch (error) {
+      toast.error("Erro ao remover carro");
     }
   };
 
