@@ -217,22 +217,45 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     
     setAiLoading(true);
     try {
-      const formData = new URLSearchParams();
-      formData.append('problem', problemDescription);
+      // Search actual database for matching parts
+      const searchQuery = problemDescription.toLowerCase();
       
-      const response = await axios.post(`${API}/search/ai-problem`, formData, {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+      // Fetch all approved parts
+      const partsResponse = await axios.get(`${API}/car-parts?status=approved`);
+      const allParts = partsResponse.data;
+      
+      // Smart search: match title, description, part_type, car_brand, car_model
+      const matchedParts = allParts.filter(part => {
+        const searchableText = `${part.title} ${part.description} ${part.part_type} ${part.car_brand || ''} ${part.car_model} ${part.category}`.toLowerCase();
+        return searchableText.includes(searchQuery) ||
+               searchQuery.split(' ').some(word => word.length > 3 && searchableText.includes(word));
       });
       
-      setAiSuggestions(response.data);
+      if (matchedParts.length > 0) {
+        // Show actual products found
+        setParts(matchedParts);
+        setFilteredParts(matchedParts);
+        setSelectedCar(null);
+        setSelectedCategory(null);
+        toast.success(`Encontrados ${matchedParts.length} peças!`);
+        window.scrollTo({ top: 800, behavior: 'smooth' });
+      } else {
+        // No matches, use AI to suggest
+        const formData = new URLSearchParams();
+        formData.append('problem', problemDescription);
+        
+        const response = await axios.post(`${API}/search/ai-problem`, formData, {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" }
+        });
+        
+        setAiSuggestions(response.data);
+        setShowAISearch(true);
+      }
     } catch (error) {
-      toast.error("Erro na pesquisa AI");
-      setAiSuggestions({
-        warning: "Erro ao processar. Consulte um mecânico especializado.",
-        suggested_parts: []
-      });
+      toast.error("Erro na pesquisa");
     } finally {
       setAiLoading(false);
+      setProblemDescription("");
     }
   };
 
