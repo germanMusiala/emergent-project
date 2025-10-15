@@ -61,7 +61,8 @@ class CarPart(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     store_owner_id: str
     store_owner_name: str
-    car_model: str
+    car_brand: str  # e.g., Toyota, Honda, BMW
+    car_model: str  # e.g., Corolla 2020, Civic 2019
     part_type: str
     title: str
     description: str
