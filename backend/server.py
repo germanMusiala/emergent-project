@@ -405,6 +405,47 @@ async def get_transactions(
     transactions = await db.transactions.find(query, {"_id": 0}).to_list(1000)
     return [Transaction(**txn) for txn in transactions]
 
+# Virtual Garage Routes
+@api_router.post("/garage/cars", response_model=UserCar)
+async def add_car_to_garage(
+    car_data: UserCarCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can add cars to garage")
+    
+    user_car = UserCar(
+        user_id=current_user["id"],
+        car_name=car_data.car_name,
+        car_model=car_data.car_model,
+        car_year=car_data.car_year
+    )
+    
+    await db.user_cars.insert_one(user_car.model_dump())
+    return user_car
+
+@api_router.get("/garage/cars", response_model=List[UserCar])
+async def get_garage_cars(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can view garage")
+    
+    cars = await db.user_cars.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    return [UserCar(**car) for car in cars]
+
+@api_router.delete("/garage/cars/{car_id}")
+async def delete_car_from_garage(
+    car_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can delete cars")
+    
+    result = await db.user_cars.delete_one({"id": car_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Car not found")
+    
+    return {"message": "Car deleted successfully"}
+
 # Admin Stats
 @api_router.get("/admin/stats")
 async def get_admin_stats(current_user: dict = Depends(get_current_user)):
