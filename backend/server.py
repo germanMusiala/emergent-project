@@ -949,6 +949,57 @@ async def get_all_users(current_user: dict = Depends(get_current_user)):
     users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
     return [User(**u) for u in users]
 
+# Advertisement Management
+@api_router.get("/admin/advertisements", response_model=List[Advertisement])
+async def get_advertisements(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    ads = await db.advertisements.find({}, {"_id": 0}).to_list(100)
+    return [Advertisement(**ad) for ad in ads]
+
+@api_router.post("/admin/advertisements", response_model=Advertisement)
+async def create_advertisement(ad_data: Advertisement, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    await db.advertisements.insert_one(ad_data.model_dump())
+    return ad_data
+
+@api_router.delete("/admin/advertisements/{ad_id}")
+async def delete_advertisement(ad_id: str, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    result = await db.advertisements.delete_one({"id": ad_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Advertisement not found")
+    
+    return {"message": "Advertisement deleted"}
+
+# Settings Management
+@api_router.get("/admin/settings")
+async def get_settings(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    settings = await db.settings.find_one({}, {"_id": 0})
+    if not settings:
+        return {"heroImage": "", "primaryColor": "#dc2626"}
+    return settings
+
+@api_router.patch("/admin/settings")
+async def update_settings(settings_data: Settings, current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    await db.settings.update_one(
+        {},
+        {"$set": settings_data.model_dump()},
+        upsert=True
+    )
+    return {"message": "Settings updated successfully"}
+
 # Include the router
 app.include_router(api_router)
 
