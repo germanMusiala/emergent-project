@@ -41,6 +41,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   useEffect(() => {
     fetchGarage();
     fetchOrders();
+    fetchAllParts(); // Load all parts by default
   }, []);
   
   useEffect(() => {
