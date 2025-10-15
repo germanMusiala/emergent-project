@@ -256,6 +256,7 @@ async def create_car_part(
         description=description,
         price=price,
         images=images_list,
+        category=category,
         quality_score=avg_quality,
         status="pending" if avg_quality < 0.6 else "approved"
     )
