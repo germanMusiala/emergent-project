@@ -348,8 +348,17 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
               />
             </div>
             <div>
-              <Label htmlFor="images" className="text-base font-semibold">8. Imagens (Images) *</Label>
-              <p className="text-sm text-slate-600 mb-2">Carregue fotos claras da peça. Sistema irá ajustar automaticamente.</p>
+              <Label htmlFor="images" className="text-base font-semibold">8. Imagens (Images) - MÍNIMO 3 FOTOS *</Label>
+              <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 mb-3">
+                <p className="text-sm text-blue-800 font-semibold mb-2">📸 Requisitos de Imagens:</p>
+                <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
+                  <li><strong>Mínimo 3 fotos</strong> em ângulos diferentes</li>
+                  <li>Foto frontal da peça</li>
+                  <li>Foto lateral ou traseira</li>
+                  <li>Foto de detalhe importante</li>
+                  <li>Sistema irá ajustar qualidade automaticamente</li>
+                </ul>
+              </div>
               <input
                 id="images"
                 type="file"
@@ -359,15 +368,23 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
                 className="w-full px-3 py-2 border border-slate-300 rounded-md"
                 data-testid="images-input"
               />
+              <div className="mt-2">
+                <span className={`text-sm font-semibold ${images.length >= 3 ? 'text-green-600' : 'text-red-600'}`}>
+                  {images.length} / 3 imagens (mínimo)
+                </span>
+              </div>
               {images.length > 0 && (
-                <div className="flex gap-2 mt-3 flex-wrap">
+                <div className="grid grid-cols-3 gap-3 mt-3">
                   {images.map((img, idx) => (
                     <div key={idx} className="relative">
-                      <img src={img} alt={`Preview ${idx + 1}`} className="w-24 h-24 object-cover rounded border-2 border-slate-300" />
+                      <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-32 object-cover rounded border-2 border-slate-300" />
+                      <div className="absolute top-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-bold">
+                        Foto {idx + 1}
+                      </div>
                       <button
                         type="button"
                         onClick={() => setImages(images.filter((_, i) => i !== idx))}
-                        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700"
+                        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm hover:bg-red-700 font-bold"
                       >
                         ✕
                       </button>
