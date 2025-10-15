@@ -67,6 +67,7 @@ class CarPart(BaseModel):
     description: str
     price: float
     images: List[str] = []
+    category: str = "Other"  # Cooling, Engine, Brakes, Tires, Electrical, Body, Maintenance, Other
     status: str = "pending"  # pending, approved, rejected
     quality_score: float = 0.0
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
