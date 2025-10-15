@@ -1,52 +1,193 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
+import AdminDashboard from "@/pages/AdminDashboard";
+import StoreOwnerDashboard from "@/pages/StoreOwnerDashboard";
+import BuyerMarketplace from "@/pages/BuyerMarketplace";
+import AuthPage from "@/pages/AuthPage";
+import { Toaster } from "@/components/ui/sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+export const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
+export const translations = {
+  en: {
+    appName: "MotorSpare Market",
+    welcome: "Welcome to MotorSpare Market",
+    login: "Login",
+    register: "Register",
+    logout: "Logout",
+    phone: "Phone Number",
+    password: "Password",
+    name: "Full Name",
+    admin: "Admin",
+    storeOwner: "Store Owner",
+    buyer: "Buyer",
+    dashboard: "Dashboard",
+    marketplace: "Marketplace",
+    myParts: "My Parts",
+    addPart: "Add Part",
+    orders: "Orders",
+    transactions: "Transactions",
+    approve: "Approve",
+    reject: "Reject",
+    pending: "Pending",
+    approved: "Approved",
+    rejected: "Rejected",
+    carModel: "Car Model",
+    partType: "Part Type",
+    title: "Title",
+    description: "Description",
+    price: "Price",
+    images: "Images",
+    quality: "Quality Score",
+    status: "Status",
+    buyNow: "Buy Now",
+    addToCart: "Add to Cart",
+    cart: "Cart",
+    checkout: "Checkout",
+    confirmReceipt: "Confirm Receipt",
+    totalAmount: "Total Amount",
+    held: "Held",
+    released: "Released",
+    earnings: "Earnings",
+    search: "Search"
+  },
+  pt: {
+    appName: "MotorSpare Market",
+    welcome: "Bem-vindo ao MotorSpare Market",
+    login: "Entrar",
+    register: "Registrar",
+    logout: "Sair",
+    phone: "Número de Telefone",
+    password: "Senha",
+    name: "Nome Completo",
+    admin: "Administrador",
+    storeOwner: "Proprietário da Loja",
+    buyer: "Comprador",
+    dashboard: "Painel",
+    marketplace: "Mercado",
+    myParts: "Minhas Peças",
+    addPart: "Adicionar Peça",
+    orders: "Pedidos",
+    transactions: "Transações",
+    approve: "Aprovar",
+    reject: "Rejeitar",
+    pending: "Pendente",
+    approved: "Aprovado",
+    rejected: "Rejeitado",
+    carModel: "Modelo do Carro",
+    partType: "Tipo de Peça",
+    title: "Título",
+    description: "Descrição",
+    price: "Preço",
+    images: "Imagens",
+    quality: "Pontuação de Qualidade",
+    status: "Status",
+    buyNow: "Comprar Agora",
+    addToCart: "Adicionar ao Carrinho",
+    cart: "Carrinho",
+    checkout: "Finalizar Compra",
+    confirmReceipt: "Confirmar Recebimento",
+    totalAmount: "Valor Total",
+    held: "Retido",
+    released: "Liberado",
+    earnings: "Ganhos",
+    search: "Pesquisar"
+  }
 };
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [language, setLanguage] = useState("en");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      if (token) {
+        try {
+          const response = await axios.get(`${API}/auth/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          setUser(response.data);
+          setLanguage(response.data.language_preference || "en");
+        } catch (error) {
+          localStorage.removeItem("token");
+          setToken(null);
+        }
+      }
+      setLoading(false);
+    };
+    checkAuth();
+  }, [token]);
+
+  const handleLogin = (token, userData) => {
+    setToken(token);
+    setUser(userData);
+    localStorage.setItem("token", token);
+    setLanguage(userData.language_preference || "en");
+  };
+
+  const handleLogout = () => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem("token");
+  };
+
+  const toggleLanguage = () => {
+    setLanguage(prev => prev === "en" ? "pt" : "en");
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  const ProtectedRoute = ({ children, allowedRole }) => {
+    if (!user) return <Navigate to="/auth" />;
+    if (allowedRole && user.role !== allowedRole) return <Navigate to="/" />;
+    return children;
+  };
+
   return (
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/auth" element={
+            user ? <Navigate to="/" /> : <AuthPage onLogin={handleLogin} language={language} toggleLanguage={toggleLanguage} />
+          } />
+          
+          <Route path="/admin/*" element={
+            <ProtectedRoute allowedRole="admin">
+              <AdminDashboard user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/store/*" element={
+            <ProtectedRoute allowedRole="store_owner">
+              <StoreOwnerDashboard user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/*" element={
+            user?.role === "buyer" ? (
+              <BuyerMarketplace user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
+            ) : user?.role === "admin" ? (
+              <Navigate to="/admin" />
+            ) : user?.role === "store_owner" ? (
+              <Navigate to="/store" />
+            ) : (
+              <Navigate to="/auth" />
+            )
+          } />
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </div>
   );
 }

@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Form
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,15 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+import jwt
+import base64
+from io import BytesIO
+from PIL import Image
+import hashlib
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +25,386 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = "HS256"
 
-# Create a router with the /api prefix
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# Pydantic Models
+class UserRegister(BaseModel):
+    phone: str
+    password: str
+    name: str
+    role: str  # admin, store_owner, buyer
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class UserLogin(BaseModel):
+    phone: str
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    phone: str
+    name: str
+    role: str
+    approved: bool = True
+    language_preference: str = "en"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class CarPart(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    store_owner_id: str
+    store_owner_name: str
+    car_model: str
+    part_type: str
+    title: str
+    description: str
+    price: float
+    images: List[str] = []
+    status: str = "pending"  # pending, approved, rejected
+    quality_score: float = 0.0
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class CarPartCreate(BaseModel):
+    car_model: str
+    part_type: str
+    title: str
+    description: str
+    price: float
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class Order(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    buyer_id: str
+    buyer_name: str
+    items: List[dict]
+    total_amount: float
+    status: str = "pending"  # pending, confirmed, completed
+    payment_status: str = "held"  # held, released
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    confirmed_at: Optional[str] = None
+
+class Transaction(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    order_id: str
+    store_owner_id: str
+    store_owner_name: str
+    amount: float
+    status: str = "held"  # held, released
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    released_at: Optional[str] = None
+
+# Helper Functions
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_token(user_id: str, role: str) -> str:
+    payload = {
+        "user_id": user_id,
+        "role": role,
+        "exp": datetime.now(timezone.utc) + timedelta(days=7)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def decode_token(token: str) -> dict:
+    try:
+        return jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
+    payload = decode_token(token)
+    user = await db.users.find_one({"id": payload["user_id"]}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+def calculate_image_quality(image_data: str) -> float:
+    """Calculate image quality score based on size and dimensions"""
+    try:
+        image_bytes = base64.b64decode(image_data.split(',')[1])
+        img = Image.open(BytesIO(image_bytes))
+        width, height = img.size
+        
+        # Quality criteria
+        min_dimension = min(width, height)
+        max_dimension = max(width, height)
+        
+        # Score based on resolution
+        if min_dimension < 300:
+            size_score = 0.3
+        elif min_dimension < 600:
+            size_score = 0.6
+        else:
+            size_score = 1.0
+        
+        # Check aspect ratio
+        aspect_ratio = max_dimension / min_dimension
+        if 1.0 <= aspect_ratio <= 2.0:
+            ratio_score = 1.0
+        else:
+            ratio_score = 0.7
+        
+        # File size check (not too small)
+        file_size = len(image_bytes)
+        if file_size < 10000:  # Less than 10KB
+            quality_score = 0.3
+        elif file_size < 50000:  # Less than 50KB
+            quality_score = 0.6
+        else:
+            quality_score = 1.0
+        
+        final_score = (size_score + ratio_score + quality_score) / 3
+        return round(final_score, 2)
+    except:
+        return 0.5
+
+# Authentication Routes
+@api_router.post("/auth/register")
+async def register(user_data: UserRegister):
+    # Check if user exists
+    existing_user = await db.users.find_one({"phone": user_data.phone}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Phone number already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    # Create user
+    user = User(
+        phone=user_data.phone,
+        name=user_data.name,
+        role=user_data.role
+    )
+    user_dict = user.model_dump()
+    user_dict["password_hash"] = hash_password(user_data.password)
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.users.insert_one(user_dict)
+    
+    token = create_token(user.id, user.role)
+    return {"token": token, "user": user.model_dump()}
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login")
+async def login(login_data: UserLogin):
+    user = await db.users.find_one({"phone": login_data.phone}, {"_id": 0})
+    if not user or not verify_password(login_data.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+    token = create_token(user["id"], user["role"])
+    user_obj = User(**user)
+    return {"token": token, "user": user_obj.model_dump()}
 
-# Include the router in the main app
+@api_router.get("/auth/me", response_model=User)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return User(**current_user)
+
+# Car Parts Routes
+@api_router.post("/car-parts", response_model=CarPart)
+async def create_car_part(
+    car_part_data: CarPartCreate,
+    images: str = Form(...),
+    current_user: dict = Depends(get_current_user)
+):
+    if current_user["role"] != "store_owner":
+        raise HTTPException(status_code=403, detail="Only store owners can add car parts")
+    
+    # Parse images and calculate quality
+    images_list = images.split("|||")
+    quality_scores = [calculate_image_quality(img) for img in images_list]
+    avg_quality = sum(quality_scores) / len(quality_scores) if quality_scores else 0.0
+    
+    car_part = CarPart(
+        store_owner_id=current_user["id"],
+        store_owner_name=current_user["name"],
+        car_model=car_part_data.car_model,
+        part_type=car_part_data.part_type,
+        title=car_part_data.title,
+        description=car_part_data.description,
+        price=car_part_data.price,
+        images=images_list,
+        quality_score=avg_quality,
+        status="pending" if avg_quality < 0.6 else "approved"
+    )
+    
+    await db.car_parts.insert_one(car_part.model_dump())
+    return car_part
+
+@api_router.get("/car-parts", response_model=List[CarPart])
+async def get_car_parts(
+    status: Optional[str] = None,
+    car_model: Optional[str] = None,
+    part_type: Optional[str] = None,
+    store_owner_id: Optional[str] = None
+):
+    query = {}
+    if status:
+        query["status"] = status
+    if car_model:
+        query["car_model"] = car_model
+    if part_type:
+        query["part_type"] = part_type
+    if store_owner_id:
+        query["store_owner_id"] = store_owner_id
+    
+    parts = await db.car_parts.find(query, {"_id": 0}).to_list(1000)
+    return [CarPart(**part) for part in parts]
+
+@api_router.patch("/car-parts/{part_id}/status")
+async def update_part_status(
+    part_id: str,
+    status: str,
+    current_user: dict = Depends(get_current_user)
+):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Only admins can update part status")
+    
+    result = await db.car_parts.update_one(
+        {"id": part_id},
+        {"$set": {"status": status}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Car part not found")
+    
+    return {"message": "Status updated successfully"}
+
+# Order Routes
+@api_router.post("/orders", response_model=Order)
+async def create_order(
+    items: List[dict],
+    current_user: dict = Depends(get_current_user)
+):
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can create orders")
+    
+    total_amount = sum(item["price"] * item["quantity"] for item in items)
+    
+    order = Order(
+        buyer_id=current_user["id"],
+        buyer_name=current_user["name"],
+        items=items,
+        total_amount=total_amount
+    )
+    
+    await db.orders.insert_one(order.model_dump())
+    
+    # Create transactions for each store owner
+    store_transactions = {}
+    for item in items:
+        store_id = item["store_owner_id"]
+        if store_id not in store_transactions:
+            store_transactions[store_id] = {
+                "amount": 0.0,
+                "store_owner_name": item["store_owner_name"]
+            }
+        store_transactions[store_id]["amount"] += item["price"] * item["quantity"]
+    
+    for store_id, data in store_transactions.items():
+        transaction = Transaction(
+            order_id=order.id,
+            store_owner_id=store_id,
+            store_owner_name=data["store_owner_name"],
+            amount=data["amount"]
+        )
+        await db.transactions.insert_one(transaction.model_dump())
+    
+    return order
+
+@api_router.get("/orders", response_model=List[Order])
+async def get_orders(
+    buyer_id: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {}
+    if current_user["role"] == "buyer":
+        query["buyer_id"] = current_user["id"]
+    elif buyer_id:
+        query["buyer_id"] = buyer_id
+    
+    orders = await db.orders.find(query, {"_id": 0}).to_list(1000)
+    return [Order(**order) for order in orders]
+
+@api_router.patch("/orders/{order_id}/confirm")
+async def confirm_order(
+    order_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    if order["buyer_id"] != current_user["id"]:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Update order status
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {
+            "status": "confirmed",
+            "payment_status": "released",
+            "confirmed_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    # Release payments to store owners
+    await db.transactions.update_many(
+        {"order_id": order_id},
+        {"$set": {
+            "status": "released",
+            "released_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": "Order confirmed and payments released"}
+
+# Transaction Routes
+@api_router.get("/transactions", response_model=List[Transaction])
+async def get_transactions(
+    store_owner_id: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {}
+    if current_user["role"] == "store_owner":
+        query["store_owner_id"] = current_user["id"]
+    elif store_owner_id:
+        query["store_owner_id"] = store_owner_id
+    
+    transactions = await db.transactions.find(query, {"_id": 0}).to_list(1000)
+    return [Transaction(**txn) for txn in transactions]
+
+# Admin Stats
+@api_router.get("/admin/stats")
+async def get_admin_stats(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    total_users = await db.users.count_documents({})
+    total_parts = await db.car_parts.count_documents({})
+    pending_parts = await db.car_parts.count_documents({"status": "pending"})
+    total_orders = await db.orders.count_documents({})
+    total_transactions = await db.transactions.count_documents({})
+    held_amount = sum([t["amount"] for t in await db.transactions.find({"status": "held"}, {"_id": 0}).to_list(1000)])
+    released_amount = sum([t["amount"] for t in await db.transactions.find({"status": "released"}, {"_id": 0}).to_list(1000)])
+    
+    return {
+        "total_users": total_users,
+        "total_parts": total_parts,
+        "pending_parts": pending_parts,
+        "total_orders": total_orders,
+        "total_transactions": total_transactions,
+        "held_amount": held_amount,
+        "released_amount": released_amount
+    }
+
+# Include the router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +415,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
