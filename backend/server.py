@@ -927,6 +927,14 @@ async def get_admin_stats(current_user: dict = Depends(get_current_user)):
         "released_amount": released_amount
     }
 
+@api_router.get("/admin/users", response_model=List[User])
+async def get_all_users(current_user: dict = Depends(get_current_user)):
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
+    return [User(**u) for u in users]
+
 # Include the router
 app.include_router(api_router)
 
