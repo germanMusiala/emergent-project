@@ -7,6 +7,17 @@ import { toast } from "sonner";
 import axios from "axios";
 import { API, translations } from "@/App";
 
+const CATEGORIES = [
+  { id: "Cooling", namePt: "Sistema de Arrefecimento", nameEn: "Cooling System", icon: "❄️" },
+  { id: "Engine", namePt: "Motor", nameEn: "Engine", icon: "⚙️" },
+  { id: "Brakes", namePt: "Travões", nameEn: "Brakes", icon: "🛑" },
+  { id: "Tires", namePt: "Pneus", nameEn: "Tires & Wheels", icon: "⭕" },
+  { id: "Electrical", namePt: "Sistema Elétrico", nameEn: "Electrical", icon: "⚡" },
+  { id: "Body", namePt: "Carroçaria", nameEn: "Body Parts", icon: "🚗" },
+  { id: "Maintenance", namePt: "Kits de Manutenção", nameEn: "Maintenance Kits", icon: "🔧" },
+  { id: "Other", namePt: "Outros", nameEn: "Other Parts", icon: "📦" }
+];
+
 const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) => {
   const [parts, setParts] = useState([]);
   const [filteredParts, setFilteredParts] = useState([]);
@@ -16,6 +27,14 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [showOrders, setShowOrders] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  
+  // Virtual Garage states
+  const [myGarage, setMyGarage] = useState([]);
+  const [selectedCar, setSelectedCar] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [showAddCar, setShowAddCar] = useState(false);
+  const [carForm, setCarForm] = useState({ car_name: "", car_model: "", car_year: "" });
+  
   const t = translations[language];
 
   useEffect(() => {
