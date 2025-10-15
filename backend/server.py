@@ -430,6 +430,13 @@ async def create_car_part(
     # Parse images, auto-adjust them, and calculate quality
     images_list = images.split("|||")
     
+    # Require minimum 3 images
+    if len(images_list) < 3:
+        raise HTTPException(
+            status_code=400, 
+            detail="Mínimo 3 imagens obrigatórias! Por favor carregue fotos da peça em diferentes ângulos."
+        )
+    
     # Auto-adjust all images for better presentation
     adjusted_images = []
     quality_scores = []
