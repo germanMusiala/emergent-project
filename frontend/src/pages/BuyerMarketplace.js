@@ -283,11 +283,28 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </header>
 
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-16">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <h2 className="text-4xl font-bold mb-3">Peças Autênticas para o Seu Carro</h2>
+          <p className="text-lg text-white/90">Encontre exatamente o que precisa</p>
+        </div>
+      </div>
+
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h2 className="text-2xl font-bold text-slate-800 mb-6">
-          {CATEGORIES.find(c => c.id === selectedCategory)?.icon} {language === "pt" ? CATEGORIES.find(c => c.id === selectedCategory)?.namePt : CATEGORIES.find(c => c.id === selectedCategory)?.nameEn}
-        </h2>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-slate-800">
+            {selectedCar && selectedCategory ? (
+              <span>{CATEGORIES.find(c => c.id === selectedCategory)?.icon} {language === "pt" ? CATEGORIES.find(c => c.id === selectedCategory)?.namePt : CATEGORIES.find(c => c.id === selectedCategory)?.nameEn}</span>
+            ) : selectedCar ? (
+              <span>🚗 Peças para {selectedCar.car_model}</span>
+            ) : (
+              <span>📦 Todas as Peças Disponíveis</span>
+            )}
+          </h2>
+          <p className="text-slate-600">{filteredParts.length} peças encontradas</p>
+        </div>
         
         {filteredParts.length === 0 ? (
           <div className="text-center py-20">
