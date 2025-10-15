@@ -337,7 +337,7 @@ async def create_car_part(
         images=images_list,
         category=category,
         quality_score=avg_quality,
-        status="pending" if avg_quality < 0.6 else "approved"
+        status="approved" if avg_quality >= 0.75 else "pending"  # Auto-approve high quality images
     )
     
     await db.car_parts.insert_one(car_part.model_dump())
