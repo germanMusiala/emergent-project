@@ -70,12 +70,13 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
     try {
       const imagesString = images.join("|||");
       const formDataToSend = new URLSearchParams();
+      formDataToSend.append('car_brand', formData.car_brand);
       formDataToSend.append('car_model', formData.car_model);
       formDataToSend.append('part_type', formData.part_type);
+      formDataToSend.append('category', formData.category || 'Other');
       formDataToSend.append('title', formData.title);
       formDataToSend.append('description', formData.description);
       formDataToSend.append('price', formData.price);
-      formDataToSend.append('category', formData.category || 'Other');
       formDataToSend.append('images', imagesString);
       
       await axios.post(
