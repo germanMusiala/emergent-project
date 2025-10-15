@@ -72,6 +72,16 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     }
   };
 
+  const fetchAllParts = async () => {
+    try {
+      const response = await axios.get(`${API}/car-parts?status=approved`);
+      setParts(response.data);
+      setFilteredParts(response.data);
+    } catch (error) {
+      toast.error("Erro ao buscar peças");
+    }
+  };
+
   const fetchParts = async () => {
     if (!selectedCar || !selectedCategory) return;
     try {
