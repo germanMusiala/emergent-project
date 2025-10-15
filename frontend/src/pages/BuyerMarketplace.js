@@ -211,6 +211,31 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     }
   };
 
+  const handleAISearch = async (e) => {
+    e.preventDefault();
+    if (!problemDescription.trim()) return;
+    
+    setAiLoading(true);
+    try {
+      const formData = new URLSearchParams();
+      formData.append('problem', problemDescription);
+      
+      const response = await axios.post(`${API}/search/ai-problem`, formData, {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+      });
+      
+      setAiSuggestions(response.data);
+    } catch (error) {
+      toast.error("Erro na pesquisa AI");
+      setAiSuggestions({
+        warning: "Erro ao processar. Consulte um mecânico especializado.",
+        suggested_parts: []
+      });
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
   if (loading) {
