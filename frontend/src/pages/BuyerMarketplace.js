@@ -424,7 +424,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               />
               <div>
                 <h1 className="text-xl font-bold text-slate-800">{t.appName}</h1>
-                <p className="text-xs text-slate-600">{user.name}</p>
+                <p className="text-xs text-slate-600">{selectedCar?.car_name} • {CATEGORIES.find(c => c.id === selectedCategory)?.[language === "pt" ? "namePt" : "nameEn"]}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
