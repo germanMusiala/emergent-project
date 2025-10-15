@@ -13,8 +13,8 @@ export const API = `${BACKEND_URL}/api`;
 
 export const translations = {
   en: {
-    appName: "MotorSpare Market",
-    welcome: "Welcome to MotorSpare Market",
+    appName: "BANKADA",
+    welcome: "Welcome to BANKADA",
     login: "Login",
     register: "Register",
     logout: "Logout",
