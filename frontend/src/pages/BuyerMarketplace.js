@@ -375,6 +375,52 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </div>
 
+      {/* Search Bar & Advertising Section */}
+      <div className="bg-white py-12 border-b-2 border-slate-200">
+        <div className="max-w-[1600px] mx-auto px-6">
+          {/* Smart AI Search Bar */}
+          <div className="max-w-4xl mx-auto mb-12">
+            <h3 className="text-2xl font-bold text-slate-800 mb-4 text-center">🤖 Busca Inteligente de Peças</h3>
+            <form onSubmit={handleAISearch} className="flex gap-3">
+              <input
+                type="text"
+                value={problemDescription}
+                onChange={(e) => setProblemDescription(e.target.value)}
+                placeholder="Descreva o problema: 'O meu carro está a sobreaquecer', 'Motor faz barulho'..."
+                className="flex-1 px-6 py-4 rounded-xl text-slate-800 text-lg shadow-lg border-2 border-slate-300 focus:outline-none focus:border-red-500"
+                disabled={aiLoading}
+              />
+              <Button
+                type="submit"
+                className="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-xl text-lg font-bold shadow-lg"
+                disabled={aiLoading}
+              >
+                {aiLoading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    A analisar...
+                  </div>
+                ) : (
+                  <>🔍 Analisar Problema</>
+                )}
+              </Button>
+            </form>
+            <p className="text-sm text-slate-600 mt-3 text-center">
+              💡 IA analisa o problema e recomenda soluções + peças necessárias
+            </p>
+          </div>
+
+          {/* Advertising Space */}
+          <div className="bg-gradient-to-r from-slate-100 to-slate-50 rounded-2xl p-8 mb-12 border-2 border-dashed border-slate-300">
+            <div className="text-center">
+              <p className="text-lg font-bold text-slate-700 mb-2">📢 ESPAÇO PUBLICITÁRIO</p>
+              <p className="text-slate-600">Anuncie aqui a sua empresa automotiva</p>
+              <p className="text-sm text-slate-500 mt-2">Tamanho: 1500x200px | Contacte-nos para reservar</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Category Navigation */}
       <div className="bg-white py-12 border-b-4 border-slate-200">
         <div className="max-w-[1600px] mx-auto px-6">
