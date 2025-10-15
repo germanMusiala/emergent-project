@@ -517,6 +517,27 @@ async def update_part_status(
     
     return {"message": "Status updated successfully"}
 
+@api_router.delete("/car-parts/{part_id}")
+async def delete_car_part(
+    part_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    # Only allow store owner to delete their own parts or admin
+    part = await db.car_parts.find_one({"id": part_id}, {"_id": 0})
+    
+    if not part:
+        raise HTTPException(status_code=404, detail="Car part not found")
+    
+    if current_user["role"] != "admin" and part["store_owner_id"] != current_user["id"]:
+        raise HTTPException(status_code=403, detail="You can only delete your own parts")
+    
+    result = await db.car_parts.delete_one({"id": part_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Car part not found")
+    
+    return {"message": "Part deleted successfully"}
+
 # Order Routes
 @api_router.post("/orders", response_model=Order)
 async def create_order(
