@@ -317,30 +317,34 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
             {filteredParts.map((part) => (
-              <Card key={part.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 card-hover" data-testid={`part-card-${part.id}`}>
-                <div className="relative h-56 overflow-hidden">
+              <Card key={part.id} className="overflow-hidden hover:shadow-2xl transition-all duration-300 card-hover border-2 hover:border-red-500" data-testid={`part-card-${part.id}`}>
+                <div className="relative h-72 overflow-hidden bg-slate-100">
                   <img
-                    src={part.images[0] || "https://via.placeholder.com/300"}
+                    src={part.images[0] || "https://via.placeholder.com/400"}
                     alt={part.title}
                     className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
                   />
-                  <div className="absolute top-3 right-3">
-                    <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold">
-                      {part.price} AOA
-                    </div>
+                  <div className="absolute top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-full font-bold text-lg shadow-lg">
+                    {part.price} AOA
+                  </div>
+                  <div className="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-xs">
+                    {part.category || part.part_type}
                   </div>
                 </div>
-                <div className="p-4">
-                  <h3 className="font-bold text-slate-800 mb-2 line-clamp-1">{part.title}</h3>
-                  <p className="text-sm text-slate-600 mb-3 line-clamp-2">{part.description}</p>
-                  <div className="text-xs text-slate-500 space-y-1 mb-4">
-                    <p><strong>{t.carModel}:</strong> {part.car_model}</p>
-                    <p><strong>{t.partType}:</strong> {part.part_type}</p>
-                    <p><strong>Seller:</strong> {part.store_owner_name}</p>
+                <div className="p-5">
+                  <h3 className="font-bold text-xl mb-2 text-slate-800 line-clamp-2 min-h-[3.5rem]">{part.title}</h3>
+                  <p className="text-sm text-slate-600 mb-4 line-clamp-3 min-h-[4rem]">{part.description}</p>
+                  <div className="text-sm text-slate-600 space-y-2 mb-5 bg-slate-50 p-3 rounded-lg">
+                    <p className="flex items-center gap-2">
+                      <span className="font-semibold">🚗 Modelo:</span> {part.car_model}
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <span className="font-semibold">🏪 Vendedor:</span> {part.store_owner_name}
+                    </p>
                   </div>
                   <Button
                     onClick={() => addToCart(part)}
-                    className="w-full bg-red-600 hover:bg-red-700 text-white h-12 text-lg"
+                    className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white h-14 text-lg font-semibold shadow-lg"
                     data-testid={`add-to-cart-${part.id}`}
                   >
                     ➕ Adicionar ao Carrinho
