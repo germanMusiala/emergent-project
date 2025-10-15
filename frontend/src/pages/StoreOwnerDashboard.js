@@ -195,13 +195,33 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
                       <h3 className="font-semibold text-slate-800">{part.title}</h3>
                       <span className={`badge badge-${part.status}`}>{t[part.status]}</span>
                     </div>
-                    <p className="text-sm text-slate-600 mb-3">{part.description}</p>
-                    <div className="text-sm text-slate-600 space-y-1">
+                    <p className="text-sm text-slate-600 mb-3 line-clamp-2">{part.description}</p>
+                    <div className="text-sm text-slate-600 space-y-1 mb-3">
                       <p><strong>Marca:</strong> {part.car_brand || 'N/A'}</p>
                       <p><strong>Modelo:</strong> {part.car_model}</p>
                       <p><strong>Tipo:</strong> {part.part_type}</p>
                       <p className="text-lg font-bold text-blue-600 mt-2">{part.price} AOA</p>
                     </div>
+                    <Button
+                      onClick={async () => {
+                        if (window.confirm('Tem certeza que deseja excluir esta peça?')) {
+                          try {
+                            await axios.delete(`${API}/car-parts/${part.id}`, {
+                              headers: { Authorization: `Bearer ${token}` }
+                            });
+                            toast.success("Peça excluída com sucesso!");
+                            fetchData();
+                          } catch (error) {
+                            toast.error("Erro ao excluir peça");
+                          }
+                        }
+                      }}
+                      variant="outline"
+                      className="w-full text-red-600 hover:text-red-700 border-red-300"
+                      size="sm"
+                    >
+                      🗑️ Excluir Peça
+                    </Button>
                   </div>
                 </Card>
               ))}
