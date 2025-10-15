@@ -9,8 +9,10 @@ const AdminDashboard = ({ user, onLogout, language, toggleLanguage, token }) => 
   const [stats, setStats] = useState(null);
   const [pendingParts, setPendingParts] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
+  const [advertisements, setAdvertisements] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("dashboard"); // dashboard, users, settings
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [adForm, setAdForm] = useState({ title: "", url: "", image: "" });
   const t = translations[language];
 
   useEffect(() => {
