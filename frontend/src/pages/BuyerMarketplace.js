@@ -180,7 +180,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       </header>
 
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20 overflow-hidden">
+      <div className="relative bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-20 overflow-hidden">
         <div className="absolute inset-0 opacity-20">
           <img
             src="https://images.unsplash.com/photo-1567789884554-0b844b597180?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxhdXRvbW90aXZlfGVufDB8fHx8MTc2MDUxODQ3OHww&ixlib=rb-4.1.0&q=85"
@@ -189,8 +189,15 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Quality Car Parts for Angola</h2>
-          <p className="text-xl text-blue-100 mb-8">Find authentic parts from trusted sellers</p>
+          <div className="flex items-center justify-center mb-6">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA Logo" 
+              className="h-32 w-auto object-contain"
+            />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">Mercado Digital de Peças Auto em Angola</h2>
+          <p className="text-xl text-white/90 mb-8">Encontre peças autênticas de vendedores confiáveis</p>
         </div>
       </div>
 
