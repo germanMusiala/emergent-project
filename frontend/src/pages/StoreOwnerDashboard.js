@@ -197,8 +197,9 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
                     </div>
                     <p className="text-sm text-slate-600 mb-3">{part.description}</p>
                     <div className="text-sm text-slate-600 space-y-1">
-                      <p><strong>{t.carModel}:</strong> {part.car_model}</p>
-                      <p><strong>{t.partType}:</strong> {part.part_type}</p>
+                      <p><strong>Marca:</strong> {part.car_brand || 'N/A'}</p>
+                      <p><strong>Modelo:</strong> {part.car_model}</p>
+                      <p><strong>Tipo:</strong> {part.part_type}</p>
                       <p className="text-lg font-bold text-blue-600 mt-2">{part.price} AOA</p>
                     </div>
                   </div>
