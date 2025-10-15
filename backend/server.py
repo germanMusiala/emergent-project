@@ -74,12 +74,13 @@ class CarPart(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class CarPartCreate(BaseModel):
+    car_brand: str
     car_model: str
     part_type: str
+    category: str
     title: str
     description: str
     price: float
-    category: str = "Other"
 
 class Order(BaseModel):
     model_config = ConfigDict(extra="ignore")
