@@ -437,6 +437,14 @@ async def create_car_part(
             detail="Mínimo 3 imagens obrigatórias! Por favor carregue fotos da peça em diferentes ângulos."
         )
     
+    # AI-powered validation: Check if all images are of the SAME car part
+    validation_result = await validate_images_are_same_part(images_list)
+    if not validation_result["is_valid"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Imagens rejeitadas: {validation_result['reason']}. Carregue apenas fotos da mesma peça automotiva."
+        )
+    
     # Auto-adjust all images for better presentation
     adjusted_images = []
     quality_scores = []
