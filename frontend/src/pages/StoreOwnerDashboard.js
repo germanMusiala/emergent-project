@@ -18,7 +18,8 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
     part_type: "",
     title: "",
     description: "",
-    price: ""
+    price: "",
+    category: "Other"
   });
   const [images, setImages] = useState([]);
   const t = translations[language];
