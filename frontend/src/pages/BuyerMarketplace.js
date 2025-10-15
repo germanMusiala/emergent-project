@@ -429,20 +429,19 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             </div>
             <div className="flex items-center gap-3">
               <Button
-                onClick={() => setShowOrders(true)}
+                onClick={() => setSelectedCategory(null)}
                 variant="outline"
-                data-testid="view-orders-btn"
+                size="sm"
               >
-                {t.orders}
+                ← Categorias
               </Button>
               <Button
                 onClick={() => setShowCart(true)}
-                className="relative bg-blue-600 hover:bg-blue-700 text-white"
+                className="relative bg-red-600 hover:bg-red-700 text-white"
                 data-testid="cart-btn"
               >
-                {t.cart}
-                {cart.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center">
+                🛒 {cart.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-yellow-500 text-black text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">
                     {cart.length}
                   </span>
                 )}
@@ -451,7 +450,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 {language === "en" ? "🇵🇹 PT" : "🇬🇧 EN"}
               </Button>
               <Button onClick={onLogout} variant="outline" className="text-red-600 hover:text-red-700" data-testid="logout-btn">
-                {t.logout}
+                Sair
               </Button>
             </div>
           </div>
