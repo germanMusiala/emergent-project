@@ -412,15 +412,6 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               💡 IA analisa o problema e recomenda soluções + peças necessárias
             </p>
           </div>
-
-          {/* Advertising Space */}
-          <div className="bg-gradient-to-r from-slate-100 to-slate-50 rounded-2xl p-8 mb-12 border-2 border-dashed border-slate-300">
-            <div className="text-center">
-              <p className="text-lg font-bold text-slate-700 mb-2">📢 ESPAÇO PUBLICITÁRIO</p>
-              <p className="text-slate-600">Anuncie aqui a sua empresa automotiva</p>
-              <p className="text-sm text-slate-500 mt-2">Tamanho: 1500x200px | Contacte-nos para reservar</p>
-            </div>
-          </div>
         </div>
       </div>
 
