@@ -235,6 +235,7 @@ async def create_car_part(
     description: str = Form(...),
     price: float = Form(...),
     images: str = Form(...),
+    category: str = Form(default="Other"),
     current_user: dict = Depends(get_current_user)
 ):
     if current_user["role"] != "store_owner":
