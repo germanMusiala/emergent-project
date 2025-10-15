@@ -1,0 +1,374 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "sonner";
+import axios from "axios";
+import { API, translations } from "@/App";
+
+const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) => {
+  const [parts, setParts] = useState([]);
+  const [filteredParts, setFilteredParts] = useState([]);
+  const [cart, setCart] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [showCart, setShowCart] = useState(false);
+  const [showOrders, setShowOrders] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const t = translations[language];
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const filtered = parts.filter(part => 
+      part.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      part.car_model.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      part.part_type.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setFilteredParts(filtered);
+  }, [searchQuery, parts]);
+
+  const fetchData = async () => {
+    try {
+      const [partsRes, ordersRes] = await Promise.all([
+        axios.get(`${API}/car-parts?status=approved`),
+        axios.get(`${API}/orders`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ]);
+      setParts(partsRes.data);
+      setFilteredParts(partsRes.data);
+      setOrders(ordersRes.data);
+    } catch (error) {
+      toast.error("Failed to fetch data");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const addToCart = (part) => {
+    const existing = cart.find(item => item.id === part.id);
+    if (existing) {
+      setCart(cart.map(item => 
+        item.id === part.id ? { ...item, quantity: item.quantity + 1 } : item
+      ));
+    } else {
+      setCart([...cart, { ...part, quantity: 1 }]);
+    }
+    toast.success("Added to cart!");
+  };
+
+  const removeFromCart = (partId) => {
+    setCart(cart.filter(item => item.id !== partId));
+  };
+
+  const updateQuantity = (partId, delta) => {
+    setCart(cart.map(item => {
+      if (item.id === partId) {
+        const newQuantity = item.quantity + delta;
+        return newQuantity > 0 ? { ...item, quantity: newQuantity } : item;
+      }
+      return item;
+    }).filter(item => item.quantity > 0));
+  };
+
+  const handleCheckout = async () => {
+    if (cart.length === 0) {
+      toast.error("Cart is empty");
+      return;
+    }
+
+    try {
+      const items = cart.map(item => ({
+        part_id: item.id,
+        title: item.title,
+        price: item.price,
+        quantity: item.quantity,
+        store_owner_id: item.store_owner_id,
+        store_owner_name: item.store_owner_name
+      }));
+
+      await axios.post(`${API}/orders`, items, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      toast.success("Order placed successfully!");
+      setCart([]);
+      setShowCart(false);
+      fetchData();
+    } catch (error) {
+      toast.error("Failed to place order");
+    }
+  };
+
+  const confirmOrder = async (orderId) => {
+    try {
+      await axios.patch(`${API}/orders/${orderId}/confirm`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Order confirmed! Payment released to store owner.");
+      fetchData();
+    } catch (error) {
+      toast.error("Failed to confirm order");
+    }
+  };
+
+  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      {/* Header */}
+      <header className="bg-white shadow-md border-b sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-800">{t.appName}</h1>
+              <p className="text-sm text-slate-600">{user.name}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={() => setShowOrders(true)}
+                variant="outline"
+                data-testid="view-orders-btn"
+              >
+                {t.orders}
+              </Button>
+              <Button
+                onClick={() => setShowCart(true)}
+                className="relative bg-blue-600 hover:bg-blue-700 text-white"
+                data-testid="cart-btn"
+              >
+                {t.cart}
+                {cart.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center">
+                    {cart.length}
+                  </span>
+                )}
+              </Button>
+              <Button onClick={toggleLanguage} variant="outline" data-testid="language-toggle-btn">
+                {language === "en" ? "🇵🇹 PT" : "🇬🇧 EN"}
+              </Button>
+              <Button onClick={onLogout} variant="outline" className="text-red-600 hover:text-red-700" data-testid="logout-btn">
+                {t.logout}
+              </Button>
+            </div>
+          </div>
+
+          {/* Search Bar */}
+          <div className="mt-4">
+            <Input
+              type="search"
+              placeholder={`${t.search} car parts...`}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="max-w-2xl"
+              data-testid="search-input"
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <div className="relative bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20 overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <img
+            src="https://images.unsplash.com/photo-1567789884554-0b844b597180?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxhdXRvbW90aXZlfGVufDB8fHx8MTc2MDUxODQ3OHww&ixlib=rb-4.1.0&q=85"
+            alt="Hero"
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">Quality Car Parts for Angola</h2>
+          <p className="text-xl text-blue-100 mb-8">Find authentic parts from trusted sellers</p>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 className="text-2xl font-bold text-slate-800 mb-6">Available Parts</h2>
+        
+        {filteredParts.length === 0 ? (
+          <div className="text-center py-20">
+            <svg className="w-20 h-20 mx-auto mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p className="text-slate-500 text-lg">No parts found</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredParts.map((part) => (
+              <Card key={part.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 card-hover" data-testid={`part-card-${part.id}`}>
+                <div className="relative h-56 overflow-hidden">
+                  <img
+                    src={part.images[0] || "https://via.placeholder.com/300"}
+                    alt={part.title}
+                    className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                  />
+                  <div className="absolute top-3 right-3">
+                    <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold">
+                      {part.price} AOA
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <h3 className="font-bold text-slate-800 mb-2 line-clamp-1">{part.title}</h3>
+                  <p className="text-sm text-slate-600 mb-3 line-clamp-2">{part.description}</p>
+                  <div className="text-xs text-slate-500 space-y-1 mb-4">
+                    <p><strong>{t.carModel}:</strong> {part.car_model}</p>
+                    <p><strong>{t.partType}:</strong> {part.part_type}</p>
+                    <p><strong>Seller:</strong> {part.store_owner_name}</p>
+                  </div>
+                  <Button
+                    onClick={() => addToCart(part)}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    data-testid={`add-to-cart-${part.id}`}
+                  >
+                    {t.addToCart}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* Cart Modal */}
+      <Dialog open={showCart} onOpenChange={setShowCart}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="cart-modal">
+          <DialogHeader>
+            <DialogTitle>{t.cart}</DialogTitle>
+          </DialogHeader>
+          
+          {cart.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-slate-500">Your cart is empty</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {cart.map((item) => (
+                <div key={item.id} className="flex items-center gap-4 p-4 border border-slate-200 rounded-lg" data-testid={`cart-item-${item.id}`}>
+                  <img
+                    src={item.images[0] || "https://via.placeholder.com/80"}
+                    alt={item.title}
+                    className="w-20 h-20 object-cover rounded"
+                  />
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-slate-800">{item.title}</h3>
+                    <p className="text-sm text-slate-600">{item.car_model}</p>
+                    <p className="font-bold text-blue-600 mt-1">{item.price} AOA</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => updateQuantity(item.id, -1)}
+                      data-testid={`decrease-qty-${item.id}`}
+                    >
+                      -
+                    </Button>
+                    <span className="w-8 text-center font-semibold">{item.quantity}</span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => updateQuantity(item.id, 1)}
+                      data-testid={`increase-qty-${item.id}`}
+                    >
+                      +
+                    </Button>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-red-600"
+                    onClick={() => removeFromCart(item.id)}
+                    data-testid={`remove-item-${item.id}`}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ))}
+              
+              <div className="border-t pt-4 mt-4">
+                <div className="flex justify-between items-center text-xl font-bold mb-4">
+                  <span>{t.totalAmount}:</span>
+                  <span className="text-blue-600">{cartTotal.toFixed(2)} AOA</span>
+                </div>
+                <Button
+                  onClick={handleCheckout}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-lg"
+                  data-testid="checkout-btn"
+                >
+                  {t.checkout}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Orders Modal */}
+      <Dialog open={showOrders} onOpenChange={setShowOrders}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="orders-modal">
+          <DialogHeader>
+            <DialogTitle>{t.orders}</DialogTitle>
+          </DialogHeader>
+          
+          {orders.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-slate-500">No orders yet</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {orders.map((order) => (
+                <Card key={order.id} className="p-4" data-testid={`order-${order.id}`}>
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <p className="text-sm text-slate-500">Order ID: {order.id.slice(0, 8)}...</p>
+                      <p className="text-sm text-slate-500">{new Date(order.created_at).toLocaleString()}</p>
+                    </div>
+                    <div className="text-right">
+                      <span className={`badge badge-${order.status}`}>{t[order.status]}</span>
+                      <p className="font-bold text-lg text-blue-600 mt-1">{order.total_amount.toFixed(2)} AOA</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2 mb-4">
+                    {order.items.map((item, idx) => (
+                      <div key={idx} className="text-sm text-slate-600 flex justify-between">
+                        <span>{item.title} x{item.quantity}</span>
+                        <span className="font-semibold">{(item.price * item.quantity).toFixed(2)} AOA</span>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {order.status === "pending" && (
+                    <Button
+                      onClick={() => confirmOrder(order.id)}
+                      className="w-full bg-green-600 hover:bg-green-700 text-white"
+                      data-testid={`confirm-order-${order.id}`}
+                    >
+                      {t.confirmReceipt}
+                    </Button>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default BuyerMarketplace;
