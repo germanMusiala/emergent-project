@@ -215,7 +215,11 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 # Car Parts Routes
 @api_router.post("/car-parts", response_model=CarPart)
 async def create_car_part(
-    car_part_data: CarPartCreate,
+    car_model: str = Form(...),
+    part_type: str = Form(...),
+    title: str = Form(...),
+    description: str = Form(...),
+    price: float = Form(...),
     images: str = Form(...),
     current_user: dict = Depends(get_current_user)
 ):
@@ -230,11 +234,11 @@ async def create_car_part(
     car_part = CarPart(
         store_owner_id=current_user["id"],
         store_owner_name=current_user["name"],
-        car_model=car_part_data.car_model,
-        part_type=car_part_data.part_type,
-        title=car_part_data.title,
-        description=car_part_data.description,
-        price=car_part_data.price,
+        car_model=car_model,
+        part_type=part_type,
+        title=title,
+        description=description,
+        price=price,
         images=images_list,
         quality_score=avg_quality,
         status="pending" if avg_quality < 0.6 else "approved"
