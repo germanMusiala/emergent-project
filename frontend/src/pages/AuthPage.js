@@ -51,14 +51,14 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
       <Card className="w-full max-w-md p-8 shadow-2xl border-0 bg-white/90 backdrop-blur-sm">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center shadow-lg">
-              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA Logo" 
+              className="h-24 w-auto object-contain"
+            />
           </div>
           <h1 className="text-3xl font-bold text-slate-800 mb-2">{t.appName}</h1>
-          <p className="text-slate-600">{t.welcome}</p>
+          <p className="text-slate-600 text-sm">Mercado Digital de Peças Auto</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
