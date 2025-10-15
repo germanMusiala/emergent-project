@@ -78,6 +78,7 @@ class CarPartCreate(BaseModel):
     title: str
     description: str
     price: float
+    category: str = "Other"
 
 class Order(BaseModel):
     model_config = ConfigDict(extra="ignore")
