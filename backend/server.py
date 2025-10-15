@@ -447,6 +447,7 @@ async def create_car_part(
     car_part = CarPart(
         store_owner_id=current_user["id"],
         store_owner_name=current_user["name"],
+        car_brand=car_brand,
         car_model=car_model,
         part_type=part_type,
         title=title,
