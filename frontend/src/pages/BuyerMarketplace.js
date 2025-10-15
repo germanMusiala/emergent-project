@@ -592,15 +592,23 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           ) : (
             <div className="space-y-6">
               {/* Problem Summary */}
-              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <h3 className="font-bold text-blue-900 mb-2">Problema Identificado:</h3>
-                <p className="text-blue-800">{aiSuggestions.problem_summary || problemDescription}</p>
+              <div className="bg-blue-50 p-5 rounded-lg border-2 border-blue-300">
+                <h3 className="font-bold text-blue-900 text-lg mb-2">🔍 Problema Identificado:</h3>
+                <p className="text-blue-800 text-base">{aiSuggestions.problem_summary || problemDescription}</p>
               </div>
+              
+              {/* Recommended Solution */}
+              {aiSuggestions.solution && (
+                <div className="bg-green-50 p-5 rounded-lg border-2 border-green-300">
+                  <h3 className="font-bold text-green-900 text-lg mb-3">✅ Solução Recomendada:</h3>
+                  <p className="text-green-800 text-base leading-relaxed">{aiSuggestions.solution}</p>
+                </div>
+              )}
               
               {/* Suggested Parts */}
               {aiSuggestions.suggested_parts && aiSuggestions.suggested_parts.length > 0 && (
                 <div>
-                  <h3 className="font-bold text-lg text-slate-800 mb-4">Peças Sugeridas:</h3>
+                  <h3 className="font-bold text-xl text-slate-800 mb-4">🔧 Peças Necessárias para a Solução:</h3>
                   <div className="space-y-3">
                     {aiSuggestions.suggested_parts.map((part, idx) => (
                       <div key={idx} className="p-4 border border-slate-200 rounded-lg hover:bg-slate-50">
