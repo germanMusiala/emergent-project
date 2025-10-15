@@ -147,44 +147,122 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     return user
 
 def calculate_image_quality(image_data: str) -> float:
-    """Calculate image quality score based on size and dimensions"""
+    """
+    Advanced image quality detection using computer vision
+    Checks: Resolution, Sharpness, Brightness, Contrast, File size
+    Returns score 0.0-1.0 where > 0.75 = auto-approve
+    """
     try:
+        import numpy as np
+        from PIL import ImageStat, ImageFilter
+        
+        # Decode image
         image_bytes = base64.b64decode(image_data.split(',')[1])
         img = Image.open(BytesIO(image_bytes))
+        
+        # Convert to RGB if needed
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        
         width, height = img.size
-        
-        # Quality criteria
-        min_dimension = min(width, height)
-        max_dimension = max(width, height)
-        
-        # Score based on resolution
-        if min_dimension < 300:
-            size_score = 0.3
-        elif min_dimension < 600:
-            size_score = 0.6
-        else:
-            size_score = 1.0
-        
-        # Check aspect ratio
-        aspect_ratio = max_dimension / min_dimension
-        if 1.0 <= aspect_ratio <= 2.0:
-            ratio_score = 1.0
-        else:
-            ratio_score = 0.7
-        
-        # File size check (not too small)
         file_size = len(image_bytes)
-        if file_size < 10000:  # Less than 10KB
-            quality_score = 0.3
-        elif file_size < 50000:  # Less than 50KB
-            quality_score = 0.6
-        else:
-            quality_score = 1.0
         
-        final_score = (size_score + ratio_score + quality_score) / 3
+        # 1. RESOLUTION SCORE (30% weight)
+        min_dimension = min(width, height)
+        if min_dimension < 400:
+            resolution_score = 0.3
+        elif min_dimension < 600:
+            resolution_score = 0.6
+        elif min_dimension < 800:
+            resolution_score = 0.8
+        else:
+            resolution_score = 1.0
+        
+        # 2. SHARPNESS/CLARITY SCORE (25% weight) - Laplacian variance method
+        try:
+            # Convert to grayscale for sharpness detection
+            gray_img = img.convert('L')
+            # Apply Laplacian filter to detect edges
+            laplacian = gray_img.filter(ImageFilter.FIND_EDGES)
+            # Calculate variance - higher = sharper
+            img_array = np.array(laplacian)
+            variance = np.var(img_array)
+            
+            # Normalize variance to 0-1 scale
+            # Typical sharp images have variance > 100
+            if variance < 50:
+                sharpness_score = 0.3  # Blurry
+            elif variance < 100:
+                sharpness_score = 0.6  # Acceptable
+            elif variance < 200:
+                sharpness_score = 0.85  # Good
+            else:
+                sharpness_score = 1.0  # Excellent
+        except:
+            sharpness_score = 0.6  # Default if detection fails
+        
+        # 3. BRIGHTNESS SCORE (20% weight)
+        try:
+            stat = ImageStat.Stat(img)
+            # Get average brightness (0-255)
+            avg_brightness = sum(stat.mean) / len(stat.mean)
+            
+            # Optimal brightness: 80-180
+            if 80 <= avg_brightness <= 180:
+                brightness_score = 1.0  # Perfect
+            elif 50 <= avg_brightness <= 200:
+                brightness_score = 0.8  # Good
+            elif 30 <= avg_brightness <= 220:
+                brightness_score = 0.6  # Acceptable
+            else:
+                brightness_score = 0.3  # Too dark or too bright
+        except:
+            brightness_score = 0.6
+        
+        # 4. CONTRAST SCORE (15% weight)
+        try:
+            stat = ImageStat.Stat(img)
+            # Standard deviation indicates contrast
+            avg_stddev = sum(stat.stddev) / len(stat.stddev)
+            
+            # Good contrast: stddev > 40
+            if avg_stddev > 50:
+                contrast_score = 1.0
+            elif avg_stddev > 35:
+                contrast_score = 0.8
+            elif avg_stddev > 20:
+                contrast_score = 0.6
+            else:
+                contrast_score = 0.3  # Low contrast, flat image
+        except:
+            contrast_score = 0.6
+        
+        # 5. FILE SIZE SCORE (10% weight)
+        # Compressed too much = quality loss
+        pixels = width * height
+        bytes_per_pixel = file_size / pixels
+        
+        if bytes_per_pixel < 0.1:
+            filesize_score = 0.3  # Over-compressed
+        elif bytes_per_pixel < 0.3:
+            filesize_score = 0.6
+        else:
+            filesize_score = 1.0  # Good quality
+        
+        # Weighted final score
+        final_score = (
+            resolution_score * 0.30 +
+            sharpness_score * 0.25 +
+            brightness_score * 0.20 +
+            contrast_score * 0.15 +
+            filesize_score * 0.10
+        )
+        
         return round(final_score, 2)
-    except:
-        return 0.5
+        
+    except Exception as e:
+        logging.error(f"Image quality calculation error: {str(e)}")
+        return 0.5  # Default medium score if analysis fails
 
 
 # Root Route
