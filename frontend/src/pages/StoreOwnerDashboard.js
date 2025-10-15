@@ -252,43 +252,59 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="car_model">{t.carModel}</Label>
+              <Label htmlFor="car_brand" className="text-base font-semibold">1. Marca do Carro (Car Brand) *</Label>
+              <Input
+                id="car_brand"
+                value={formData.car_brand}
+                onChange={(e) => setFormData({ ...formData, car_brand: e.target.value })}
+                placeholder="Ex: Toyota, Honda, BMW, Mercedes"
+                required
+                className="h-11 mt-2"
+                data-testid="car-brand-input"
+              />
+            </div>
+            <div>
+              <Label htmlFor="car_model" className="text-base font-semibold">2. Modelo do Carro (Car Model) *</Label>
               <Input
                 id="car_model"
                 value={formData.car_model}
                 onChange={(e) => setFormData({ ...formData, car_model: e.target.value })}
-                placeholder="e.g., Toyota Corolla 2020"
+                placeholder="Ex: Corolla 2020, Civic 2019, X5 2021"
                 required
+                className="h-11 mt-2"
                 data-testid="car-model-input"
               />
             </div>
             <div>
-              <Label htmlFor="part_type">{t.partType}</Label>
+              <Label htmlFor="part_type" className="text-base font-semibold">3. Tipo de Peça (Part Type) *</Label>
               <Input
                 id="part_type"
                 value={formData.part_type}
                 onChange={(e) => setFormData({ ...formData, part_type: e.target.value })}
-                placeholder="e.g., Engine, Brake, Tire"
+                placeholder="Ex: Radiador, Filtro de Óleo, Pneu"
                 required
+                className="h-11 mt-2"
                 data-testid="part-type-input"
               />
             </div>
             <div>
-              <Label htmlFor="category">Categoria</Label>
+              <Label htmlFor="category" className="text-base font-semibold">4. Categoria *</Label>
               <select
                 id="category"
                 value={formData.category || "Other"}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-md"
+                className="w-full px-3 py-2.5 h-11 border border-slate-300 rounded-md mt-2"
+                required
               >
-                <option value="Cooling">Sistema de Arrefecimento</option>
-                <option value="Engine">Motor</option>
-                <option value="Brakes">Travões</option>
-                <option value="Tires">Pneus</option>
-                <option value="Electrical">Sistema Elétrico</option>
-                <option value="Body">Carroçaria</option>
-                <option value="Maintenance">Kits de Manutenção</option>
-                <option value="Other">Outros</option>
+                <option value="">-- Selecione uma categoria --</option>
+                <option value="Cooling">❄️ Sistema de Arrefecimento</option>
+                <option value="Engine">⚙️ Motor</option>
+                <option value="Brakes">🛑 Travões</option>
+                <option value="Tires">⭕ Pneus</option>
+                <option value="Electrical">⚡ Sistema Elétrico</option>
+                <option value="Body">🚗 Carroçaria</option>
+                <option value="Maintenance">🔧 Kits de Manutenção</option>
+                <option value="Other">📦 Outros</option>
               </select>
             </div>
             <div>
