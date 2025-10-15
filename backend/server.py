@@ -647,6 +647,79 @@ async def delete_car_from_garage(
     
     return {"message": "Car deleted successfully"}
 
+# AI-Powered Problem Search
+@api_router.post("/search/ai-problem")
+async def search_by_problem(problem: str = Form(...)):
+    """
+    AI-powered search: User describes car problem, AI suggests parts
+    """
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+        from dotenv import load_dotenv
+        load_dotenv()
+        
+        # Get API key from environment
+        api_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not api_key:
+            raise HTTPException(status_code=500, detail="AI service not configured")
+        
+        # Initialize AI chat with system message
+        system_message = """Você é um especialista em mecânica automotiva em Angola.
+Quando o usuário descrever um problema com o carro, sugira as peças que podem ser necessárias.
+
+Formato de resposta (JSON):
+{
+  "problem_summary": "breve resumo do problema",
+  "suggested_categories": ["Cooling", "Engine", etc],
+  "suggested_parts": [
+    {"name": "nome da peça", "category": "categoria", "reason": "por que é necessário"}
+  ],
+  "warning": "lembrete sobre consultar mecânico"
+}
+
+Categorias disponíveis: Cooling, Engine, Brakes, Tires, Electrical, Body, Maintenance, Other"""
+        
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"problem_search_{uuid.uuid4()}",
+            system_message=system_message
+        ).with_model("openai", "gpt-4o-mini")
+        
+        # Create user message
+        user_message = UserMessage(
+            text=f"O usuário descreveu este problema: {problem}\n\nSugira as peças automotivas que podem resolver este problema."
+        )
+        
+        # Get AI response
+        response = await chat.send_message(user_message)
+        
+        # Parse response
+        import json
+        try:
+            ai_suggestion = json.loads(response)
+        except:
+            # If not JSON, create structured response
+            ai_suggestion = {
+                "problem_summary": problem,
+                "suggested_categories": ["Engine", "Cooling", "Electrical"],
+                "suggested_parts": [
+                    {"name": "Consulte um mecânico", "category": "Other", "reason": "Diagnóstico profissional necessário"}
+                ],
+                "warning": "Estas são apenas sugestões. Sempre consulte um mecânico especializado."
+            }
+        
+        return ai_suggestion
+        
+    except Exception as e:
+        logging.error(f"AI search error: {str(e)}")
+        return {
+            "problem_summary": problem,
+            "suggested_categories": [],
+            "suggested_parts": [],
+            "warning": "Erro ao processar pesquisa. Por favor, consulte um mecânico especializado.",
+            "error": str(e)
+        }
+
 # Admin Stats
 @api_router.get("/admin/stats")
 async def get_admin_stats(current_user: dict = Depends(get_current_user)):
