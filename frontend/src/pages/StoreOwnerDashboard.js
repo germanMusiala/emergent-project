@@ -62,8 +62,8 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (images.length === 0) {
-      toast.error("Please upload at least one image");
+    if (images.length < 3) {
+      toast.error("Por favor carregue no mínimo 3 imagens da peça em diferentes ângulos!");
       return;
     }
 
