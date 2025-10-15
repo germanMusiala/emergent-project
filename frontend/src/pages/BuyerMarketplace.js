@@ -455,41 +455,8 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="mt-4">
-            <Input
-              type="search"
-              placeholder={`${t.search} car parts...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="max-w-2xl"
-              data-testid="search-input"
-            />
-          </div>
         </div>
       </header>
-
-      {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-20 overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <img
-            src="https://images.unsplash.com/photo-1567789884554-0b844b597180?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxhdXRvbW90aXZlfGVufDB8fHx8MTc2MDUxODQ3OHww&ixlib=rb-4.1.0&q=85"
-            alt="Hero"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center mb-6">
-            <img 
-              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
-              alt="BANKADA Logo" 
-              className="h-32 w-auto object-contain"
-            />
-          </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Mercado Digital de Peças Auto em Angola</h2>
-          <p className="text-xl text-white/90 mb-8">Encontre peças autênticas de vendedores confiáveis</p>
-        </div>
-      </div>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
