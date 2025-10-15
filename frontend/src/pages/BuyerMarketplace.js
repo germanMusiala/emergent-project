@@ -405,18 +405,33 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       </div>
 
       {/* Main Content */}
-      <main className="max-w-[1600px] mx-auto px-6 py-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-slate-800">
-            {selectedCar && selectedCategory ? (
+      <main className="max-w-[1600px] mx-auto px-6 py-12">
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-3xl font-bold text-slate-800">
+            {selectedCategory ? (
               <span>{CATEGORIES.find(c => c.id === selectedCategory)?.icon} {language === "pt" ? CATEGORIES.find(c => c.id === selectedCategory)?.namePt : CATEGORIES.find(c => c.id === selectedCategory)?.nameEn}</span>
             ) : selectedCar ? (
               <span>🚗 Peças para {selectedCar.car_model}</span>
             ) : (
-              <span>📦 Todas as Peças Disponíveis</span>
+              <span>📦 Todas as Peças</span>
             )}
           </h2>
-          <p className="text-slate-600">{filteredParts.length} peças encontradas</p>
+          <div className="flex items-center gap-3">
+            <p className="text-lg text-slate-600 font-semibold">{filteredParts.length} peças encontradas</p>
+            {(selectedCar || selectedCategory) && (
+              <Button
+                onClick={() => {
+                  setSelectedCar(null);
+                  setSelectedCategory(null);
+                  fetchAllParts();
+                }}
+                variant="outline"
+                size="sm"
+              >
+                Ver Todas
+              </Button>
+            )}
+          </div>
         </div>
         
         {filteredParts.length === 0 ? (
