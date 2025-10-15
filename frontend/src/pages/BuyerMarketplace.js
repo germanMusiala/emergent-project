@@ -42,6 +42,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [aiSuggestions, setAiSuggestions] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   
+  // Image Gallery
+  const [showImageGallery, setShowImageGallery] = useState(false);
+  const [selectedPartImages, setSelectedPartImages] = useState([]);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  
   const t = translations[language];
 
   useEffect(() => {
