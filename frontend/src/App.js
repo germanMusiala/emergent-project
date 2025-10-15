@@ -55,8 +55,8 @@ export const translations = {
     search: "Search"
   },
   pt: {
-    appName: "MotorSpare Market",
-    welcome: "Bem-vindo ao MotorSpare Market",
+    appName: "BANKADA",
+    welcome: "Bem-vindo ao BANKADA",
     login: "Entrar",
     register: "Registrar",
     logout: "Sair",
