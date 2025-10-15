@@ -424,9 +424,22 @@ async def create_car_part(
     if current_user["role"] != "store_owner":
         raise HTTPException(status_code=403, detail="Only store owners can add car parts")
     
-    # Parse images and calculate quality
+    # Parse images, auto-adjust them, and calculate quality
     images_list = images.split("|||")
-    quality_scores = [calculate_image_quality(img) for img in images_list]
+    
+    # Auto-adjust all images for better presentation
+    adjusted_images = []
+    quality_scores = []
+    
+    for img in images_list:
+        # First auto-adjust the image
+        adjusted_img = auto_adjust_image(img)
+        adjusted_images.append(adjusted_img)
+        
+        # Then calculate quality on the adjusted image
+        quality_score = calculate_image_quality(adjusted_img)
+        quality_scores.append(quality_score)
+    
     avg_quality = sum(quality_scores) / len(quality_scores) if quality_scores else 0.0
     
     car_part = CarPart(
