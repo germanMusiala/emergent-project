@@ -36,6 +36,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [showGarageModal, setShowGarageModal] = useState(false);
   const [carForm, setCarForm] = useState({ car_name: "", car_model: "", car_year: "" });
   
+  // AI Problem Search
+  const [showAISearch, setShowAISearch] = useState(false);
+  const [problemDescription, setProblemDescription] = useState("");
+  const [aiSuggestions, setAiSuggestions] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  
   const t = translations[language];
 
   useEffect(() => {
