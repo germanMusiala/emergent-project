@@ -292,7 +292,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       </div>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-[1600px] mx-auto px-6 py-8">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-slate-800">
             {selectedCar && selectedCategory ? (
