@@ -38,8 +38,15 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const t = translations[language];
 
   useEffect(() => {
-    fetchData();
+    fetchGarage();
+    fetchOrders();
   }, []);
+  
+  useEffect(() => {
+    if (selectedCar && selectedCategory) {
+      fetchParts();
+    }
+  }, [selectedCar, selectedCategory]);
 
   useEffect(() => {
     const filtered = parts.filter(part => 
