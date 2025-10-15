@@ -216,6 +216,20 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     }
   };
 
+  const openImageGallery = (images, index = 0) => {
+    setSelectedPartImages(images);
+    setCurrentImageIndex(index);
+    setShowImageGallery(true);
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % selectedPartImages.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + selectedPartImages.length) % selectedPartImages.length);
+  };
+
   const handleAISearch = async (e) => {
     e.preventDefault();
     if (!problemDescription.trim()) return;
