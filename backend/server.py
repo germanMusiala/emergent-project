@@ -14,7 +14,7 @@ from passlib.context import CryptContext
 import jwt
 import base64
 from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageStat
 import hashlib
 
 ROOT_DIR = Path(__file__).parent
