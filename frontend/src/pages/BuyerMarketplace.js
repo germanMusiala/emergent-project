@@ -459,8 +459,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h2 className="text-2xl font-bold text-slate-800 mb-6">Available Parts</h2>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 className="text-2xl font-bold text-slate-800 mb-6">
+          {CATEGORIES.find(c => c.id === selectedCategory)?.icon} {language === "pt" ? CATEGORIES.find(c => c.id === selectedCategory)?.namePt : CATEGORIES.find(c => c.id === selectedCategory)?.nameEn}
+        </h2>
         
         {filteredParts.length === 0 ? (
           <div className="text-center py-20">
