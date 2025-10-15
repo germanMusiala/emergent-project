@@ -336,7 +336,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                   <p className="text-sm text-slate-600 mb-4 line-clamp-3 min-h-[4rem]">{part.description}</p>
                   <div className="text-sm text-slate-600 space-y-2 mb-5 bg-slate-50 p-3 rounded-lg">
                     <p className="flex items-center gap-2">
-                      <span className="font-semibold">🚗 Modelo:</span> {part.car_model}
+                      <span className="font-semibold">🚗 Marca:</span> {part.car_brand || 'N/A'}
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <span className="font-semibold">📋 Modelo:</span> {part.car_model}
                     </p>
                     <p className="flex items-center gap-2">
                       <span className="font-semibold">🏪 Vendedor:</span> {part.store_owner_name}
