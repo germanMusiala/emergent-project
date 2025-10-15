@@ -146,6 +146,109 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=401, detail="User not found")
     return user
 
+def auto_adjust_image(image_data: str) -> str:
+    """
+    Automatically adjust and optimize uploaded images:
+    - Center the main subject
+    - Remove excess whitespace
+    - Enhance brightness and contrast
+    - Standardize to 800x800 with proper aspect ratio
+    """
+    try:
+        import numpy as np
+        from PIL import ImageEnhance, ImageOps, ImageChops
+        
+        # Decode image
+        header, encoded = image_data.split(',', 1)
+        image_bytes = base64.b64decode(encoded)
+        img = Image.open(BytesIO(image_bytes))
+        
+        # Convert to RGB
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        
+        original_img = img.copy()
+        
+        # 1. AUTO-CROP: Remove excess whitespace/borders
+        try:
+            # Convert to grayscale for edge detection
+            gray = img.convert('L')
+            
+            # Find the bounding box of non-white content
+            # Invert colors and find bbox
+            inverted = ImageOps.invert(gray)
+            bbox = inverted.getbbox()
+            
+            if bbox:
+                # Add 5% padding around the cropped area
+                width = bbox[2] - bbox[0]
+                height = bbox[3] - bbox[1]
+                padding_x = int(width * 0.05)
+                padding_y = int(height * 0.05)
+                
+                # Expand bbox with padding
+                bbox = (
+                    max(0, bbox[0] - padding_x),
+                    max(0, bbox[1] - padding_y),
+                    min(img.width, bbox[2] + padding_x),
+                    min(img.height, bbox[3] + padding_y)
+                )
+                
+                img = img.crop(bbox)
+        except:
+            # If auto-crop fails, use original
+            img = original_img
+        
+        # 2. RESIZE: Standardize to 800x800 maintaining aspect ratio
+        img.thumbnail((800, 800), Image.Resampling.LANCZOS)
+        
+        # 3. CREATE CENTERED IMAGE with white background
+        # Calculate dimensions to center the image
+        final_size = 800
+        new_img = Image.new('RGB', (final_size, final_size), (255, 255, 255))
+        
+        # Calculate position to center the image
+        x = (final_size - img.width) // 2
+        y = (final_size - img.height) // 2
+        new_img.paste(img, (x, y))
+        
+        # 4. AUTO-ENHANCE: Brightness and Contrast
+        try:
+            # Enhance contrast slightly
+            enhancer = ImageEnhance.Contrast(new_img)
+            new_img = enhancer.enhance(1.1)
+            
+            # Enhance brightness if needed
+            stat = ImageStat.Stat(new_img)
+            avg_brightness = sum(stat.mean) / len(stat.mean)
+            
+            if avg_brightness < 100:  # Too dark
+                enhancer = ImageEnhance.Brightness(new_img)
+                new_img = enhancer.enhance(1.2)
+            elif avg_brightness > 200:  # Too bright
+                enhancer = ImageEnhance.Brightness(new_img)
+                new_img = enhancer.enhance(0.9)
+            
+            # Slight sharpness enhancement
+            enhancer = ImageEnhance.Sharpness(new_img)
+            new_img = enhancer.enhance(1.15)
+        except:
+            pass  # Keep image as is if enhancement fails
+        
+        # 5. CONVERT BACK TO BASE64
+        buffer = BytesIO()
+        new_img.save(buffer, format='JPEG', quality=90, optimize=True)
+        buffer.seek(0)
+        
+        # Encode to base64
+        img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
+        
+        return f"{header},{img_base64}"
+        
+    except Exception as e:
+        logging.error(f"Image auto-adjustment error: {str(e)}")
+        return image_data  # Return original if processing fails
+
 def calculate_image_quality(image_data: str) -> float:
     """
     Advanced image quality detection using computer vision
