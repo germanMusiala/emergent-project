@@ -111,9 +111,16 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">{t.storeOwner} {t.dashboard}</h1>
-            <p className="text-sm text-slate-600">{user.name}</p>
+          <div className="flex items-center gap-3">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA" 
+              className="h-10 w-auto object-contain"
+            />
+            <div>
+              <h1 className="text-xl font-bold text-slate-800">{t.storeOwner} {t.dashboard}</h1>
+              <p className="text-xs text-slate-600">{user.name}</p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <Button onClick={toggleLanguage} variant="outline" data-testid="language-toggle-btn">
