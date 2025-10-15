@@ -320,11 +320,64 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </header>
 
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-3">Peças Autênticas para o Seu Carro</h2>
-          <p className="text-lg text-white/90">Encontre exatamente o que precisa</p>
+      {/* Hero Section with Smart Search */}
+      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 text-white py-20">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="text-5xl font-bold mb-4 text-center">Encontre a Peça Perfeita</h2>
+          <p className="text-xl text-white/90 mb-8 text-center">Pesquisa inteligente com IA</p>
+          
+          {/* Smart AI Search Bar */}
+          <div className="relative">
+            <form onSubmit={handleAISearch} className="flex gap-3">
+              <input
+                type="text"
+                value={problemDescription}
+                onChange={(e) => setProblemDescription(e.target.value)}
+                placeholder="Ex: Air filter para Toyota Rush, Radiador para Honda Civic..."
+                className="flex-1 px-6 py-5 rounded-full text-slate-800 text-lg shadow-2xl border-4 border-white/30 focus:outline-none focus:border-white"
+                disabled={aiLoading}
+              />
+              <Button
+                type="submit"
+                className="px-8 py-5 bg-white text-red-600 hover:bg-red-50 rounded-full text-lg font-bold shadow-2xl"
+                disabled={aiLoading}
+              >
+                {aiLoading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+                    Procurando...
+                  </div>
+                ) : (
+                  <>🔍 Buscar</>
+                )}
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* Category Navigation */}
+      <div className="bg-white py-12 border-b-4 border-slate-200">
+        <div className="max-w-[1600px] mx-auto px-6">
+          <h3 className="text-3xl font-bold text-slate-800 mb-8 text-center">Explorar por Categoria</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+            {CATEGORIES.map((category) => (
+              <Card
+                key={category.id}
+                onClick={() => {
+                  setSelectedCategory(category.id);
+                  setSelectedCar(null);
+                  window.scrollTo({ top: 800, behavior: 'smooth' });
+                }}
+                className="p-6 cursor-pointer hover:shadow-2xl hover:scale-110 transition-all duration-300 border-3 border-slate-200 hover:border-red-500 bg-gradient-to-br from-white to-slate-50"
+              >
+                <div className="text-center">
+                  <div className="text-5xl mb-3">{category.icon}</div>
+                  <h4 className="text-sm font-bold text-slate-800 leading-tight">{language === "pt" ? category.namePt : category.nameEn}</h4>
+                </div>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
 
