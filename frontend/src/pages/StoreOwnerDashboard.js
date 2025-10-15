@@ -86,7 +86,8 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
         part_type: "",
         title: "",
         description: "",
-        price: ""
+        price: "",
+        category: "Other"
       });
       setImages([]);
       fetchData();
