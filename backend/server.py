@@ -790,7 +790,7 @@ async def validate_images_are_same_part(images_list: List[str]) -> dict:
         if len(image_contents) < 3:
             return {"is_valid": False, "reason": "Falha ao processar imagens"}
         
-        # Initialize AI chat with vision model
+        # Initialize AI chat with vision model  
         chat = LlmChat(
             api_key=api_key,
             session_id=f"image_validation_{uuid.uuid4()}",
