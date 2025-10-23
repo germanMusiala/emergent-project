@@ -239,6 +239,49 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     setCurrentImageIndex((prev) => (prev - 1 + selectedPartImages.length) % selectedPartImages.length);
   };
 
+  const startVoiceSearch = () => {
+    if (!voiceSupported) {
+      toast.error("Reconhecimento de voz não suportado neste navegador");
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    // Set language based on current preference
+    recognition.lang = language === "pt" ? "pt-PT" : "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast.info("🎤 A ouvir... Fale agora!");
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setProblemDescription(transcript);
+      toast.success(`Ouvi: "${transcript}"`);
+      
+      // Auto-search after voice input
+      setTimeout(() => {
+        const fakeEvent = { preventDefault: () => {} };
+        handleAISearch(fakeEvent);
+      }, 500);
+    };
+
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      toast.error("Erro no reconhecimento de voz");
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.start();
+  };
+
   const handleAISearch = async (e) => {
     e.preventDefault();
     if (!problemDescription.trim()) return;
