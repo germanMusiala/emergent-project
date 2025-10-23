@@ -57,6 +57,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     fetchGarage();
     fetchOrders();
     fetchAllParts(); // Load all parts by default
+    
+    // Check if voice recognition is supported
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      setVoiceSupported(true);
+    }
   }, []);
   
   useEffect(() => {
