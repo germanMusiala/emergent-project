@@ -42,6 +42,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [aiSuggestions, setAiSuggestions] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   
+  // Voice Search
+  const [isListening, setIsListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  
   // Image Gallery
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [selectedPartImages, setSelectedPartImages] = useState([]);
