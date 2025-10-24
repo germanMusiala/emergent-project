@@ -20,6 +20,7 @@ const AdminDashboard = ({ user, onLogout, language, toggleLanguage, token }) => 
   const [loading, setLoading] = useState(true);
   const [adForm, setAdForm] = useState({ title: "", url: "", image: "" });
   const [showAdModal, setShowAdModal] = useState(false);
+  const [activeTab, setActiveTab] = useState("dashboard");
   const t = translations[language];
 
   useEffect(() => {
