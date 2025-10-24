@@ -599,7 +599,20 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               
               <form onSubmit={handleAISearch} className="space-y-4">
                 <div>
-                  <label className="font-medium text-lg mb-2 block">Qual é o problema?</label>
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="font-medium text-lg">Qual é o problema?</label>
+                    {voiceSupported && (
+                      <Button
+                        type="button"
+                        onClick={startVoiceSearch}
+                        disabled={isListening || aiLoading}
+                        className="bg-red-600 hover:bg-red-700 text-white px-4 py-2"
+                        data-testid="voice-search-btn"
+                      >
+                        {isListening ? "🎤 A ouvir..." : "🎤 Voz"}
+                      </Button>
+                    )}
+                  </div>
                   <textarea
                     value={problemDescription}
                     onChange={(e) => setProblemDescription(e.target.value)}
