@@ -8,14 +8,28 @@ import axios from "axios";
 import { API, translations } from "@/App";
 
 const CATEGORIES = [
-  { id: "Cooling", namePt: "Sistema de Arrefecimento", nameEn: "Cooling System", icon: "❄️" },
-  { id: "Engine", namePt: "Motor", nameEn: "Engine", icon: "⚙️" },
-  { id: "Brakes", namePt: "Travões", nameEn: "Brakes", icon: "🛑" },
-  { id: "Tires", namePt: "Pneus", nameEn: "Tires & Wheels", icon: "⭕" },
-  { id: "Electrical", namePt: "Sistema Elétrico", nameEn: "Electrical", icon: "⚡" },
-  { id: "Body", namePt: "Carroçaria", nameEn: "Body Parts", icon: "🚗" },
-  { id: "Maintenance", namePt: "Kits de Manutenção", nameEn: "Maintenance Kits", icon: "🔧" },
-  { id: "Other", namePt: "Outros", nameEn: "Other Parts", icon: "📦" }
+  { id: "Motor", name: "Motor e Transmissão", icon: "⚙️" },
+  { id: "Travagem", name: "Travagem", icon: "🛑" },
+  { id: "Suspensao", name: "Suspensão e Direção", icon: "🔄" },
+  { id: "Eletrico", name: "Sistema Elétrico e Iluminação", icon: "⚡" },
+  { id: "Arrefecimento", name: "Arrefecimento e Aquecimento", icon: "❄️" },
+  { id: "Interior", name: "Interior e Acessórios", icon: "🪑" },
+  { id: "Carrocaria", name: "Carroçaria", icon: "🚗" },
+  { id: "Filtros", name: "Filtros e Lubrificantes", icon: "🛢️" },
+  { id: "Escape", name: "Escape", icon: "💨" },
+  { id: "Rodas", name: "Rodas e Pneus", icon: "⭕" }
+];
+
+const QUALITIES = [
+  { id: "Genuina", name: "Genuína", color: "emerald" },
+  { id: "Primeira", name: "Primeira Linha", color: "blue" },
+  { id: "Segunda", name: "Segunda Linha", color: "amber" },
+  { id: "Ocasiao", name: "Ocasião", color: "slate" }
+];
+
+const CAR_BRANDS = [
+  "Toyota", "Honda", "BMW", "Mercedes-Benz", "Mazda", "Nissan", "Ford", 
+  "Volkswagen", "Hyundai", "Kia", "Chevrolet", "Audi", "Mitsubishi", "Outro"
 ];
 
 const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) => {
