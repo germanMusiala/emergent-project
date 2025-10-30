@@ -42,6 +42,14 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   
+  // 4-Step Search Flow States
+  const [searchStep, setSearchStep] = useState(1);
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedModel, setSelectedModel] = useState("");
+  const [selectedQuality, setSelectedQuality] = useState("");
+  const [selectedSearchCategory, setSelectedSearchCategory] = useState("");
+  const [show4StepSearch, setShow4StepSearch] = useState(false);
+  
   // Virtual Garage states
   const [myGarage, setMyGarage] = useState([]);
   const [selectedCar, setSelectedCar] = useState(null);
