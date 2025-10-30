@@ -105,6 +105,10 @@ function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [language, setLanguage] = useState("en");
   const [loading, setLoading] = useState(true);
+  
+  // Admin-specific state
+  const [adminUser, setAdminUser] = useState(null);
+  const [adminToken, setAdminToken] = useState(localStorage.getItem("admin_token"));
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -120,10 +124,19 @@ function App() {
           setToken(null);
         }
       }
+      
+      // Check admin auth
+      if (adminToken) {
+        const storedUser = localStorage.getItem("admin_user");
+        if (storedUser) {
+          setAdminUser(JSON.parse(storedUser));
+        }
+      }
+      
       setLoading(false);
     };
     checkAuth();
-  }, [token]);
+  }, [token, adminToken]);
 
   const handleLogin = (token, userData) => {
     setToken(token);
@@ -132,10 +145,23 @@ function App() {
     setLanguage(userData.language_preference || "en");
   };
 
+  const handleAdminLogin = (userData, token) => {
+    setAdminToken(token);
+    setAdminUser(userData);
+  };
+
   const handleLogout = () => {
     setToken(null);
     setUser(null);
     localStorage.removeItem("token");
+  };
+
+  const handleAdminLogout = () => {
+    setAdminToken(null);
+    setAdminUser(null);
+    localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_user");
+    localStorage.removeItem("admin_session_expiry");
   };
 
   const toggleLanguage = () => {
