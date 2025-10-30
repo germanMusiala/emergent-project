@@ -556,6 +556,52 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </div>
 
+      {/* 4-Step Search Promotion Section */}
+      <div className="bg-gradient-to-br from-green-50 to-emerald-100 py-12 border-b-4 border-green-300">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="text-center mb-8">
+            <h2 className="text-4xl font-bold text-green-900 mb-3">🎯 Busca em 4 Passos Simples</h2>
+            <p className="text-xl text-green-800">Encontre a peça perfeita para o seu carro em segundos!</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
+              <div className="text-5xl mb-3 text-center">🚗</div>
+              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">1. Seu Carro</h3>
+              <p className="text-sm text-slate-600 text-center">Marca e modelo</p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
+              <div className="text-5xl mb-3 text-center">⭐</div>
+              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">2. Qualidade</h3>
+              <p className="text-sm text-slate-600 text-center">Genuína a Ocasião</p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
+              <div className="text-5xl mb-3 text-center">🔧</div>
+              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">3. Categoria</h3>
+              <p className="text-sm text-slate-600 text-center">Tipo de peça</p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
+              <div className="text-5xl mb-3 text-center">✅</div>
+              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">4. Resultados</h3>
+              <p className="text-sm text-slate-600 text-center">Peças filtradas</p>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <Button
+              onClick={start4StepSearch}
+              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white px-12 py-6 text-2xl font-bold rounded-2xl shadow-2xl transform hover:scale-105 transition-all"
+            >
+              🔍 Começar Busca em 4 Passos
+            </Button>
+            <p className="text-sm text-green-700 mt-4">✨ Método mais fácil e rápido para encontrar peças!</p>
+          </div>
+        </div>
+      </div>
+
       {/* Smart Search Bar Section */}
       <div className="bg-white py-10 border-b-2 border-slate-200">
         <div className="max-w-4xl mx-auto px-6">
