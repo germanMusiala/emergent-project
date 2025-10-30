@@ -241,6 +241,187 @@ class BankadaAPITester:
         )
         return success
 
+    def test_car_parts_filtering_by_brand(self):
+        """Test car parts filtering by car_brand"""
+        print("\n🔍 Testing Car Parts Filtering by Brand...")
+        
+        # Test with Toyota brand
+        success, response = self.run_test(
+            "Filter by Toyota Brand",
+            "GET",
+            "car-parts?status=approved&car_brand=Toyota",
+            200
+        )
+        if success:
+            toyota_parts = [p for p in response if p.get('car_brand') == 'Toyota']
+            print(f"Found {len(toyota_parts)} Toyota parts out of {len(response)} total")
+        
+        # Test with Honda brand
+        success2, response2 = self.run_test(
+            "Filter by Honda Brand",
+            "GET",
+            "car-parts?status=approved&car_brand=Honda",
+            200
+        )
+        if success2:
+            honda_parts = [p for p in response2 if p.get('car_brand') == 'Honda']
+            print(f"Found {len(honda_parts)} Honda parts out of {len(response2)} total")
+        
+        return success and success2
+
+    def test_car_parts_filtering_by_model(self):
+        """Test car parts filtering by car_model"""
+        print("\n🔍 Testing Car Parts Filtering by Model...")
+        
+        # Test with Corolla model
+        success, response = self.run_test(
+            "Filter by Corolla Model",
+            "GET",
+            "car-parts?status=approved&car_model=Toyota Corolla 2020",
+            200
+        )
+        if success:
+            corolla_parts = [p for p in response if 'Corolla' in p.get('car_model', '')]
+            print(f"Found {len(corolla_parts)} Corolla parts out of {len(response)} total")
+        
+        return success
+
+    def test_car_parts_filtering_by_category(self):
+        """Test car parts filtering by category"""
+        print("\n🔍 Testing Car Parts Filtering by Category...")
+        
+        # Test with Engine category
+        success, response = self.run_test(
+            "Filter by Engine Category",
+            "GET",
+            "car-parts?status=approved&category=Engine",
+            200
+        )
+        if success:
+            engine_parts = [p for p in response if p.get('category') == 'Engine']
+            print(f"Found {len(engine_parts)} Engine parts out of {len(response)} total")
+        
+        # Test with Brakes category
+        success2, response2 = self.run_test(
+            "Filter by Brakes Category",
+            "GET",
+            "car-parts?status=approved&category=Brakes",
+            200
+        )
+        if success2:
+            brake_parts = [p for p in response2 if p.get('category') == 'Brakes']
+            print(f"Found {len(brake_parts)} Brake parts out of {len(response2)} total")
+        
+        return success and success2
+
+    def test_car_parts_combined_filtering(self):
+        """Test car parts filtering with multiple parameters (4-step search flow)"""
+        print("\n🔍 Testing Combined Filtering (4-Step Search Flow)...")
+        
+        # Test: Brand + Model
+        success1, response1 = self.run_test(
+            "Filter by Brand + Model",
+            "GET",
+            "car-parts?status=approved&car_brand=Toyota&car_model=Toyota Corolla 2020",
+            200
+        )
+        if success1:
+            print(f"Brand+Model filter returned {len(response1)} parts")
+        
+        # Test: Brand + Model + Category
+        success2, response2 = self.run_test(
+            "Filter by Brand + Model + Category",
+            "GET",
+            "car-parts?status=approved&car_brand=Toyota&car_model=Toyota Corolla 2020&category=Engine",
+            200
+        )
+        if success2:
+            print(f"Brand+Model+Category filter returned {len(response2)} parts")
+        
+        # Test: Category only
+        success3, response3 = self.run_test(
+            "Filter by Category Only",
+            "GET",
+            "car-parts?status=approved&category=Motor",
+            200
+        )
+        if success3:
+            print(f"Category-only filter returned {len(response3)} parts")
+        
+        return success1 and success2 and success3
+
+    def test_car_parts_edge_cases(self):
+        """Test edge cases for car parts filtering"""
+        print("\n🔍 Testing Edge Cases...")
+        
+        # Test with non-existent brand
+        success1, response1 = self.run_test(
+            "Filter by Non-existent Brand",
+            "GET",
+            "car-parts?status=approved&car_brand=NonExistentBrand",
+            200
+        )
+        if success1:
+            print(f"Non-existent brand filter returned {len(response1)} parts (should be 0)")
+        
+        # Test with non-existent category
+        success2, response2 = self.run_test(
+            "Filter by Non-existent Category",
+            "GET",
+            "car-parts?status=approved&category=NonExistentCategory",
+            200
+        )
+        if success2:
+            print(f"Non-existent category filter returned {len(response2)} parts (should be 0)")
+        
+        # Test with empty parameters
+        success3, response3 = self.run_test(
+            "Filter with Empty Parameters",
+            "GET",
+            "car-parts?status=approved&car_brand=&category=",
+            200
+        )
+        if success3:
+            print(f"Empty parameters filter returned {len(response3)} parts")
+        
+        return success1 and success2 and success3
+
+    def test_authentication_flow(self):
+        """Test complete authentication flow"""
+        print("\n🔍 Testing Authentication Flow...")
+        
+        # Test buyer registration
+        import uuid
+        test_phone = f"+244 9{str(uuid.uuid4())[:8]}"
+        success1, response1 = self.run_test(
+            "Buyer Registration",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "phone": test_phone,
+                "password": "testpass123",
+                "name": "Test Buyer",
+                "role": "buyer"
+            }
+        )
+        
+        if success1 and 'token' in response1:
+            # Test JWT token validation
+            test_token = response1['token']
+            success2, response2 = self.run_test(
+                "JWT Token Validation",
+                "GET",
+                "auth/me",
+                200,
+                token=test_token
+            )
+            if success2:
+                print(f"Token validation successful for user: {response2.get('name', 'Unknown')}")
+            return success1 and success2
+        
+        return success1
+
 def main():
     print("🚀 Starting BANKADA API Testing...")
     print("=" * 50)
