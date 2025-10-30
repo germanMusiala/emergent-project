@@ -1166,6 +1166,231 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           )}
         </DialogContent>
       </Dialog>
+
+      {/* 4-Step Search Modal */}
+      <Dialog open={show4StepSearch} onOpenChange={(open) => { setShow4StepSearch(open); if (!open) reset4StepSearch(); }}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">🔍 Busca Estruturada em 4 Passos</DialogTitle>
+            <p className="text-sm text-slate-600 mt-2">
+              Encontre a peça perfeita respondendo algumas perguntas simples
+            </p>
+          </DialogHeader>
+
+          {/* Progress Indicator */}
+          <div className="flex items-center justify-between mb-8">
+            {[1, 2, 3, 4].map((step) => (
+              <div key={step} className="flex-1 flex items-center">
+                <div className={`flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg ${
+                  searchStep === step ? 'bg-green-600 text-white' : 
+                  searchStep > step ? 'bg-green-200 text-green-800' : 
+                  'bg-slate-200 text-slate-500'
+                }`}>
+                  {step}
+                </div>
+                {step < 4 && (
+                  <div className={`flex-1 h-2 mx-2 ${
+                    searchStep > step ? 'bg-green-200' : 'bg-slate-200'
+                  }`} />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Step 1: Select Car Brand & Model */}
+          {searchStep === 1 && (
+            <div className="space-y-6">
+              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
+                <h3 className="font-bold text-green-900 text-xl mb-4">🚗 Passo 1: Selecione a Marca e Modelo do Seu Carro</h3>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="font-medium text-lg mb-2 block">Marca do Carro</label>
+                    <select
+                      value={selectedBrand}
+                      onChange={(e) => {
+                        setSelectedBrand(e.target.value);
+                        setSelectedModel(""); // Reset model when brand changes
+                      }}
+                      className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
+                    >
+                      <option value="">Selecione a marca...</option>
+                      {CAR_BRANDS.map((brand) => (
+                        <option key={brand} value={brand}>{brand}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {selectedBrand && (
+                    <div>
+                      <label className="font-medium text-lg mb-2 block">Modelo do Carro</label>
+                      <select
+                        value={selectedModel}
+                        onChange={(e) => setSelectedModel(e.target.value)}
+                        className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
+                      >
+                        <option value="">Selecione o modelo...</option>
+                        {CAR_MODELS[selectedBrand]?.map((model) => (
+                          <option key={model} value={model}>{model}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Button
+                  onClick={handle4StepNext}
+                  disabled={!selectedBrand || !selectedModel}
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+                >
+                  Próximo →
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Choose Quality */}
+          {searchStep === 2 && (
+            <div className="space-y-6">
+              <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
+                <h3 className="font-bold text-blue-900 text-xl mb-4">⭐ Passo 2: Escolha a Qualidade da Peça</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {QUALITIES.map((quality) => (
+                    <Card
+                      key={quality.id}
+                      onClick={() => setSelectedQuality(quality.id)}
+                      className={`p-6 cursor-pointer transition-all duration-200 border-3 ${
+                        selectedQuality === quality.id
+                          ? `border-${quality.color}-500 bg-${quality.color}-50 shadow-lg scale-105`
+                          : 'border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className={`text-4xl mb-3 ${selectedQuality === quality.id ? 'animate-bounce' : ''}`}>
+                          {quality.id === "Genuina" ? "💎" : 
+                           quality.id === "Primeira" ? "⭐" : 
+                           quality.id === "Segunda" ? "🔧" : "♻️"}
+                        </div>
+                        <h4 className="font-bold text-xl text-slate-800">{quality.name}</h4>
+                        <p className="text-sm text-slate-600 mt-2">
+                          {quality.id === "Genuina" ? "Original de fábrica, melhor qualidade" : 
+                           quality.id === "Primeira" ? "Alta qualidade, marcas premium" : 
+                           quality.id === "Segunda" ? "Qualidade padrão, bom custo-benefício" : 
+                           "Peças usadas em bom estado"}
+                        </p>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-between">
+                <Button
+                  onClick={handle4StepBack}
+                  variant="outline"
+                  className="px-8 py-3 text-lg"
+                >
+                  ← Voltar
+                </Button>
+                <Button
+                  onClick={handle4StepNext}
+                  disabled={!selectedQuality}
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+                >
+                  Próximo →
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Pick Category */}
+          {searchStep === 3 && (
+            <div className="space-y-6">
+              <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300">
+                <h3 className="font-bold text-purple-900 text-xl mb-4">🔧 Passo 3: Escolha a Categoria da Peça</h3>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {CATEGORIES.map((category) => (
+                    <Card
+                      key={category.id}
+                      onClick={() => setSelectedSearchCategory(category.id)}
+                      className={`p-4 cursor-pointer transition-all duration-200 border-3 ${
+                        selectedSearchCategory === category.id
+                          ? 'border-purple-500 bg-purple-50 shadow-lg scale-105'
+                          : 'border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className={`text-4xl mb-2 ${selectedSearchCategory === category.id ? 'animate-bounce' : ''}`}>
+                          {category.icon}
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-800 leading-tight">{category.name}</h4>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-between">
+                <Button
+                  onClick={handle4StepBack}
+                  variant="outline"
+                  className="px-8 py-3 text-lg"
+                >
+                  ← Voltar
+                </Button>
+                <Button
+                  onClick={handle4StepNext}
+                  disabled={!selectedSearchCategory}
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+                >
+                  Ver Peças Disponíveis →
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Results Summary */}
+          {searchStep === 4 && (
+            <div className="space-y-6">
+              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
+                <h3 className="font-bold text-green-900 text-xl mb-4">✅ Resumo da Sua Busca</h3>
+                
+                <div className="space-y-3 text-lg">
+                  <p><strong>🚗 Carro:</strong> {selectedBrand} {selectedModel}</p>
+                  <p><strong>⭐ Qualidade:</strong> {QUALITIES.find(q => q.id === selectedQuality)?.name}</p>
+                  <p><strong>🔧 Categoria:</strong> {CATEGORIES.find(c => c.id === selectedSearchCategory)?.name}</p>
+                </div>
+                
+                <div className="mt-6 p-4 bg-white rounded-lg">
+                  <p className="text-center text-slate-700 font-medium">
+                    {loading ? "A carregar peças..." : `${filteredParts.length} peças encontradas!`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-between">
+                <Button
+                  onClick={handle4StepBack}
+                  variant="outline"
+                  className="px-8 py-3 text-lg"
+                >
+                  ← Voltar
+                </Button>
+                <Button
+                  onClick={() => setShow4StepSearch(false)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
+                >
+                  Ver Resultados
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
