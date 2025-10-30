@@ -6,6 +6,8 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import StoreOwnerDashboard from "@/pages/StoreOwnerDashboard";
 import BuyerMarketplace from "@/pages/BuyerMarketplace";
 import AuthPage from "@/pages/AuthPage";
+import AdminLoginPage from "@/pages/AdminLoginPage";
+import NewAdminDashboard from "@/pages/NewAdminDashboard";
 import { Toaster } from "@/components/ui/sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
