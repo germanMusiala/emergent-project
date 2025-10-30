@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 class BankadaAPITester:
-    def __init__(self, base_url="https://motorspare-market.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://autopiece-market.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.admin_token = None
         self.store_owner_token = None
