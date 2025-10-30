@@ -279,7 +279,6 @@ test_plan:
   current_focus:
     - "4-Step Search Flow for Buyers"
     - "AdminDashboard - Tabs functionality"
-    - "Car Parts filtering with brand, model, category"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
