@@ -487,6 +487,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             </div>
             <div className="flex items-center gap-3">
               <Button
+                onClick={start4StepSearch}
+                className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold"
+              >
+                🔍 Busca em 4 Passos
+              </Button>
+              <Button
                 onClick={() => setShowAISearch(true)}
                 className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
               >
