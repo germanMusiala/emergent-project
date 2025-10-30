@@ -413,9 +413,527 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
             <TabsTrigger value="transacoes">💰 Transações</TabsTrigger>
           </TabsList>
 
-          {/* REST OF THE TABS WILL BE IN THE NEXT PART */}
+          {/* 1️⃣ GESTÃO DE ANÚNCIOS */}
+          <TabsContent value="anuncios">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-slate-800">Gestão de Anúncios</h2>
+                <Button onClick={() => setShowAdZoneModal(true)} className="bg-green-600 hover:bg-green-700">
+                  ➕ Nova Zona de Anúncio
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                {adZones.map((zone) => (
+                  <Card key={zone.id} className="p-6">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-slate-800">{zone.zone_name}</h3>
+                        <p className="text-sm text-slate-600 mt-1">Posição: {zone.zone_position}</p>
+                        <p className="text-lg font-bold text-blue-600 mt-2">{zone.price_per_week} Kzs / semana</p>
+                        
+                        {zone.advertiser_name && (
+                          <div className="mt-4 p-3 bg-slate-50 rounded">
+                            <p className="text-sm"><strong>Anunciante:</strong> {zone.advertiser_name}</p>
+                            <p className="text-sm"><strong>Contacto:</strong> {zone.advertiser_contact}</p>
+                            {zone.ad_image && <img src={zone.ad_image} alt="Ad" className="mt-2 w-32 h-20 object-cover rounded" />}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="flex flex-col gap-2">
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                          zone.status === "ocupado" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
+                        }`}>
+                          {zone.status === "ocupado" ? "Ocupado" : "Disponível"}
+                        </span>
+                        
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                          zone.approval_status === "aprovado" ? "bg-green-100 text-green-700" :
+                          zone.approval_status === "rejeitado" ? "bg-red-100 text-red-700" :
+                          "bg-yellow-100 text-yellow-700"
+                        }`}>
+                          {zone.approval_status}
+                        </span>
+                        
+                        {zone.approval_status === "pending" && (
+                          <div className="flex gap-2 mt-2">
+                            <Button 
+                              onClick={() => updateAdApproval(zone.id, "aprovado")}
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              Aprovar
+                            </Button>
+                            <Button
+                              onClick={() => updateAdApproval(zone.id, "rejeitado")}
+                              size="sm"
+                              variant="outline"
+                              className="text-red-600"
+                            >
+                              Rejeitar
+                            </Button>
+                          </div>
+                        )}
+                        
+                        <Button
+                          onClick={() => deleteAdZone(zone.id)}
+                          size="sm"
+                          variant="outline"
+                          className="text-red-600 mt-2"
+                        >
+                          🗑️ Eliminar
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+                
+                {adZones.length === 0 && (
+                  <Card className="p-12 text-center">
+                    <p className="text-slate-500">Nenhuma zona de anúncio criada ainda</p>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* 2️⃣ EDITOR DE TEMA */}
+          <TabsContent value="tema">
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-6">Editor de Tema</h2>
+              
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label className="text-base font-semibold">Cor Primária</Label>
+                    <div className="flex gap-3 mt-2">
+                      <input
+                        type="color"
+                        value={theme.primary_color}
+                        onChange={(e) => setTheme({ ...theme, primary_color: e.target.value })}
+                        className="w-20 h-12 rounded cursor-pointer"
+                      />
+                      <Input 
+                        value={theme.primary_color}
+                        onChange={(e) => setTheme({ ...theme, primary_color: e.target.value })}
+                        className="flex-1"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label className="text-base font-semibold">Cor Secundária</Label>
+                    <div className="flex gap-3 mt-2">
+                      <input
+                        type="color"
+                        value={theme.secondary_color}
+                        onChange={(e) => setTheme({ ...theme, secondary_color: e.target.value })}
+                        className="w-20 h-12 rounded cursor-pointer"
+                      />
+                      <Input 
+                        value={theme.secondary_color}
+                        onChange={(e) => setTheme({ ...theme, secondary_color: e.target.value })}
+                        className="flex-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <Label className="text-base font-semibold">Família Tipográfica</Label>
+                  <select
+                    value={theme.font_family}
+                    onChange={(e) => setTheme({ ...theme, font_family: e.target.value })}
+                    className="w-full mt-2 px-4 py-3 border border-slate-300 rounded-md"
+                  >
+                    <option value="Inter">Inter</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Open Sans">Open Sans</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Montserrat">Montserrat</option>
+                  </select>
+                </div>
+
+                <div>
+                  <Label className="text-base font-semibold">Logotipo</Label>
+                  {theme.logo_url && (
+                    <img src={theme.logo_url} alt="Logo" className="mt-2 h-20 object-contain bg-slate-100 p-2 rounded" />
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="mt-2 block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                </div>
+
+                <Button onClick={updateTheme} className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-lg">
+                  💾 Salvar Configurações de Tema
+                </Button>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* 3️⃣ CONTROLE DE CONTEÚDO */}
+          <TabsContent value="conteudo">
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-6">Controle de Conteúdo</h2>
+              
+              <div className="space-y-6">
+                <div>
+                  <Label className="text-base font-semibold">Título da Página Inicial</Label>
+                  <Input
+                    value={content.home_title}
+                    onChange={(e) => setContent({ ...content, home_title: e.target.value })}
+                    className="mt-2 h-12 text-base"
+                    placeholder="Ex: BANKADA - Mercado Digital"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-base font-semibold">Slogan (Tagline)</Label>
+                  <Input
+                    value={content.tagline}
+                    onChange={(e) => setContent({ ...content, tagline: e.target.value })}
+                    className="mt-2 h-12 text-base"
+                    placeholder="Ex: Encontre as melhores peças"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-base font-semibold">Texto do Rodapé</Label>
+                  <textarea
+                    value={content.footer_text}
+                    onChange={(e) => setContent({ ...content, footer_text: e.target.value })}
+                    className="mt-2 w-full px-4 py-3 border border-slate-300 rounded-md min-h-[100px]"
+                    placeholder="Texto do rodapé..."
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-base font-semibold">Imagens do Banner</Label>
+                  <div className="mt-2 grid grid-cols-3 gap-4">
+                    {content.banner_images.map((img, index) => (
+                      <div key={index} className="relative">
+                        <img src={img} alt={`Banner ${index + 1}`} className="w-full h-32 object-cover rounded" />
+                        <Button
+                          onClick={() => deleteBanner(index)}
+                          size="sm"
+                          variant="outline"
+                          className="absolute top-2 right-2 bg-white text-red-600"
+                        >
+                          ✕
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBannerUpload}
+                    className="mt-3 block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                  />
+                </div>
+
+                <Button onClick={updateContent} className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-lg">
+                  💾 Salvar Conteúdo
+                </Button>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* 4️⃣ ZONAS DE ENTREGA */}
+          <TabsContent value="entregas">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-slate-800">Zonas de Entrega</h2>
+                <Button onClick={() => setShowDeliveryModal(true)} className="bg-green-600 hover:bg-green-700">
+                  ➕ Nova Zona de Entrega
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {deliveryZones.map((zone) => (
+                  <Card key={zone.id} className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-slate-800">{zone.zone_name}</h3>
+                        <p className="text-2xl font-bold text-blue-600 mt-2">{zone.delivery_price} Kzs</p>
+                      </div>
+                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                        zone.active ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-700"
+                      }`}>
+                        {zone.active ? "Activo" : "Inactivo"}
+                      </span>
+                    </div>
+                    <Button
+                      onClick={() => deleteDeliveryZone(zone.id)}
+                      size="sm"
+                      variant="outline"
+                      className="w-full text-red-600"
+                    >
+                      🗑️ Eliminar Zona
+                    </Button>
+                  </Card>
+                ))}
+                
+                {deliveryZones.length === 0 && (
+                  <Card className="p-12 text-center col-span-3">
+                    <p className="text-slate-500">Nenhuma zona de entrega criada ainda</p>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* 5️⃣ UTILIZADORES */}
+          <TabsContent value="utilizadores">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="p-6">
+                <h3 className="text-xl font-bold text-slate-800 mb-4">👤 Compradores ({buyers.length})</h3>
+                <div className="space-y-3 max-h-[600px] overflow-y-auto">
+                  {buyers.map((buyer) => (
+                    <div key={buyer.id} className="p-4 border border-slate-200 rounded-lg">
+                      <h4 className="font-semibold text-slate-800">{buyer.name}</h4>
+                      <p className="text-sm text-slate-600">📞 {buyer.phone}</p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Registado: {new Date(buyer.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <h3 className="text-xl font-bold text-slate-800 mb-4">🏪 Proprietários de Lojas ({storeOwners.length})</h3>
+                <div className="space-y-3 max-h-[600px] overflow-y-auto">
+                  {storeOwners.map((owner) => (
+                    <div key={owner.id} className="p-4 border border-slate-200 rounded-lg">
+                      <h4 className="font-semibold text-slate-800">{owner.name}</h4>
+                      <p className="text-sm text-slate-600">📞 {owner.phone}</p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Registado: {new Date(owner.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* 6️⃣ PEÇAS */}
+          <TabsContent value="pecas">
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-6">Gestão de Peças ({parts.length})</h2>
+              
+              <div className="space-y-4">
+                {parts.filter(p => p.status === "pending").length > 0 && (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-bold text-amber-700 mb-4">⏳ Pendentes de Aprovação</h3>
+                    {parts.filter(p => p.status === "pending").map((part) => (
+                      <div key={part.id} className="flex items-start gap-4 p-4 border border-amber-200 bg-amber-50 rounded-lg mb-3">
+                        <img src={part.images[0]} alt={part.title} className="w-24 h-24 object-cover rounded" />
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-slate-800">{part.title}</h4>
+                          <p className="text-sm text-slate-600 mt-1">{part.description}</p>
+                          <div className="flex gap-4 text-sm mt-2">
+                            <span>🚗 {part.car_brand} {part.car_model}</span>
+                            <span>💰 {part.price} AOA</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => handlePartApproval(part.id, "approved")}
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            Aprovar
+                          </Button>
+                          <Button
+                            onClick={() => handlePartApproval(part.id, "rejected")}
+                            size="sm"
+                            variant="outline"
+                            className="text-red-600"
+                          >
+                            Rejeitar
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <h3 className="text-lg font-bold text-slate-700 mb-4">Todas as Peças</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {parts.map((part) => (
+                    <Card key={part.id} className="p-4">
+                      <img src={part.images[0]} alt={part.title} className="w-full h-32 object-cover rounded mb-3" />
+                      <h4 className="font-semibold text-sm">{part.title}</h4>
+                      <p className="text-xs text-slate-600">{part.car_brand} {part.car_model}</p>
+                      <div className="flex justify-between items-center mt-2">
+                        <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                          part.status === "approved" ? "bg-green-100 text-green-700" :
+                          part.status === "rejected" ? "bg-red-100 text-red-700" :
+                          "bg-yellow-100 text-yellow-700"
+                        }`}>
+                          {part.status}
+                        </span>
+                        <span className="font-bold text-blue-600">{part.price} AOA</span>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* 7️⃣ TRANSAÇÕES */}
+          <TabsContent value="transacoes">
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-6">Transações ({transactions.length})</h2>
+              
+              {stats && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <Card className="p-4 bg-green-50">
+                    <p className="text-sm text-slate-600">Total em Espera</p>
+                    <p className="text-2xl font-bold text-green-700">{stats.held_amount || 0} Kzs</p>
+                  </Card>
+                  <Card className="p-4 bg-blue-50">
+                    <p className="text-sm text-slate-600">Total Liberado</p>
+                    <p className="text-2xl font-bold text-blue-700">
+                      {transactions.filter(t => t.status === "released").reduce((sum, t) => sum + t.amount, 0)} Kzs
+                    </p>
+                  </Card>
+                  <Card className="p-4 bg-purple-50">
+                    <p className="text-sm text-slate-600">Total de Transações</p>
+                    <p className="text-2xl font-bold text-purple-700">{transactions.length}</p>
+                  </Card>
+                </div>
+              )}
+
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-4">Proprietário</th>
+                      <th className="text-left py-3 px-4">Pedido ID</th>
+                      <th className="text-left py-3 px-4">Valor</th>
+                      <th className="text-left py-3 px-4">Status</th>
+                      <th className="text-left py-3 px-4">Data</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transactions.map((txn) => (
+                      <tr key={txn.id} className="border-b hover:bg-slate-50">
+                        <td className="py-3 px-4">{txn.store_owner_name}</td>
+                        <td className="py-3 px-4 text-slate-600 text-sm">{txn.order_id.slice(0, 8)}...</td>
+                        <td className="py-3 px-4 font-semibold">{txn.amount} Kzs</td>
+                        <td className="py-3 px-4">
+                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                            txn.status === "released" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
+                          }`}>
+                            {txn.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-slate-600 text-sm">
+                          {new Date(txn.created_at).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
+
+      {/* Ad Zone Modal */}
+      <Dialog open={showAdZoneModal} onOpenChange={setShowAdZoneModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nova Zona de Anúncio</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={createAdZone} className="space-y-4">
+            <div>
+              <Label>Nome da Zona</Label>
+              <Input
+                value={adZoneForm.zone_name}
+                onChange={(e) => setAdZoneForm({ ...adZoneForm, zone_name: e.target.value })}
+                placeholder="Ex: Zona 1 - Banner Principal"
+                required
+              />
+            </div>
+            <div>
+              <Label>Posição</Label>
+              <select
+                value={adZoneForm.zone_position}
+                onChange={(e) => setAdZoneForm({ ...adZoneForm, zone_position: e.target.value })}
+                className="w-full px-4 py-2 border border-slate-300 rounded-md"
+                required
+              >
+                <option value="">Selecione...</option>
+                <option value="homepage_top">Topo da Página Inicial</option>
+                <option value="homepage_middle">Meio da Página Inicial</option>
+                <option value="sidebar_1">Barra Lateral 1</option>
+                <option value="sidebar_2">Barra Lateral 2</option>
+                <option value="between_products">Entre Produtos</option>
+                <option value="footer">Rodapé</option>
+                <option value="category_page">Página de Categoria</option>
+              </select>
+            </div>
+            <div>
+              <Label>Preço por Semana (Kzs)</Label>
+              <Input
+                type="number"
+                value={adZoneForm.price_per_week}
+                onChange={(e) => setAdZoneForm({ ...adZoneForm, price_per_week: parseFloat(e.target.value) })}
+                min="7000"
+                max="8000"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full bg-green-600 hover:bg-green-700">
+              Criar Zona
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delivery Zone Modal */}
+      <Dialog open={showDeliveryModal} onOpenChange={setShowDeliveryModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nova Zona de Entrega</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={createDeliveryZone} className="space-y-4">
+            <div>
+              <Label>Nome da Zona</Label>
+              <Input
+                value={deliveryForm.zone_name}
+                onChange={(e) => setDeliveryForm({ ...deliveryForm, zone_name: e.target.value })}
+                placeholder="Ex: Luanda Centro"
+                required
+              />
+            </div>
+            <div>
+              <Label>Preço de Entrega (Kzs)</Label>
+              <Input
+                type="number"
+                value={deliveryForm.delivery_price}
+                onChange={(e) => setDeliveryForm({ ...deliveryForm, delivery_price: parseFloat(e.target.value) })}
+                min="0"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full bg-green-600 hover:bg-green-700">
+              Criar Zona
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
