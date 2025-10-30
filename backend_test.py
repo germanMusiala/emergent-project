@@ -442,6 +442,13 @@ def main():
         ("AI Problem Search", tester.test_ai_search),
         ("Admin Settings", tester.test_admin_settings),
         ("Admin Advertisements", tester.test_admin_advertisements),
+        # 4-Step Search Flow Tests
+        ("Car Parts Filtering by Brand", tester.test_car_parts_filtering_by_brand),
+        ("Car Parts Filtering by Model", tester.test_car_parts_filtering_by_model),
+        ("Car Parts Filtering by Category", tester.test_car_parts_filtering_by_category),
+        ("Combined Filtering (4-Step Search)", tester.test_car_parts_combined_filtering),
+        ("Edge Cases Testing", tester.test_car_parts_edge_cases),
+        ("Authentication Flow", tester.test_authentication_flow),
     ]
     
     for test_name, test_func in tests:
