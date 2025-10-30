@@ -495,15 +495,21 @@ async def create_car_part(
 @api_router.get("/car-parts", response_model=List[CarPart])
 async def get_car_parts(
     status: Optional[str] = None,
+    car_brand: Optional[str] = None,
     car_model: Optional[str] = None,
+    category: Optional[str] = None,
     part_type: Optional[str] = None,
     store_owner_id: Optional[str] = None
 ):
     query = {}
     if status:
         query["status"] = status
+    if car_brand:
+        query["car_brand"] = car_brand
     if car_model:
         query["car_model"] = car_model
+    if category:
+        query["category"] = category
     if part_type:
         query["part_type"] = part_type
     if store_owner_id:
