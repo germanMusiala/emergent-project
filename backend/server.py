@@ -1070,6 +1070,278 @@ async def update_settings(settings_data: Settings, current_user: dict = Depends(
     )
     return {"message": "Settings updated successfully"}
 
+# ============================================================================
+# NEW SECURE ADMIN PANEL ENDPOINTS
+# ============================================================================
+
+# Admin Authentication
+@api_router.post("/admin/auth/login")
+async def admin_login(credentials: AdminLogin):
+    """Secure admin login with email/password"""
+    admin = await db.admin_users.find_one({"email": credentials.email}, {"_id": 0})
+    
+    if not admin:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    if not verify_password(credentials.password, admin["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Create token with 30-minute expiration
+    token = jwt.encode({
+        "user_id": admin["id"],
+        "email": admin["email"],
+        "role": "super_admin",
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=30)
+    }, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return {
+        "token": token,
+        "user": {
+            "id": admin["id"],
+            "email": admin["email"],
+            "name": admin["name"],
+            "role": "super_admin"
+        }
+    }
+
+@api_router.post("/admin/auth/init")
+async def initialize_admin():
+    """Initialize admin user if not exists - run once"""
+    existing = await db.admin_users.find_one({"email": "admin@bankada7.ao"})
+    if existing:
+        return {"message": "Admin already exists"}
+    
+    admin = {
+        "id": str(uuid.uuid4()),
+        "email": "admin@bankada7.ao",
+        "password_hash": hash_password("Angola2025!!!"),
+        "name": "Administrator",
+        "role": "super_admin",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.admin_users.insert_one(admin)
+    return {"message": "Admin user created successfully"}
+
+# Helper function for super admin check
+async def get_super_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("role") != "super_admin":
+            raise HTTPException(status_code=403, detail="Super admin access required")
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Session expired - please login again")
+    except:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+# ============================================================================
+# 1️⃣ GESTÃO DE ANÚNCIOS (Ad Zones Management)
+# ============================================================================
+
+@api_router.get("/admin/ad-zones", response_model=List[AdZone])
+async def get_ad_zones(current_admin: dict = Depends(get_super_admin)):
+    """Get all ad zones"""
+    zones = await db.ad_zones.find({}, {"_id": 0}).to_list(length=None)
+    return zones
+
+@api_router.post("/admin/ad-zones", response_model=AdZone)
+async def create_ad_zone(zone: AdZoneCreate, current_admin: dict = Depends(get_super_admin)):
+    """Create new ad zone"""
+    new_zone = AdZone(**zone.model_dump())
+    await db.ad_zones.insert_one(new_zone.model_dump())
+    return new_zone
+
+@api_router.patch("/admin/ad-zones/{zone_id}")
+async def update_ad_zone(zone_id: str, zone_data: dict, current_admin: dict = Depends(get_super_admin)):
+    """Update ad zone"""
+    await db.ad_zones.update_one(
+        {"id": zone_id},
+        {"$set": zone_data}
+    )
+    return {"message": "Ad zone updated successfully"}
+
+@api_router.patch("/admin/ad-zones/{zone_id}/approval")
+async def update_ad_approval(zone_id: str, status: str, current_admin: dict = Depends(get_super_admin)):
+    """Approve or reject ad submission"""
+    if status not in ["aprovado", "rejeitado"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    
+    await db.ad_zones.update_one(
+        {"id": zone_id},
+        {"$set": {"approval_status": status}}
+    )
+    return {"message": f"Ad {status}"}
+
+@api_router.delete("/admin/ad-zones/{zone_id}")
+async def delete_ad_zone(zone_id: str, current_admin: dict = Depends(get_super_admin)):
+    """Delete ad zone"""
+    result = await db.ad_zones.delete_one({"id": zone_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ad zone not found")
+    return {"message": "Ad zone deleted successfully"}
+
+# ============================================================================
+# 2️⃣ EDITOR DE TEMA (Theme Editor)
+# ============================================================================
+
+@api_router.get("/admin/theme")
+async def get_theme_settings(current_admin: dict = Depends(get_super_admin)):
+    """Get current theme settings"""
+    theme = await db.theme_settings.find_one({}, {"_id": 0})
+    if not theme:
+        # Return defaults
+        default_theme = ThemeSettings()
+        return default_theme.model_dump()
+    return theme
+
+@api_router.patch("/admin/theme")
+async def update_theme_settings(theme_data: ThemeSettings, current_admin: dict = Depends(get_super_admin)):
+    """Update theme settings"""
+    await db.theme_settings.update_one(
+        {},
+        {"$set": theme_data.model_dump()},
+        upsert=True
+    )
+    return {"message": "Theme updated successfully"}
+
+@api_router.post("/admin/theme/upload-logo")
+async def upload_logo(file: UploadFile = File(...), current_admin: dict = Depends(get_super_admin)):
+    """Upload logo image"""
+    if not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image")
+    
+    # Read and convert to base64
+    contents = await file.read()
+    base64_image = base64.b64encode(contents).decode('utf-8')
+    data_url = f"data:{file.content_type};base64,{base64_image}"
+    
+    # Update theme with logo
+    await db.theme_settings.update_one(
+        {},
+        {"$set": {"logo_url": data_url}},
+        upsert=True
+    )
+    
+    return {"logo_url": data_url}
+
+# ============================================================================
+# 3️⃣ CONTROLE DE CONTEÚDO (Content Control)
+# ============================================================================
+
+@api_router.get("/admin/content")
+async def get_content_settings(current_admin: dict = Depends(get_super_admin)):
+    """Get current content settings"""
+    content = await db.content_settings.find_one({}, {"_id": 0})
+    if not content:
+        default_content = ContentSettings()
+        return default_content.model_dump()
+    return content
+
+@api_router.patch("/admin/content")
+async def update_content_settings(content_data: ContentSettings, current_admin: dict = Depends(get_super_admin)):
+    """Update content settings"""
+    await db.content_settings.update_one(
+        {},
+        {"$set": content_data.model_dump()},
+        upsert=True
+    )
+    return {"message": "Content updated successfully"}
+
+@api_router.post("/admin/content/upload-banner")
+async def upload_banner(file: UploadFile = File(...), current_admin: dict = Depends(get_super_admin)):
+    """Upload banner image"""
+    if not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image")
+    
+    contents = await file.read()
+    base64_image = base64.b64encode(contents).decode('utf-8')
+    data_url = f"data:{file.content_type};base64,{base64_image}"
+    
+    # Add to banner images array
+    await db.content_settings.update_one(
+        {},
+        {"$push": {"banner_images": data_url}},
+        upsert=True
+    )
+    
+    return {"image_url": data_url}
+
+@api_router.delete("/admin/content/banner/{index}")
+async def delete_banner(index: int, current_admin: dict = Depends(get_super_admin)):
+    """Remove banner image by index"""
+    content = await db.content_settings.find_one({})
+    if content and "banner_images" in content:
+        banner_images = content["banner_images"]
+        if 0 <= index < len(banner_images):
+            banner_images.pop(index)
+            await db.content_settings.update_one(
+                {},
+                {"$set": {"banner_images": banner_images}}
+            )
+            return {"message": "Banner removed successfully"}
+    raise HTTPException(status_code=404, detail="Banner not found")
+
+# ============================================================================
+# 4️⃣ ZONAS DE ENTREGA (Delivery Zones)
+# ============================================================================
+
+@api_router.get("/admin/delivery-zones", response_model=List[DeliveryZone])
+async def get_delivery_zones(current_admin: dict = Depends(get_super_admin)):
+    """Get all delivery zones"""
+    zones = await db.delivery_zones.find({}, {"_id": 0}).to_list(length=None)
+    return zones
+
+@api_router.post("/admin/delivery-zones", response_model=DeliveryZone)
+async def create_delivery_zone(zone: DeliveryZoneCreate, current_admin: dict = Depends(get_super_admin)):
+    """Create new delivery zone"""
+    new_zone = DeliveryZone(**zone.model_dump())
+    await db.delivery_zones.insert_one(new_zone.model_dump())
+    return new_zone
+
+@api_router.patch("/admin/delivery-zones/{zone_id}")
+async def update_delivery_zone(zone_id: str, zone_data: dict, current_admin: dict = Depends(get_super_admin)):
+    """Update delivery zone"""
+    await db.delivery_zones.update_one(
+        {"id": zone_id},
+        {"$set": zone_data}
+    )
+    return {"message": "Delivery zone updated successfully"}
+
+@api_router.delete("/admin/delivery-zones/{zone_id}")
+async def delete_delivery_zone(zone_id: str, current_admin: dict = Depends(get_super_admin)):
+    """Delete delivery zone"""
+    result = await db.delivery_zones.delete_one({"id": zone_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Delivery zone not found")
+    return {"message": "Delivery zone deleted successfully"}
+
+# Public endpoint to get theme (for applying to site)
+@api_router.get("/public/theme")
+async def get_public_theme():
+    """Get theme settings for public use"""
+    theme = await db.theme_settings.find_one({}, {"_id": 0})
+    if not theme:
+        return ThemeSettings().model_dump()
+    return theme
+
+# Public endpoint to get content
+@api_router.get("/public/content")
+async def get_public_content():
+    """Get content settings for public use"""
+    content = await db.content_settings.find_one({}, {"_id": 0})
+    if not content:
+        return ContentSettings().model_dump()
+    return content
+
+# Public endpoint to get delivery zones
+@api_router.get("/public/delivery-zones")
+async def get_public_delivery_zones():
+    """Get active delivery zones for public use"""
+    zones = await db.delivery_zones.find({"active": True}, {"_id": 0}).to_list(length=None)
+    return zones
+
 # Include the router
 app.include_router(api_router)
 
