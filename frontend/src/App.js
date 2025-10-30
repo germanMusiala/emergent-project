@@ -182,14 +182,32 @@ function App() {
     return children;
   };
 
+  const AdminProtectedRoute = ({ children }) => {
+    if (!adminUser) return <Navigate to="/admin/login" />;
+    return children;
+  };
+
   return (
     <div className="App">
       <BrowserRouter>
         <Routes>
+          {/* Regular marketplace auth */}
           <Route path="/auth" element={
             user ? <Navigate to="/" /> : <AuthPage onLogin={handleLogin} language={language} toggleLanguage={toggleLanguage} />
           } />
           
+          {/* New secure admin panel */}
+          <Route path="/admin/login" element={
+            adminUser ? <Navigate to="/admin/dashboard" /> : <AdminLoginPage onLoginSuccess={handleAdminLogin} />
+          } />
+          
+          <Route path="/admin/dashboard" element={
+            <AdminProtectedRoute>
+              <NewAdminDashboard user={adminUser} token={adminToken} onLogout={handleAdminLogout} />
+            </AdminProtectedRoute>
+          } />
+          
+          {/* Old admin route (keeping for backwards compatibility or can be removed) */}
           <Route path="/admin/*" element={
             <ProtectedRoute allowedRole="admin">
               <AdminDashboard user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
