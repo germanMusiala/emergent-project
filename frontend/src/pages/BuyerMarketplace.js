@@ -32,6 +32,24 @@ const CAR_BRANDS = [
   "Volkswagen", "Hyundai", "Kia", "Chevrolet", "Audi", "Mitsubishi", "Outro"
 ];
 
+// Car models by brand
+const CAR_MODELS = {
+  "Toyota": ["Corolla", "Camry", "RAV4", "Hilux", "Land Cruiser", "Yaris", "Prado", "Fortuner", "Rush", "Outro"],
+  "Honda": ["Civic", "Accord", "CR-V", "HR-V", "Fit", "City", "Pilot", "Odyssey", "Outro"],
+  "BMW": ["Série 1", "Série 3", "Série 5", "Série 7", "X1", "X3", "X5", "X6", "Outro"],
+  "Mercedes-Benz": ["Classe A", "Classe C", "Classe E", "Classe S", "GLA", "GLC", "GLE", "G-Class", "Outro"],
+  "Mazda": ["Mazda 2", "Mazda 3", "Mazda 6", "CX-3", "CX-5", "CX-9", "Outro"],
+  "Nissan": ["Micra", "Sentra", "Altima", "Patrol", "X-Trail", "Qashqai", "Juke", "Outro"],
+  "Ford": ["Fiesta", "Focus", "Fusion", "Mustang", "Explorer", "F-150", "Ranger", "Outro"],
+  "Volkswagen": ["Golf", "Polo", "Passat", "Tiguan", "Touareg", "Jetta", "Outro"],
+  "Hyundai": ["i10", "i20", "i30", "Elantra", "Tucson", "Santa Fe", "Creta", "Outro"],
+  "Kia": ["Picanto", "Rio", "Cerato", "Sportage", "Sorento", "Soul", "Outro"],
+  "Chevrolet": ["Spark", "Cruze", "Malibu", "Equinox", "Tahoe", "Silverado", "Outro"],
+  "Audi": ["A3", "A4", "A5", "A6", "A8", "Q3", "Q5", "Q7", "Outro"],
+  "Mitsubishi": ["Mirage", "Lancer", "Outlander", "Pajero", "L200", "ASX", "Outro"],
+  "Outro": ["Outro"]
+};
+
 const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) => {
   const [parts, setParts] = useState([]);
   const [filteredParts, setFilteredParts] = useState([]);
