@@ -372,6 +372,86 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
+  // 4-Step Search Functions
+  const start4StepSearch = () => {
+    setShow4StepSearch(true);
+    setSearchStep(1);
+    setSelectedBrand("");
+    setSelectedModel("");
+    setSelectedQuality("");
+    setSelectedSearchCategory("");
+  };
+
+  const reset4StepSearch = () => {
+    setSearchStep(1);
+    setSelectedBrand("");
+    setSelectedModel("");
+    setSelectedQuality("");
+    setSelectedSearchCategory("");
+    fetchAllParts();
+  };
+
+  const handle4StepNext = async () => {
+    if (searchStep === 1 && selectedBrand && selectedModel) {
+      setSearchStep(2);
+    } else if (searchStep === 2 && selectedQuality) {
+      setSearchStep(3);
+    } else if (searchStep === 3 && selectedSearchCategory) {
+      setSearchStep(4);
+      // Fetch filtered parts
+      await fetch4StepParts();
+    }
+  };
+
+  const handle4StepBack = () => {
+    if (searchStep > 1) {
+      setSearchStep(searchStep - 1);
+    }
+  };
+
+  const fetch4StepParts = async () => {
+    try {
+      setLoading(true);
+      // Build query params
+      let url = `${API}/car-parts?status=approved`;
+      
+      if (selectedBrand) {
+        url += `&car_brand=${encodeURIComponent(selectedBrand)}`;
+      }
+      if (selectedModel) {
+        url += `&car_model=${encodeURIComponent(selectedModel)}`;
+      }
+      if (selectedSearchCategory) {
+        url += `&category=${encodeURIComponent(selectedSearchCategory)}`;
+      }
+      
+      const response = await axios.get(url);
+      let results = response.data;
+      
+      // Filter by quality in frontend (if quality field exists in parts)
+      if (selectedQuality && results.length > 0) {
+        // Quality filtering can be added here if backend supports it
+        // For now, we'll show all results
+      }
+      
+      setParts(results);
+      setFilteredParts(results);
+      setShow4StepSearch(false);
+      
+      if (results.length === 0) {
+        toast.error("Nenhuma peça encontrada com esses critérios");
+      } else {
+        toast.success(`${results.length} peças encontradas!`);
+      }
+      
+      window.scrollTo({ top: 800, behavior: 'smooth' });
+    } catch (error) {
+      toast.error("Erro ao buscar peças");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
