@@ -133,6 +133,70 @@ class Settings(BaseModel):
     heroImage: str = ""
     primaryColor: str = "#dc2626"
 
+# New Admin Panel Models
+class AdminUser(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    name: str = "Administrator"
+    role: str = "super_admin"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class AdminLogin(BaseModel):
+    email: str
+    password: str
+
+class AdZone(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    zone_name: str  # e.g., "Zona 1 - Banner Principal"
+    zone_position: str  # e.g., "homepage_top", "sidebar_1", etc.
+    price_per_week: float  # Between 7000-8000 Kzs
+    status: str = "disponivel"  # disponivel, ocupado
+    advertiser_name: Optional[str] = None
+    advertiser_contact: Optional[str] = None
+    ad_image: Optional[str] = None
+    ad_url: Optional[str] = None
+    approval_status: str = "pending"  # pending, aprovado, rejeitado
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class AdZoneCreate(BaseModel):
+    zone_name: str
+    zone_position: str
+    price_per_week: float
+
+class ThemeSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = "theme_config"
+    primary_color: str = "#dc2626"
+    secondary_color: str = "#1e40af"
+    logo_url: str = ""
+    font_family: str = "Inter"
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ContentSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = "content_config"
+    home_title: str = "BANKADA - Mercado Digital de Peças Auto"
+    tagline: str = "Encontre as melhores peças para o seu carro"
+    banner_images: List[str] = []
+    footer_text: str = "© 2025 BANKADA. Todos os direitos reservados."
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class DeliveryZone(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    zone_name: str  # e.g., "Luanda Centro", "Viana"
+    delivery_price: float  # in Kzs
+    active: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class DeliveryZoneCreate(BaseModel):
+    zone_name: str
+    delivery_price: float
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
