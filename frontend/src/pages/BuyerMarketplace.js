@@ -497,6 +497,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 🔍 Busca em 4 Passos
               </Button>
               <Button
+                onClick={() => setShowBulkUpload(true)}
+                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold"
+              >
+                📋 Upload Lista
+              </Button>
+              <Button
                 onClick={() => setShowAISearch(true)}
                 className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
               >
