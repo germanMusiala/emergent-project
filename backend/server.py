@@ -207,6 +207,25 @@ class DeliveryZoneCreate(BaseModel):
     zone_name: str
     delivery_price: float
 
+# Bulk Upload Models
+class BulkUploadRequest(BaseModel):
+    car_brand: str
+    car_model: str
+    image_data: str  # base64 encoded image or text content
+
+class ExtractedPart(BaseModel):
+    part_name: str
+    quality: str  # Genuína, Primeira Linha, Segunda Linha, Ocasião
+    matched: bool = False
+    matched_part_id: Optional[str] = None
+    price: Optional[float] = None
+    available: bool = False
+
+class BulkUploadResponse(BaseModel):
+    extracted_parts: List[ExtractedPart]
+    invoice_id: str
+    total_price: float
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
