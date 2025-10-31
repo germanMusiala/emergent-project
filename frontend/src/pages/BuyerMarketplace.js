@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "sonner";
 import axios from "axios";
 import { API, translations } from "@/App";
+import BulkUploadModal from "@/components/BulkUploadModal";
 
 const CATEGORIES = [
   { id: "Motor", name: "Motor e Transmissão", icon: "⚙️" },
