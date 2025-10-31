@@ -1371,6 +1371,272 @@ async def get_public_delivery_zones():
     zones = await db.delivery_zones.find({"active": True}, {"_id": 0}).to_list(length=None)
     return zones
 
+# ============================================================================
+# BULK UPLOAD FEATURE - AI-Powered Parts List Processing
+# ============================================================================
+
+@api_router.post("/bulk-upload/process")
+async def process_bulk_upload(
+    car_brand: str = Form(...),
+    car_model: str = Form(...),
+    file: UploadFile = File(...)
+):
+    """
+    Process uploaded image/PDF to extract parts list using AI
+    """
+    try:
+        # Read uploaded file
+        file_content = await file.read()
+        
+        # Save to temporary file
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename)[1])
+        temp_file.write(file_content)
+        temp_file.close()
+        
+        # Initialize LLM Chat with Gemini (supports file attachments)
+        llm_key = os.environ.get('EMERGENT_LLM_KEY')
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=f"bulk-upload-{uuid.uuid4()}",
+            system_message="You are a car parts extraction expert. Extract part names and quality levels from images or documents."
+        ).with_model("gemini", "gemini-2.0-flash")
+        
+        # Create file attachment
+        file_attachment = FileContentWithMimeType(
+            file_path=temp_file.name,
+            mime_type=file.content_type or "application/pdf"
+        )
+        
+        # Prepare extraction prompt
+        extraction_prompt = f"""
+        Analyze this image/document which contains a list of car parts for {car_brand} {car_model}.
+        
+        Extract each part with its quality level. Quality levels can be:
+        - Genuína (Original/Genuine)
+        - Primeira Linha (First Line/Premium)
+        - Segunda Linha (Second Line/Standard)
+        - Ocasião (Used/Occasion)
+        
+        Return ONLY a JSON array with this exact format:
+        [
+            {{"part_name": "Air Filter", "quality": "Genuína"}},
+            {{"part_name": "Brake Pads", "quality": "Primeira Linha"}},
+            ...
+        ]
+        
+        Rules:
+        - Extract ONLY the part names and qualities
+        - If quality is not specified, use "Primeira Linha" as default
+        - Keep part names in English or Portuguese as they appear
+        - Return ONLY valid JSON, no additional text
+        """
+        
+        # Send message to AI
+        user_message = UserMessage(
+            text=extraction_prompt,
+            file_contents=[file_attachment]
+        )
+        
+        response = await chat.send_message(user_message)
+        
+        # Clean up temp file
+        os.unlink(temp_file.name)
+        
+        # Parse AI response
+        import json
+        import re
+        
+        # Extract JSON from response
+        json_match = re.search(r'\[.*\]', response, re.DOTALL)
+        if json_match:
+            extracted_data = json.loads(json_match.group())
+        else:
+            raise HTTPException(status_code=400, detail="Failed to extract parts from document")
+        
+        # Match extracted parts with database
+        matched_parts = []
+        total_price = 0.0
+        
+        for item in extracted_data:
+            part_name = item.get("part_name", "").strip()
+            quality = item.get("quality", "Primeira Linha")
+            
+            if not part_name:
+                continue
+            
+            # Search for matching parts in database using AI-powered matching
+            search_prompt = f"""
+            Find the best matching car part for:
+            - Part Name: {part_name}
+            - Car: {car_brand} {car_model}
+            - Quality: {quality}
+            
+            From this part name, extract key search terms (2-3 words max) that would help find this part in a database.
+            Return ONLY the search terms, nothing else.
+            Example: For "Air filter for engine", return "air filter"
+            """
+            
+            simple_chat = LlmChat(
+                api_key=llm_key,
+                session_id=f"match-{uuid.uuid4()}",
+                system_message="Extract key search terms only."
+            ).with_model("gemini", "gemini-2.0-flash")
+            
+            search_terms = await simple_chat.send_message(UserMessage(text=search_prompt))
+            search_terms = search_terms.strip().lower()
+            
+            # Search database for matching parts
+            db_parts = await db.car_parts.find({
+                "status": "approved",
+                "$or": [
+                    {"title": {"$regex": search_terms, "$options": "i"}},
+                    {"description": {"$regex": search_terms, "$options": "i"}},
+                    {"part_type": {"$regex": search_terms, "$options": "i"}}
+                ]
+            }, {"_id": 0}).to_list(length=5)
+            
+            # Find best match
+            if db_parts:
+                # Prefer parts matching the car brand/model
+                best_match = None
+                for part in db_parts:
+                    if part.get("car_brand", "").lower() == car_brand.lower():
+                        best_match = part
+                        break
+                
+                if not best_match:
+                    best_match = db_parts[0]
+                
+                matched_parts.append(ExtractedPart(
+                    part_name=part_name,
+                    quality=quality,
+                    matched=True,
+                    matched_part_id=best_match["id"],
+                    price=best_match["price"],
+                    available=True
+                ))
+                total_price += best_match["price"]
+            else:
+                # No match found
+                matched_parts.append(ExtractedPart(
+                    part_name=part_name,
+                    quality=quality,
+                    matched=False,
+                    available=False
+                ))
+        
+        # Generate invoice ID
+        invoice_id = f"INV-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        
+        return {
+            "extracted_parts": [p.model_dump() for p in matched_parts],
+            "invoice_id": invoice_id,
+            "total_price": total_price,
+            "car_brand": car_brand,
+            "car_model": car_model
+        }
+        
+    except Exception as e:
+        logging.error(f"Bulk upload error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error processing upload: {str(e)}")
+
+@api_router.post("/bulk-upload/generate-pdf")
+async def generate_bulk_upload_pdf(data: dict):
+    """
+    Generate PDF invoice for bulk upload parts
+    """
+    try:
+        # Create PDF in memory
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4)
+        elements = []
+        styles = getSampleStyleSheet()
+        
+        # Custom styles
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=24,
+            textColor=colors.HexColor('#dc2626'),
+            spaceAfter=30,
+            alignment=TA_CENTER
+        )
+        
+        # Add logo (if available from content settings)
+        content_settings = await db.content_settings.find_one({})
+        logo_url = "https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg"
+        
+        # Title
+        title = Paragraph("BANKADA - Mercado Digital de Peças Auto", title_style)
+        elements.append(title)
+        elements.append(Spacer(1, 12))
+        
+        # Invoice info
+        invoice_info = f"""
+        <b>Factura Proforma: {data.get('invoice_id', 'N/A')}</b><br/>
+        Data: {datetime.now().strftime('%d/%m/%Y %H:%M')}<br/>
+        Veículo: {data.get('car_brand', '')} {data.get('car_model', '')}<br/>
+        """
+        elements.append(Paragraph(invoice_info, styles['Normal']))
+        elements.append(Spacer(1, 20))
+        
+        # Table data
+        table_data = [['#', 'Peça', 'Qualidade', 'Preço (AOA)', 'Disponível']]
+        
+        for idx, part in enumerate(data.get('extracted_parts', []), 1):
+            table_data.append([
+                str(idx),
+                part['part_name'],
+                part['quality'],
+                f"{part.get('price', 0):.2f}" if part.get('price') else "N/A",
+                "Sim" if part['available'] else "Não disponível"
+            ])
+        
+        # Add total row
+        table_data.append(['', '', '', f"<b>Total: {data.get('total_price', 0):.2f} AOA</b>", ''])
+        
+        # Create table
+        table = Table(table_data, colWidths=[0.5*inch, 3*inch, 1.5*inch, 1.2*inch, 1.3*inch])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#dc2626')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -2), colors.beige),
+            ('GRID', (0, 0), (-1, -2), 1, colors.black),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#f0f0f0')),
+        ]))
+        
+        elements.append(table)
+        elements.append(Spacer(1, 30))
+        
+        # Footer note
+        note = Paragraph(
+            "<i>Nota: Esta é uma factura proforma. Os preços podem variar. Entre em contacto para confirmar disponibilidade.</i>",
+            styles['Normal']
+        )
+        elements.append(note)
+        
+        # Build PDF
+        doc.build(elements)
+        
+        # Return PDF
+        buffer.seek(0)
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename=Bankada_Orcamento_{data.get('invoice_id', 'invoice')}.pdf"
+            }
+        )
+        
+    except Exception as e:
+        logging.error(f"PDF generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error generating PDF: {str(e)}")
+
 # Include the router
 app.include_router(api_router)
 
