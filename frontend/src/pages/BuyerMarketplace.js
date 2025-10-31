@@ -1447,6 +1447,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Bulk Upload Modal */}
+      <BulkUploadModal 
+        isOpen={showBulkUpload} 
+        onClose={() => setShowBulkUpload(false)} 
+      />
     </div>
   );
 };
