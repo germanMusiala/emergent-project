@@ -467,6 +467,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      {/* Fixed Ad Zones */}
+      <TopCenterAd />
+      <BottomCenterAd />
+      <LeftTopCornerAd />
+      <LeftBottomCornerAd />
+      
       {/* Header */}
       <header className="bg-white shadow-md border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
