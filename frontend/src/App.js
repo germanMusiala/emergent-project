@@ -213,6 +213,11 @@ function App() {
     return children;
   };
 
+  const AdvertiserProtectedRoute = ({ children }) => {
+    if (!advertiserUser) return <Navigate to="/ads" />;
+    return children;
+  };
+
   return (
     <div className="App">
       <BrowserRouter>
@@ -220,6 +225,17 @@ function App() {
           {/* Regular marketplace auth */}
           <Route path="/auth" element={
             user ? <Navigate to="/" /> : <AuthPage onLogin={handleLogin} language={language} toggleLanguage={toggleLanguage} />
+          } />
+          
+          {/* Advertiser portal */}
+          <Route path="/ads" element={
+            advertiserUser ? <Navigate to="/ads/dashboard" /> : <AdvertiserAuthPage onLoginSuccess={handleAdvertiserLogin} />
+          } />
+          
+          <Route path="/ads/dashboard" element={
+            <AdvertiserProtectedRoute>
+              <AdvertiserDashboard user={advertiserUser} token={advertiserToken} onLogout={handleAdvertiserLogout} />
+            </AdvertiserProtectedRoute>
           } />
           
           {/* New secure admin panel */}
