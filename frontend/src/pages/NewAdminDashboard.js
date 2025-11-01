@@ -1295,6 +1295,102 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Campaign Approval/Rejection Modal */}
+      <Dialog open={showApprovalModal} onOpenChange={setShowApprovalModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Revisão de Campanha Publicitária</DialogTitle>
+          </DialogHeader>
+
+          {selectedCampaign && (
+            <div className="space-y-6">
+              {/* Campaign Details */}
+              <div className="p-4 bg-slate-50 rounded-lg">
+                <h3 className="font-bold text-slate-800 mb-3">Detalhes da Campanha</h3>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <span className="text-slate-600">Zona:</span>
+                    <p className="font-semibold">{adZones.find(z => z.id === selectedCampaign.zone_id)?.zone_name}</p>
+                  </div>
+                  <div>
+                    <span className="text-slate-600">Duração:</span>
+                    <p className="font-semibold">{selectedCampaign.duration_days} dias</p>
+                  </div>
+                  <div>
+                    <span className="text-slate-600">Valor:</span>
+                    <p className="font-semibold text-green-600">{selectedCampaign.amount_paid} Kzs</p>
+                  </div>
+                  <div>
+                    <span className="text-slate-600">Referência:</span>
+                    <p className="font-semibold text-xs">{selectedCampaign.payment_reference}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Ad Preview */}
+              {selectedCampaign.ad_image && (
+                <div className="p-4 bg-white rounded-lg border-2 border-slate-200">
+                  <h3 className="font-bold text-slate-800 mb-3">👁️ Pré-visualização do Anúncio</h3>
+                  <div className="flex justify-center">
+                    <img
+                      src={selectedCampaign.ad_image}
+                      alt="Campaign Preview"
+                      className="max-w-full rounded shadow-lg border-2 border-blue-300"
+                    />
+                  </div>
+                  {selectedCampaign.ad_url && (
+                    <p className="text-sm text-slate-600 mt-3 text-center">
+                      <strong>URL:</strong> <a href={selectedCampaign.ad_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{selectedCampaign.ad_url}</a>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Rejection Reason */}
+              <div>
+                <Label className="text-base font-semibold">Razão da Rejeição (opcional se aprovar)</Label>
+                <textarea
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder="Ex: Imagem não cumpre as especificações, conteúdo inapropriado, etc."
+                  className="mt-2 w-full px-4 py-3 border-2 border-slate-300 rounded-lg min-h-[100px] focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => setShowApprovalModal(false)}
+                  variant="outline"
+                  className="flex-1 h-12"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={rejectCampaign}
+                  variant="outline"
+                  className="flex-1 h-12 text-red-600 border-red-600 hover:bg-red-50"
+                >
+                  ✗ Rejeitar Campanha
+                </Button>
+                <Button
+                  onClick={approveCampaign}
+                  className="flex-1 h-12 bg-green-600 hover:bg-green-700"
+                >
+                  ✓ Aprovar Campanha
+                </Button>
+              </div>
+
+              <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-800">
+                  <strong>Nota:</strong> Ao aprovar, o anúncio ficará imediatamente visível no site por {selectedCampaign.duration_days} dias. O anunciante receberá uma notificação por email.
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
