@@ -1216,6 +1216,83 @@ async def delete_ad_zone(zone_id: str, current_admin: dict = Depends(get_super_a
         raise HTTPException(status_code=404, detail="Ad zone not found")
     return {"message": "Ad zone deleted successfully"}
 
+@api_router.post("/admin/ad-zones/{zone_id}/upload-ad")
+async def upload_ad_to_zone(
+    zone_id: str,
+    file: UploadFile = File(...),
+    advertiser_name: str = Form(...),
+    advertiser_contact: str = Form(...),
+    ad_url: str = Form(""),
+    current_admin: dict = Depends(get_super_admin)
+):
+    """Upload advertisement to a specific zone"""
+    try:
+        # Get zone details
+        zone = await db.ad_zones.find_one({"id": zone_id}, {"_id": 0})
+        if not zone:
+            raise HTTPException(status_code=404, detail="Ad zone not found")
+        
+        # Validate file type
+        if not file.content_type.startswith("image/"):
+            raise HTTPException(status_code=400, detail="File must be an image (JPG/PNG)")
+        
+        # Check file extension
+        file_ext = file.filename.split('.')[-1].upper()
+        if file_ext not in zone.get('allowed_formats', ['JPG', 'PNG']):
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Format not allowed. Only {', '.join(zone.get('allowed_formats', ['JPG', 'PNG']))} accepted"
+            )
+        
+        # Read and check file size
+        contents = await file.read()
+        file_size_kb = len(contents) / 1024
+        
+        max_size = zone.get('max_file_size_kb', 300)
+        if file_size_kb > max_size:
+            raise HTTPException(
+                status_code=400,
+                detail=f"File too large. Maximum {max_size}KB allowed. Your file: {file_size_kb:.0f}KB"
+            )
+        
+        # Convert to base64
+        base64_image = base64.b64encode(contents).decode('utf-8')
+        data_url = f"data:{file.content_type};base64,{base64_image}"
+        
+        # Update zone with ad
+        await db.ad_zones.update_one(
+            {"id": zone_id},
+            {"$set": {
+                "ad_image": data_url,
+                "advertiser_name": advertiser_name,
+                "advertiser_contact": advertiser_contact,
+                "ad_url": ad_url,
+                "status": "ocupado",
+                "approval_status": "aprovado"
+            }}
+        )
+        
+        return {
+            "message": "Advertisement uploaded successfully",
+            "ad_url": data_url,
+            "file_size_kb": round(file_size_kb, 2)
+        }
+        
+    except Exception as e:
+        logging.error(f"Ad upload error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Public endpoint to get active ads
+@api_router.get("/public/active-ads")
+async def get_active_ads():
+    """Get all active approved advertisements"""
+    ads = await db.ad_zones.find({
+        "status": "ocupado",
+        "approval_status": "aprovado",
+        "ad_image": {"$exists": True, "$ne": None}
+    }, {"_id": 0}).to_list(length=None)
+    return ads
+
 # ============================================================================
 # 2️⃣ EDITOR DE TEMA (Theme Editor)
 # ============================================================================
