@@ -91,6 +91,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
     try {
       await Promise.all([
         fetchAdZones(),
+        fetchPendingCampaigns(),
         fetchTheme(),
         fetchContent(),
         fetchDeliveryZones(),
