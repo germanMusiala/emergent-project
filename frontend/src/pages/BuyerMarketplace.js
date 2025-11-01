@@ -619,6 +619,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </div>
 
+      {/* Main Hero Banner Ad Zone 7 */}
+      <div className="flex justify-center py-4">
+        <MainHeroBannerAd />
+      </div>
+
       {/* Smart Search Bar Section */}
       <div className="bg-white py-10 border-b-2 border-slate-200">
         <div className="max-w-4xl mx-auto px-6">
