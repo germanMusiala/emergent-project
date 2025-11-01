@@ -565,10 +565,93 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           <TabsContent value="anuncios">
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-slate-800">Gestão de Anúncios - 7 Zonas Fixas</h2>
+                <h2 className="text-2xl font-bold text-slate-800">Gestão de Anúncios</h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-4">
+              {/* Pending Campaigns Section */}
+              {pendingCampaigns.length > 0 && (
+                <div className="mb-8">
+                  <h3 className="text-xl font-bold text-orange-700 mb-4">
+                    ⏳ Campanhas Pendentes de Aprovação ({pendingCampaigns.length})
+                  </h3>
+                  
+                  <div className="grid grid-cols-1 gap-4">
+                    {pendingCampaigns.map((campaign) => {
+                      const zone = adZones.find(z => z.id === campaign.zone_id);
+                      return (
+                        <Card key={campaign.id} className="p-6 border-2 border-orange-200 bg-orange-50">
+                          <div className="flex gap-4">
+                            {/* Ad Preview */}
+                            {campaign.ad_image && (
+                              <div className="flex-shrink-0">
+                                <img
+                                  src={campaign.ad_image}
+                                  alt="Preview"
+                                  style={{
+                                    width: zone ? `${Math.min(zone.width, 300)}px` : '300px',
+                                    height: 'auto'
+                                  }}
+                                  className="rounded border-2 border-orange-300 shadow-lg"
+                                />
+                              </div>
+                            )}
+                            
+                            {/* Campaign Info */}
+                            <div className="flex-1">
+                              <h4 className="text-lg font-bold text-slate-800 mb-2">
+                                {zone?.zone_name || 'Zona Desconhecida'}
+                              </h4>
+                              
+                              <div className="space-y-1 text-sm text-slate-700">
+                                <p><strong>Campanha ID:</strong> {campaign.id}</p>
+                                <p><strong>Duração:</strong> {campaign.duration_days} dias</p>
+                                <p><strong>Valor Pago:</strong> {campaign.amount_paid} Kzs</p>
+                                <p><strong>Referência Pagamento:</strong> {campaign.payment_reference}</p>
+                                {campaign.ad_url && (
+                                  <p><strong>URL Destino:</strong> <a href={campaign.ad_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{campaign.ad_url}</a></p>
+                                )}
+                                <p><strong>Data Submissão:</strong> {new Date(campaign.created_at).toLocaleString('pt-PT')}</p>
+                              </div>
+
+                              {zone && (
+                                <div className="mt-3 p-2 bg-blue-50 rounded text-xs">
+                                  <strong>Specs:</strong> {zone.width}x{zone.height}px | Max: {zone.max_file_size_kb}KB
+                                </div>
+                              )}
+                            </div>
+                            
+                            {/* Action Buttons */}
+                            <div className="flex flex-col gap-2 min-w-[140px]">
+                              <Button
+                                onClick={() => openApprovalModal(campaign)}
+                                className="bg-green-600 hover:bg-green-700 w-full"
+                              >
+                                ✓ Aprovar
+                              </Button>
+                              <Button
+                                onClick={() => {
+                                  setSelectedCampaign(campaign);
+                                  setRejectionReason("");
+                                  setShowApprovalModal(true);
+                                }}
+                                variant="outline"
+                                className="text-red-600 border-red-600 hover:bg-red-50 w-full"
+                              >
+                                ✗ Rejeitar
+                              </Button>
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Ad Zones Section */}
+              <div>
+                <h3 className="text-xl font-bold text-slate-800 mb-4">7 Zonas Fixas</h3>
+                <div className="grid grid-cols-1 gap-4">
                 {adZones.map((zone) => (
                   <Card key={zone.id} className="p-6">
                     <div className="flex justify-between items-start gap-4">
