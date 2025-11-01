@@ -735,7 +735,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 )}
               </div>
             </div>
-          </TabsContent>
+          </div>
+        </TabsContent>
 
           {/* 2️⃣ EDITOR DE TEMA */}
           <TabsContent value="tema">
