@@ -1557,12 +1557,18 @@ async def process_bulk_upload(
         # Generate invoice ID
         invoice_id = f"INV-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         
+        # Count available and unavailable parts
+        available_count = sum(1 for p in matched_parts if p.available)
+        unavailable_count = len(matched_parts) - available_count
+        
         return {
             "extracted_parts": [p.model_dump() for p in matched_parts],
             "invoice_id": invoice_id,
             "total_price": total_price,
             "car_brand": car_brand,
-            "car_model": car_model
+            "car_model": car_model,
+            "available_count": available_count,
+            "unavailable_count": unavailable_count
         }
         
     except Exception as e:
