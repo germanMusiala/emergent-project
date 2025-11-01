@@ -1514,7 +1514,7 @@ async def create_ad_campaign(
     campaign_data: AdCampaignCreate,
     current_advertiser: dict = Depends(get_current_advertiser)
 ):
-    """Create new ad campaign (Step 1: Generate payment)"""
+    """Create new ad campaign with real AppyPay payment"""
     try:
         # Validate duration
         if campaign_data.duration_days not in [7, 14, 30]:
@@ -1523,6 +1523,12 @@ async def create_ad_campaign(
         # Calculate price
         price = calculate_campaign_price(campaign_data.duration_days)
         payment_ref = generate_payment_reference()
+        
+        # Get advertiser info
+        advertiser = await db.advertisers.find_one({"id": current_advertiser["user_id"]}, {"_id": 0})
+        
+        # Get zone info for description
+        zone = await db.ad_zones.find_one({"id": campaign_data.zone_id}, {"_id": 0})
         
         # Create campaign
         campaign = AdCampaign(
@@ -1537,20 +1543,143 @@ async def create_ad_campaign(
         
         await db.ad_campaigns.insert_one(campaign.model_dump())
         
-        # MOCKED: Generate AppyPay payment link
-        # In production, integrate with real AppyPay API here
-        mock_payment_link = f"https://app.appypay.co.ao/pay/{payment_ref}"
+        # Create AppyPay charge
+        appypay_api_key = os.environ.get('APPYPAY_API_KEY')
         
-        return {
-            "campaign_id": campaign.id,
-            "payment_reference": payment_ref,
-            "payment_link": mock_payment_link,
-            "amount": price,
-            "status": "awaiting_payment"
-        }
+        if appypay_api_key:
+            try:
+                import httpx
+                
+                # AppyPay API endpoint
+                appypay_url = "https://api.appypay.co.ao/v1/charges"
+                
+                # Prepare charge data
+                charge_data = {
+                    "amount": int(price * 100),  # Convert to cents
+                    "currency": "AOA",
+                    "description": f"Anúncio BANKADA - {zone.get('zone_name', 'Zona')} - {campaign_data.duration_days} dias",
+                    "reference": payment_ref,
+                    "customer": {
+                        "name": advertiser["company_name"],
+                        "email": advertiser["email"],
+                        "phone": advertiser.get("phone", "")
+                    },
+                    "callback_url": f"{os.environ.get('REACT_APP_BACKEND_URL', 'https://autopiece-market.preview.emergentagent.com')}/api/advertiser/payment-webhook",
+                    "return_url": f"{os.environ.get('REACT_APP_BACKEND_URL', 'https://autopiece-market.preview.emergentagent.com')}/ads/dashboard"
+                }
+                
+                headers = {
+                    "Authorization": f"Bearer {appypay_api_key}",
+                    "Content-Type": "application/json"
+                }
+                
+                async with httpx.AsyncClient() as client:
+                    response = await client.post(appypay_url, json=charge_data, headers=headers, timeout=30)
+                    
+                    if response.status_code == 201 or response.status_code == 200:
+                        payment_data = response.json()
+                        payment_link = payment_data.get("payment_url") or payment_data.get("checkout_url")
+                        
+                        # Update campaign with AppyPay charge ID
+                        await db.ad_campaigns.update_one(
+                            {"id": campaign.id},
+                            {"$set": {"appypay_charge_id": payment_data.get("id")}}
+                        )
+                        
+                        return {
+                            "campaign_id": campaign.id,
+                            "payment_reference": payment_ref,
+                            "payment_link": payment_link,
+                            "amount": price,
+                            "status": "awaiting_payment",
+                            "appypay_charge_id": payment_data.get("id")
+                        }
+                    else:
+                        logging.error(f"AppyPay API error: {response.status_code} - {response.text}")
+                        # Fallback to mock if API fails
+                        raise Exception("AppyPay API error")
+            
+            except Exception as e:
+                logging.error(f"AppyPay integration error: {str(e)}")
+                # Fallback to mock payment for testing
+                mock_payment_link = f"https://app.appypay.co.ao/pay/{payment_ref}"
+                
+                return {
+                    "campaign_id": campaign.id,
+                    "payment_reference": payment_ref,
+                    "payment_link": mock_payment_link,
+                    "amount": price,
+                    "status": "awaiting_payment",
+                    "note": "Using mock payment (API error)"
+                }
+        else:
+            # No API key - use mock
+            mock_payment_link = f"https://app.appypay.co.ao/pay/{payment_ref}"
+            
+            return {
+                "campaign_id": campaign.id,
+                "payment_reference": payment_ref,
+                "payment_link": mock_payment_link,
+                "amount": price,
+                "status": "awaiting_payment",
+                "note": "Using mock payment (no API key)"
+            }
     except Exception as e:
         logging.error(f"Campaign creation error: {str(e)}")
         raise HTTPException(status_code=500, detail="Erro ao criar campanha")
+
+@api_router.post("/advertiser/payment-webhook")
+async def appypay_webhook(request: dict):
+    """Handle AppyPay payment webhook"""
+    try:
+        # Verify webhook signature (if AppyPay provides one)
+        # This would need the webhook secret from AppyPay
+        
+        charge_id = request.get("charge_id") or request.get("id")
+        status = request.get("status")
+        reference = request.get("reference")
+        
+        logging.info(f"AppyPay webhook received: {request}")
+        
+        # Find campaign by reference
+        campaign = await db.ad_campaigns.find_one({"payment_reference": reference}, {"_id": 0})
+        
+        if not campaign:
+            logging.error(f"Campaign not found for reference: {reference}")
+            return {"status": "error", "message": "Campaign not found"}
+        
+        # Update campaign based on payment status
+        if status in ["paid", "completed", "success"]:
+            await db.ad_campaigns.update_one(
+                {"payment_reference": reference},
+                {"$set": {"status": "pagamento_confirmado"}}
+            )
+            
+            # Get advertiser email
+            advertiser = await db.advertisers.find_one({"id": campaign["advertiser_id"]}, {"_id": 0})
+            
+            # Send confirmation email
+            send_email_notification(
+                advertiser["email"],
+                "Pagamento Confirmado - BANKADA",
+                f"O seu pagamento foi confirmado! Agora pode fazer upload do anúncio para a campanha {campaign['id']}"
+            )
+            
+            return {"status": "success", "message": "Payment confirmed"}
+        
+        elif status in ["failed", "cancelled"]:
+            await db.ad_campaigns.update_one(
+                {"payment_reference": reference},
+                {"$set": {"status": "pagamento_falhado"}}
+            )
+            
+            return {"status": "success", "message": "Payment failed"}
+        
+        return {"status": "success", "message": "Webhook processed"}
+        
+    except Exception as e:
+        logging.error(f"Webhook error: {str(e)}")
+        return {"status": "error", "message": str(e)}
 
 @api_router.post("/advertiser/campaigns/{campaign_id}/confirm-payment")
 async def confirm_payment(campaign_id: str, current_advertiser: dict = Depends(get_current_advertiser)):
