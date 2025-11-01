@@ -290,6 +290,36 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
 
+def validate_angolan_nif(nif: str) -> bool:
+    """Validate Angolan NIF (Tax ID) format - 9 digits"""
+    import re
+    # Angolan NIF is typically 9 digits
+    pattern = r'^\d{9}$'
+    return bool(re.match(pattern, nif))
+
+def send_email_notification(to_email: str, subject: str, body: str):
+    """Mock email sending - logs to console"""
+    logging.info(f"""
+    ============ EMAIL NOTIFICATION ============
+    To: {to_email}
+    Subject: {subject}
+    Body: {body}
+    ============================================
+    """)
+
+def calculate_campaign_price(duration_days: int) -> float:
+    """Calculate campaign price based on duration"""
+    pricing = {
+        7: 7500.0,
+        14: 14000.0,
+        30: 28000.0
+    }
+    return pricing.get(duration_days, 0.0)
+
+def generate_payment_reference() -> str:
+    """Generate unique payment reference"""
+    return f"PAY-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+
 def create_token(user_id: str, role: str) -> str:
     payload = {
         "user_id": user_id,
