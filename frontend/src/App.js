@@ -8,6 +8,8 @@ import BuyerMarketplace from "@/pages/BuyerMarketplace";
 import AuthPage from "@/pages/AuthPage";
 import AdminLoginPage from "@/pages/AdminLoginPage";
 import NewAdminDashboard from "@/pages/NewAdminDashboard";
+import AdvertiserAuthPage from "@/pages/AdvertiserAuthPage";
+import AdvertiserDashboard from "@/pages/AdvertiserDashboard";
 import { Toaster } from "@/components/ui/sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
