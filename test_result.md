@@ -245,6 +245,39 @@ frontend:
           
           Needs testing for full functionality
 
+  - task: "NewAdminDashboard - Ad Campaign Approval/Rejection"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/NewAdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Fixed JSX syntax error (missing closing </div> tag) in NewAdminDashboard.js.
+          
+          Implemented ad campaign approval/rejection functionality:
+          - fetchPendingCampaigns() - fetches pending campaigns from /api/admin/campaigns/pending
+          - approveCampaign() - approves campaigns and updates ad zones
+          - rejectCampaign() - rejects campaigns with reason
+          - Modal UI with campaign details, preview, and action buttons
+          - Approve/Reject buttons in pending campaigns section
+          
+          Backend endpoints exist and ready:
+          - GET /api/admin/campaigns/pending
+          - POST /api/admin/campaigns/approve (handles both approve and reject)
+          
+          Features:
+          - Displays pending campaigns with ad preview
+          - Shows campaign details (zone, duration, amount, payment reference)
+          - Admin can approve or reject with optional rejection reason
+          - Email notifications sent to advertisers
+          - Updates ad zone status when approved
+          
+          Needs backend and frontend testing to verify full flow.
+
   - task: "Buyer Marketplace - Virtual Garage"
     implemented: true
     working: true
