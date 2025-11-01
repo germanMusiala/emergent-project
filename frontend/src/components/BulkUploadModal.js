@@ -230,7 +230,16 @@ const BulkUploadModal = ({ isOpen, onClose }) => {
                 </p>
               </div>
 
-              <div className="border-2 border-dashed border-blue-300 rounded-lg p-8 text-center bg-white">
+              <div 
+                className={`border-2 border-dashed rounded-lg p-8 text-center bg-white transition-colors ${
+                  isDragging 
+                    ? 'border-blue-500 bg-blue-50' 
+                    : 'border-blue-300'
+                }`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
                 {selectedFile ? (
                   <div>
                     <div className="text-6xl mb-4">
