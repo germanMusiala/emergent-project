@@ -676,7 +676,7 @@ class BankadaAPITester:
             "Get Pending Campaigns (No Token)",
             "GET",
             "admin/campaigns/pending",
-            401  # Should fail with 401 Unauthorized
+            403  # Should fail with 403 Forbidden (FastAPI returns 403 for missing auth)
         )
         
         # Test with regular user token (if available)
