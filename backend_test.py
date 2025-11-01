@@ -727,13 +727,19 @@ class BankadaAPITester:
 
 def main():
     print("🚀 Starting BANKADA API Testing...")
-    print("=" * 50)
+    print("🎯 FOCUS: Ad Campaign Approval/Rejection Functionality")
+    print("=" * 60)
     
     tester = BankadaAPITester()
     
-    # Test sequence
+    # Test sequence - prioritizing campaign approval/rejection tests
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
+        
+        # PRIORITY: Ad Campaign Approval/Rejection Tests
+        ("🎯 CAMPAIGN WORKFLOW - Complete Test", tester.test_campaign_workflow_complete),
+        
+        # Other existing tests
         ("Admin Login", tester.test_admin_login),
         ("Store Owner Login", tester.test_store_owner_login),
         ("Buyer Login", tester.test_buyer_login),
