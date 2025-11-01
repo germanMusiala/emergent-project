@@ -1375,6 +1375,396 @@ async def get_active_ads():
     }, {"_id": 0}).to_list(length=None)
     return ads
 
+# Track ad impressions and clicks
+@api_router.post("/public/ad-impression/{zone_id}")
+async def track_ad_impression(zone_id: str):
+    """Track ad impression"""
+    await db.ad_zones.update_one(
+        {"id": zone_id},
+        {"$inc": {"impressions": 1}}
+    )
+    return {"message": "Impression tracked"}
+
+@api_router.post("/public/ad-click/{zone_id}")
+async def track_ad_click(zone_id: str):
+    """Track ad click"""
+    await db.ad_zones.update_one(
+        {"id": zone_id},
+        {"$inc": {"clicks": 1}}
+    )
+    return {"message": "Click tracked"}
+
+# ============================================================================
+# ADVERTISER SELF-SERVICE PORTAL
+# ============================================================================
+
+@api_router.post("/advertiser/register")
+async def advertiser_register(data: AdvertiserRegister):
+    """Register new advertiser account"""
+    try:
+        # Validate NIF format
+        if not validate_angolan_nif(data.nif):
+            raise HTTPException(status_code=400, detail="NIF inválido. Deve conter 9 dígitos")
+        
+        # Check if email already exists
+        existing = await db.advertisers.find_one({"email": data.email})
+        if existing:
+            raise HTTPException(status_code=400, detail="Email já registado")
+        
+        # Create advertiser
+        advertiser = Advertiser(
+            email=data.email,
+            company_name=data.company_name,
+            nif=data.nif,
+            phone=data.phone,
+            password_hash=hash_password(data.password)
+        )
+        
+        await db.advertisers.insert_one(advertiser.model_dump())
+        
+        # Send welcome email (mocked)
+        send_email_notification(
+            data.email,
+            "Bem-vindo ao Portal de Anunciantes BANKADA",
+            f"Olá {data.company_name},\n\nA sua conta foi criada com sucesso!"
+        )
+        
+        # Generate token
+        token = jwt.encode({
+            "user_id": advertiser.id,
+            "email": advertiser.email,
+            "role": "advertiser",
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24)
+        }, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        
+        return {
+            "token": token,
+            "advertiser": {
+                "id": advertiser.id,
+                "email": advertiser.email,
+                "company_name": advertiser.company_name,
+                "nif": advertiser.nif
+            }
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Advertiser registration error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Erro ao criar conta")
+
+@api_router.post("/advertiser/login")
+async def advertiser_login(credentials: AdvertiserLogin):
+    """Advertiser login"""
+    advertiser = await db.advertisers.find_one({"email": credentials.email}, {"_id": 0})
+    
+    if not advertiser:
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
+    
+    if not verify_password(credentials.password, advertiser["password_hash"]):
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
+    
+    # Generate token
+    token = jwt.encode({
+        "user_id": advertiser["id"],
+        "email": advertiser["email"],
+        "role": "advertiser",
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24)
+    }, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    
+    return {
+        "token": token,
+        "advertiser": {
+            "id": advertiser["id"],
+            "email": advertiser["email"],
+            "company_name": advertiser["company_name"],
+            "nif": advertiser["nif"]
+        }
+    }
+
+# Helper for advertiser auth
+async def get_current_advertiser(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("role") != "advertiser":
+            raise HTTPException(status_code=403, detail="Acesso de anunciante necessário")
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Sessão expirada")
+    except:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+@api_router.get("/advertiser/ad-zones")
+async def get_advertiser_zones(current_advertiser: dict = Depends(get_current_advertiser)):
+    """Get all ad zones with pricing"""
+    zones = await db.ad_zones.find({}, {"_id": 0}).to_list(length=None)
+    
+    # Add pricing info
+    for zone in zones:
+        zone["pricing"] = {
+            "7_days": 7500,
+            "14_days": 14000,
+            "30_days": 28000
+        }
+    
+    return zones
+
+@api_router.post("/advertiser/campaigns/create")
+async def create_ad_campaign(
+    campaign_data: AdCampaignCreate,
+    current_advertiser: dict = Depends(get_current_advertiser)
+):
+    """Create new ad campaign (Step 1: Generate payment)"""
+    try:
+        # Validate duration
+        if campaign_data.duration_days not in [7, 14, 30]:
+            raise HTTPException(status_code=400, detail="Duração inválida. Escolha 7, 14 ou 30 dias")
+        
+        # Calculate price
+        price = calculate_campaign_price(campaign_data.duration_days)
+        payment_ref = generate_payment_reference()
+        
+        # Create campaign
+        campaign = AdCampaign(
+            advertiser_id=current_advertiser["user_id"],
+            zone_id=campaign_data.zone_id,
+            duration_days=campaign_data.duration_days,
+            amount_paid=price,
+            payment_reference=payment_ref,
+            ad_url=campaign_data.ad_url,
+            status="aguardando_pagamento"
+        )
+        
+        await db.ad_campaigns.insert_one(campaign.model_dump())
+        
+        # MOCKED: Generate AppyPay payment link
+        # In production, integrate with real AppyPay API here
+        mock_payment_link = f"https://app.appypay.co.ao/pay/{payment_ref}"
+        
+        return {
+            "campaign_id": campaign.id,
+            "payment_reference": payment_ref,
+            "payment_link": mock_payment_link,
+            "amount": price,
+            "status": "awaiting_payment"
+        }
+    except Exception as e:
+        logging.error(f"Campaign creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Erro ao criar campanha")
+
+@api_router.post("/advertiser/campaigns/{campaign_id}/confirm-payment")
+async def confirm_payment(campaign_id: str, current_advertiser: dict = Depends(get_current_advertiser)):
+    """Confirm payment (MOCKED for now)"""
+    campaign = await db.ad_campaigns.find_one({"id": campaign_id, "advertiser_id": current_advertiser["user_id"]}, {"_id": 0})
+    
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # MOCK: Simulate successful payment
+    await db.ad_campaigns.update_one(
+        {"id": campaign_id},
+        {"$set": {"status": "pagamento_confirmado"}}
+    )
+    
+    return {"message": "Pagamento confirmado! Agora pode fazer upload do anúncio"}
+
+@api_router.post("/advertiser/campaigns/{campaign_id}/upload-ad")
+async def upload_campaign_ad(
+    campaign_id: str,
+    file: UploadFile = File(...),
+    current_advertiser: dict = Depends(get_current_advertiser)
+):
+    """Upload ad image after payment"""
+    campaign = await db.ad_campaigns.find_one({
+        "id": campaign_id,
+        "advertiser_id": current_advertiser["user_id"]
+    }, {"_id": 0})
+    
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if campaign["status"] != "pagamento_confirmado":
+        raise HTTPException(status_code=400, detail="Pagamento não confirmado")
+    
+    # Get zone specs
+    zone = await db.ad_zones.find_one({"id": campaign["zone_id"]}, {"_id": 0})
+    
+    # Validate file
+    contents = await file.read()
+    file_size_kb = len(contents) / 1024
+    
+    if file_size_kb > zone.get("max_file_size_kb", 300):
+        raise HTTPException(status_code=400, detail=f"Arquivo muito grande. Máximo: {zone['max_file_size_kb']}KB")
+    
+    # Convert to base64
+    base64_image = base64.b64encode(contents).decode('utf-8')
+    data_url = f"data:{file.content_type};base64,{base64_image}"
+    
+    # Update campaign
+    await db.ad_campaigns.update_one(
+        {"id": campaign_id},
+        {"$set": {
+            "ad_image": data_url,
+            "status": "pendente"
+        }}
+    )
+    
+    # Notify admin
+    send_email_notification(
+        "admin@bankada7.ao",
+        "Nova Submissão de Anúncio",
+        f"Campanha {campaign_id} submetida para aprovação"
+    )
+    
+    return {"message": "Anúncio submetido para aprovação"}
+
+@api_router.get("/advertiser/campaigns")
+async def get_advertiser_campaigns(current_advertiser: dict = Depends(get_current_advertiser)):
+    """Get all campaigns for current advertiser"""
+    campaigns = await db.ad_campaigns.find({
+        "advertiser_id": current_advertiser["user_id"]
+    }, {"_id": 0}).to_list(length=None)
+    
+    return campaigns
+
+@api_router.get("/advertiser/campaigns/{campaign_id}/analytics")
+async def get_campaign_analytics(campaign_id: str, current_advertiser: dict = Depends(get_current_advertiser)):
+    """Get campaign analytics (impressions, clicks)"""
+    campaign = await db.ad_campaigns.find_one({
+        "id": campaign_id,
+        "advertiser_id": current_advertiser["user_id"]
+    }, {"_id": 0})
+    
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    return {
+        "campaign_id": campaign_id,
+        "impressions": campaign.get("impressions", 0),
+        "clicks": campaign.get("clicks", 0),
+        "ctr": (campaign.get("clicks", 0) / campaign.get("impressions", 1)) * 100 if campaign.get("impressions") else 0,
+        "status": campaign["status"],
+        "start_date": campaign.get("start_date"),
+        "end_date": campaign.get("end_date")
+    }
+
+@api_router.post("/advertiser/campaigns/{campaign_id}/renew")
+async def renew_campaign(
+    campaign_id: str,
+    duration_days: int,
+    current_advertiser: dict = Depends(get_current_advertiser)
+):
+    """Renew/extend campaign"""
+    if duration_days not in [7, 14, 30]:
+        raise HTTPException(status_code=400, detail="Duração inválida")
+    
+    campaign = await db.ad_campaigns.find_one({
+        "id": campaign_id,
+        "advertiser_id": current_advertiser["user_id"]
+    }, {"_id": 0})
+    
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    # Create new campaign with same ad
+    price = calculate_campaign_price(duration_days)
+    payment_ref = generate_payment_reference()
+    
+    new_campaign = AdCampaign(
+        advertiser_id=current_advertiser["user_id"],
+        zone_id=campaign["zone_id"],
+        duration_days=duration_days,
+        amount_paid=price,
+        payment_reference=payment_ref,
+        ad_image=campaign.get("ad_image"),
+        ad_url=campaign.get("ad_url"),
+        status="aguardando_pagamento"
+    )
+    
+    await db.ad_campaigns.insert_one(new_campaign.model_dump())
+    
+    mock_payment_link = f"https://app.appypay.co.ao/pay/{payment_ref}"
+    
+    return {
+        "campaign_id": new_campaign.id,
+        "payment_reference": payment_ref,
+        "payment_link": mock_payment_link,
+        "amount": price
+    }
+
+# Admin endpoints for campaign approval
+@api_router.get("/admin/campaigns/pending")
+async def get_pending_campaigns(current_admin: dict = Depends(get_super_admin)):
+    """Get all pending ad campaigns"""
+    campaigns = await db.ad_campaigns.find({"status": "pendente"}, {"_id": 0}).to_list(length=None)
+    return campaigns
+
+@api_router.post("/admin/campaigns/approve")
+async def approve_campaign(approval: AdCampaignApproval, current_admin: dict = Depends(get_super_admin)):
+    """Approve or reject campaign"""
+    campaign = await db.ad_campaigns.find_one({"id": approval.campaign_id}, {"_id": 0})
+    
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if approval.status == "aprovado":
+        # Calculate dates
+        start_date = datetime.now(timezone.utc)
+        end_date = start_date + timedelta(days=campaign["duration_days"])
+        
+        # Update campaign
+        await db.ad_campaigns.update_one(
+            {"id": approval.campaign_id},
+            {"$set": {
+                "status": "aprovado",
+                "approved_at": start_date.isoformat(),
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat()
+            }}
+        )
+        
+        # Update ad zone
+        await db.ad_zones.update_one(
+            {"id": campaign["zone_id"]},
+            {"$set": {
+                "ad_image": campaign["ad_image"],
+                "ad_url": campaign.get("ad_url"),
+                "status": "ocupado",
+                "approval_status": "aprovado"
+            }}
+        )
+        
+        # Get advertiser email
+        advertiser = await db.advertisers.find_one({"id": campaign["advertiser_id"]}, {"_id": 0})
+        
+        # Send approval email
+        send_email_notification(
+            advertiser["email"],
+            "Anúncio Aprovado - BANKADA",
+            f"O seu anúncio para a campanha {approval.campaign_id} foi aprovado e está agora ativo!"
+        )
+    else:
+        # Reject campaign
+        await db.ad_campaigns.update_one(
+            {"id": approval.campaign_id},
+            {"$set": {
+                "status": "rejeitado",
+                "rejection_reason": approval.rejection_reason
+            }}
+        )
+        
+        # Get advertiser email
+        advertiser = await db.advertisers.find_one({"id": campaign["advertiser_id"]}, {"_id": 0})
+        
+        # Send rejection email
+        send_email_notification(
+            advertiser["email"],
+            "Anúncio Rejeitado - BANKADA",
+            f"O seu anúncio foi rejeitado. Razão: {approval.rejection_reason}"
+        )
+    
+    return {"message": f"Campanha {approval.status}"}
+
 # ============================================================================
 # 2️⃣ EDITOR DE TEMA (Theme Editor)
 # ============================================================================
