@@ -1023,6 +1023,128 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Ad Upload Modal with Live Preview */}
+      <Dialog open={showAdUploadModal} onOpenChange={setShowAdUploadModal}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">
+              📤 Carregar Anúncio - {selectedZone?.zone_name}
+            </DialogTitle>
+          </DialogHeader>
+
+          {selectedZone && (
+            <form onSubmit={uploadAdToZone} className="space-y-6">
+              {/* Zone Specs */}
+              <div className="p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
+                <h3 className="font-bold text-blue-900 mb-3">📐 Especificações Obrigatórias</h3>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="p-2 bg-white rounded">
+                    <span className="text-slate-600">Dimensões:</span>
+                    <p className="font-bold text-lg">{selectedZone.width}x{selectedZone.height}px</p>
+                  </div>
+                  <div className="p-2 bg-white rounded">
+                    <span className="text-slate-600">Tamanho Máximo:</span>
+                    <p className="font-bold text-lg text-red-600">{selectedZone.max_file_size_kb}KB</p>
+                  </div>
+                  <div className="p-2 bg-white rounded">
+                    <span className="text-slate-600">Formatos:</span>
+                    <p className="font-bold text-lg">{selectedZone.allowed_formats.join(', ')}</p>
+                  </div>
+                  <div className="p-2 bg-white rounded">
+                    <span className="text-slate-600">Posição:</span>
+                    <p className="font-bold text-sm">{selectedZone.description}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Advertiser Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="font-semibold">Nome do Anunciante *</Label>
+                  <Input
+                    value={adUploadForm.advertiser_name}
+                    onChange={(e) => setAdUploadForm({ ...adUploadForm, advertiser_name: e.target.value })}
+                    placeholder="Nome da empresa"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="font-semibold">Contacto *</Label>
+                  <Input
+                    value={adUploadForm.advertiser_contact}
+                    onChange={(e) => setAdUploadForm({ ...adUploadForm, advertiser_contact: e.target.value })}
+                    placeholder="Email ou telefone"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label className="font-semibold">URL de Destino (opcional)</Label>
+                <Input
+                  value={adUploadForm.ad_url}
+                  onChange={(e) => setAdUploadForm({ ...adUploadForm, ad_url: e.target.value })}
+                  placeholder="https://exemplo.com"
+                  type="url"
+                />
+              </div>
+
+              {/* File Upload */}
+              <div>
+                <Label className="font-semibold">Imagem do Anúncio *</Label>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png"
+                  onChange={handleAdFileSelect}
+                  className="mt-2 block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  required={!adUploadForm.preview}
+                />
+              </div>
+
+              {/* Live Preview */}
+              {adUploadForm.preview && (
+                <div className="p-4 bg-slate-50 rounded-lg border-2 border-slate-300">
+                  <h3 className="font-bold text-slate-800 mb-3">👁️ Pré-visualização</h3>
+                  <div className="flex justify-center">
+                    <img
+                      src={adUploadForm.preview}
+                      alt="Preview"
+                      style={{
+                        width: `${selectedZone.width}px`,
+                        height: `${selectedZone.height}px`,
+                        objectFit: 'contain'
+                      }}
+                      className="border-2 border-dashed border-blue-400 rounded shadow-lg"
+                    />
+                  </div>
+                  <p className="text-center text-sm text-slate-600 mt-2">
+                    Assim o anúncio será exibido no site ({selectedZone.width}x{selectedZone.height}px)
+                  </p>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  onClick={() => setShowAdUploadModal(false)}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                  disabled={!adUploadForm.file && !adUploadForm.preview}
+                >
+                  💾 Salvar Anúncio
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
