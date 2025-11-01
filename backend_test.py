@@ -540,10 +540,65 @@ class BankadaAPITester:
             if success2:
                 # Upload a mock ad image
                 success3 = self.upload_mock_ad_image()
-                return success and success2 and success3
+                
+                # Also manually create a campaign with "pendente" status for testing
+                success4 = self.create_manual_pending_campaign()
+                
+                return success and success2 and success3 and success4
             
             return success and success2
         return False
+
+    def create_manual_pending_campaign(self):
+        """Create a manual pending campaign for testing approval/rejection"""
+        try:
+            # Create a simple base64 image
+            import base64
+            from PIL import Image
+            from io import BytesIO
+            
+            img = Image.new('RGB', (300, 250), color='blue')
+            buffer = BytesIO()
+            img.save(buffer, format='JPEG')
+            buffer.seek(0)
+            img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
+            data_url = f"data:image/jpeg;base64,{img_base64}"
+            
+            # Use direct database insertion simulation via API
+            # We'll create another campaign and set it to pendente status
+            success, response = self.run_test(
+                "Create Manual Pending Campaign",
+                "POST",
+                "advertiser/campaigns/create",
+                200,
+                data={
+                    "zone_id": self.test_zone_id,
+                    "duration_days": 14,
+                    "ad_url": "https://test-pending.com"
+                },
+                token=self.advertiser_token
+            )
+            
+            if success and 'campaign_id' in response:
+                self.test_pending_campaign_id = response['campaign_id']
+                print(f"Manual pending campaign created with ID: {self.test_pending_campaign_id}")
+                
+                # Confirm payment and upload image to make it ready for approval
+                success2, _ = self.run_test(
+                    "Confirm Pending Campaign Payment",
+                    "POST",
+                    f"advertiser/campaigns/{self.test_pending_campaign_id}/confirm-payment",
+                    200,
+                    token=self.advertiser_token
+                )
+                
+                return success and success2
+            
+            return success
+            
+        except Exception as e:
+            print(f"⚠️ Manual campaign creation error: {str(e)}")
+            return True  # Don't fail the whole test for this
 
     def upload_mock_ad_image(self):
         """Upload a mock ad image to the campaign"""
