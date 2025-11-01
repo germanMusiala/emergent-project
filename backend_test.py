@@ -7,11 +7,15 @@ class BankadaAPITester:
     def __init__(self, base_url="https://bankada-dashboard.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.admin_token = None
+        self.super_admin_token = None
+        self.advertiser_token = None
         self.store_owner_token = None
         self.buyer_token = None
         self.tests_run = 0
         self.tests_passed = 0
         self.failed_tests = []
+        self.test_campaign_id = None
+        self.test_zone_id = None
 
     def run_test(self, name, method, endpoint, expected_status, data=None, token=None):
         """Run a single API test"""
