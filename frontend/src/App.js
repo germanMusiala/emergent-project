@@ -178,6 +178,18 @@ function App() {
     localStorage.removeItem("admin_session_expiry");
   };
 
+  const handleAdvertiserLogin = (userData, token) => {
+    setAdvertiserToken(token);
+    setAdvertiserUser(userData);
+  };
+
+  const handleAdvertiserLogout = () => {
+    setAdvertiserToken(null);
+    setAdvertiserUser(null);
+    localStorage.removeItem("advertiser_token");
+    localStorage.removeItem("advertiser_user");
+  };
+
   const toggleLanguage = () => {
     setLanguage(prev => prev === "en" ? "pt" : "en");
   };
