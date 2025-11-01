@@ -212,6 +212,58 @@ class DeliveryZoneCreate(BaseModel):
     zone_name: str
     delivery_price: float
 
+# Advertiser Portal Models
+class Advertiser(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    company_name: str
+    nif: str  # Angolan Tax ID
+    phone: str
+    password_hash: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    status: str = "active"  # active, suspended
+
+class AdvertiserLogin(BaseModel):
+    email: str
+    password: str
+
+class AdvertiserRegister(BaseModel):
+    email: str
+    company_name: str
+    nif: str
+    phone: str
+    password: str
+
+class AdCampaign(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    advertiser_id: str
+    zone_id: str
+    duration_days: int  # 7, 14, or 30
+    amount_paid: float
+    payment_reference: str
+    ad_image: Optional[str] = None
+    ad_url: Optional[str] = None
+    status: str = "pendente"  # pendente, aprovado, rejeitado, ativo, expirado
+    rejection_reason: Optional[str] = None
+    impressions: int = 0
+    clicks: int = 0
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    approved_at: Optional[str] = None
+
+class AdCampaignCreate(BaseModel):
+    zone_id: str
+    duration_days: int  # 7, 14, or 30
+    ad_url: Optional[str] = None
+
+class AdCampaignApproval(BaseModel):
+    campaign_id: str
+    status: str  # aprovado or rejeitado
+    rejection_reason: Optional[str] = None
+
 # Bulk Upload Models
 class BulkUploadRequest(BaseModel):
     car_brand: str
