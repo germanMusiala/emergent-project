@@ -165,6 +165,78 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
     }
   };
 
+  const openAdUpload = (zone) => {
+    setSelectedZone(zone);
+    setAdUploadForm({
+      advertiser_name: zone.advertiser_name || "",
+      advertiser_contact: zone.advertiser_contact || "",
+      ad_url: zone.ad_url || "",
+      file: null,
+      preview: zone.ad_image || null
+    });
+    setShowAdUploadModal(true);
+  };
+
+  const handleAdFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!validTypes.includes(file.type)) {
+      toast.error("Apenas JPG ou PNG permitidos");
+      return;
+    }
+
+    // Validate file size
+    const fileSizeKB = file.size / 1024;
+    if (fileSizeKB > selectedZone.max_file_size_kb) {
+      toast.error(`Arquivo muito grande! Máximo: ${selectedZone.max_file_size_kb}KB. Seu arquivo: ${fileSizeKB.toFixed(0)}KB`);
+      return;
+    }
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setAdUploadForm({
+        ...adUploadForm,
+        file: file,
+        preview: reader.result
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const uploadAdToZone = async (e) => {
+    e.preventDefault();
+    
+    if (!adUploadForm.file) {
+      toast.error("Por favor selecione uma imagem");
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('file', adUploadForm.file);
+      formData.append('advertiser_name', adUploadForm.advertiser_name);
+      formData.append('advertiser_contact', adUploadForm.advertiser_contact);
+      formData.append('ad_url', adUploadForm.ad_url);
+
+      await axios.post(`${API}/admin/ad-zones/${selectedZone.id}/upload-ad`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
+      toast.success("Anúncio carregado com sucesso!");
+      setShowAdUploadModal(false);
+      fetchAdZones();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Erro ao carregar anúncio");
+    }
+  };
+
   // ============================================================================
   // THEME FUNCTIONS
   // ============================================================================
