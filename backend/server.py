@@ -162,6 +162,11 @@ class AdZone(BaseModel):
     zone_name: str  # e.g., "Zona 1 - Banner Principal"
     zone_position: str  # e.g., "homepage_top", "sidebar_1", etc.
     price_per_week: float  # Between 7000-8000 Kzs
+    width: int = 300  # Width in pixels
+    height: int = 250  # Height in pixels
+    max_file_size_kb: int = 300  # Max file size in KB
+    allowed_formats: List[str] = ["JPG", "PNG"]  # Allowed formats
+    description: str = ""  # Description of the zone
     status: str = "disponivel"  # disponivel, ocupado
     advertiser_name: Optional[str] = None
     advertiser_contact: Optional[str] = None
