@@ -460,7 +460,7 @@ class BankadaAPITester:
     def test_advertiser_registration(self):
         """Test advertiser registration"""
         import uuid
-        test_nif = f"12345678{str(uuid.uuid4())[:1]}"
+        test_nif = "123456789"  # Valid 9-digit NIF
         test_email = f"test.advertiser.{str(uuid.uuid4())[:8]}@example.com"
         
         success, response = self.run_test(
