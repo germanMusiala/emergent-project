@@ -1464,49 +1464,78 @@ async def process_bulk_upload(
             if not part_name:
                 continue
             
-            # Search for matching parts in database using AI-powered matching
-            search_prompt = f"""
-            Find the best matching car part for:
-            - Part Name: {part_name}
-            - Car: {car_brand} {car_model}
-            - Quality: {quality}
+            # Search for matching parts in database with improved fuzzy matching
+            # Split part name into keywords for better matching
+            part_keywords = part_name.lower().split()
             
-            From this part name, extract key search terms (2-3 words max) that would help find this part in a database.
-            Return ONLY the search terms, nothing else.
-            Example: For "Air filter for engine", return "air filter"
-            """
+            # Create regex patterns for flexible matching
+            search_patterns = []
+            for keyword in part_keywords:
+                if len(keyword) > 2:  # Skip very short words
+                    search_patterns.append(keyword)
             
-            simple_chat = LlmChat(
-                api_key=llm_key,
-                session_id=f"match-{uuid.uuid4()}",
-                system_message="Extract key search terms only."
-            ).with_model("gemini", "gemini-2.0-flash")
-            
-            search_terms = await simple_chat.send_message(UserMessage(text=search_prompt))
-            search_terms = search_terms.strip().lower()
+            # Build search query with multiple patterns
+            if search_patterns:
+                search_query = {
+                    "status": "approved",
+                    "$and": [
+                        {
+                            "$or": [
+                                {"title": {"$regex": pattern, "$options": "i"}},
+                                {"description": {"$regex": pattern, "$options": "i"}},
+                                {"part_type": {"$regex": pattern, "$options": "i"}},
+                                {"category": {"$regex": pattern, "$options": "i"}}
+                            ]
+                        } for pattern in search_patterns[:3]  # Use first 3 keywords
+                    ]
+                }
+            else:
+                # Fallback to simple search
+                search_query = {
+                    "status": "approved",
+                    "$or": [
+                        {"title": {"$regex": part_name, "$options": "i"}},
+                        {"description": {"$regex": part_name, "$options": "i"}},
+                        {"part_type": {"$regex": part_name, "$options": "i"}}
+                    ]
+                }
             
             # Search database for matching parts
-            db_parts = await db.car_parts.find({
-                "status": "approved",
-                "$or": [
-                    {"title": {"$regex": search_terms, "$options": "i"}},
-                    {"description": {"$regex": search_terms, "$options": "i"}},
-                    {"part_type": {"$regex": search_terms, "$options": "i"}}
-                ]
-            }, {"_id": 0}).to_list(length=5)
+            db_parts = await db.car_parts.find(search_query, {"_id": 0}).to_list(length=10)
             
-            # Find best match
-            if db_parts:
-                # Prefer parts matching the car brand/model
-                best_match = None
-                for part in db_parts:
-                    if part.get("car_brand", "").lower() == car_brand.lower():
-                        best_match = part
-                        break
+            # Score and rank matches
+            best_match = None
+            best_score = 0
+            
+            for part in db_parts:
+                score = 0
+                part_title = part.get("title", "").lower()
+                part_desc = part.get("description", "").lower()
+                part_type = part.get("part_type", "").lower()
                 
-                if not best_match:
-                    best_match = db_parts[0]
+                # Calculate match score
+                for keyword in part_keywords:
+                    if keyword in part_title:
+                        score += 3  # Title match is most important
+                    if keyword in part_desc:
+                        score += 1
+                    if keyword in part_type:
+                        score += 2
                 
+                # Bonus for matching car brand
+                if part.get("car_brand", "").lower() == car_brand.lower():
+                    score += 5
+                
+                # Bonus for matching car model
+                if part.get("car_model", "").lower() == car_model.lower():
+                    score += 3
+                
+                if score > best_score:
+                    best_score = score
+                    best_match = part
+            
+            # Consider a match valid if score is above threshold
+            if best_match and best_score >= 3:
                 matched_parts.append(ExtractedPart(
                     part_name=part_name,
                     quality=quality,
@@ -1517,7 +1546,7 @@ async def process_bulk_upload(
                 ))
                 total_price += best_match["price"]
             else:
-                # No match found
+                # No good match found
                 matched_parts.append(ExtractedPart(
                     part_name=part_name,
                     quality=quality,
