@@ -5,7 +5,7 @@ Comprehensive validation test for BANKADA 4-step search flow filtering
 import requests
 import json
 
-BASE_URL = "https://autopiece-market.preview.emergentagent.com/api"
+BASE_URL = "https://bankada-dashboard.preview.emergentagent.com/api"
 
 def test_filtering_scenarios():
     """Test all filtering scenarios for the 4-step search flow"""

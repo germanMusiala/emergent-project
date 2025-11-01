@@ -1564,8 +1564,8 @@ async def create_ad_campaign(
                         "email": advertiser["email"],
                         "phone": advertiser.get("phone", "")
                     },
-                    "callback_url": f"{os.environ.get('REACT_APP_BACKEND_URL', 'https://autopiece-market.preview.emergentagent.com')}/api/advertiser/payment-webhook",
-                    "return_url": f"{os.environ.get('REACT_APP_BACKEND_URL', 'https://autopiece-market.preview.emergentagent.com')}/ads/dashboard"
+                    "callback_url": f"{os.environ.get('REACT_APP_BACKEND_URL', 'https://bankada-dashboard.preview.emergentagent.com')}/api/advertiser/payment-webhook",
+                    "return_url": f"{os.environ.get('REACT_APP_BACKEND_URL', 'https://bankada-dashboard.preview.emergentagent.com')}/ads/dashboard"
                 }
                 
                 headers = {
