@@ -666,7 +666,10 @@ class BankadaAPITester:
 
     def test_approve_campaign(self):
         """Test campaign approval"""
-        if not self.super_admin_token or not self.test_campaign_id:
+        # Use the pending campaign if available, otherwise use the main test campaign
+        campaign_id = getattr(self, 'test_pending_campaign_id', self.test_campaign_id)
+        
+        if not self.super_admin_token or not campaign_id:
             print("❌ Super Admin token or campaign ID not available")
             return False
         
@@ -676,7 +679,7 @@ class BankadaAPITester:
             "admin/campaigns/approve",
             200,
             data={
-                "campaign_id": self.test_campaign_id,
+                "campaign_id": campaign_id,
                 "status": "aprovado"
             },
             token=self.super_admin_token
