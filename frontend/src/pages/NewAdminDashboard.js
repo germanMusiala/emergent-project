@@ -16,6 +16,15 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   // Ad Zones State
   const [adZones, setAdZones] = useState([]);
   const [showAdZoneModal, setShowAdZoneModal] = useState(false);
+  const [showAdUploadModal, setShowAdUploadModal] = useState(false);
+  const [selectedZone, setSelectedZone] = useState(null);
+  const [adUploadForm, setAdUploadForm] = useState({
+    advertiser_name: "",
+    advertiser_contact: "",
+    ad_url: "",
+    file: null,
+    preview: null
+  });
   const [adZoneForm, setAdZoneForm] = useState({
     zone_name: "",
     zone_position: "",
