@@ -782,6 +782,13 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 </div>
               </Card>
             ))}
+              </div>
+            </div>
+            
+            {/* Right Sidebar Ad */}
+            <div className="hidden xl:block">
+              <CenterRightSidebarAd />
+            </div>
           </div>
         )}
       </main>
