@@ -21,20 +21,46 @@ const BulkUploadModal = ({ isOpen, onClose }) => {
   const [processing, setProcessing] = useState(false);
   const [results, setResults] = useState(null);
   const [downloadingPDF, setDownloadingPDF] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
-      const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
-      if (!validTypes.includes(file.type)) {
-        toast.error("Apenas imagens (JPG, PNG) ou PDF são permitidos");
-        return;
-      }
-      if (file.size > 10 * 1024 * 1024) { // 10MB limit
-        toast.error("Ficheiro muito grande. Máximo 10MB");
-        return;
-      }
-      setSelectedFile(file);
+      validateAndSetFile(file);
+    }
+  };
+
+  const validateAndSetFile = (file) => {
+    const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+    if (!validTypes.includes(file.type)) {
+      toast.error("Apenas imagens (JPG, PNG) ou PDF são permitidos");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) { // 10MB limit
+      toast.error("Ficheiro muito grande. Máximo 10MB");
+      return;
+    }
+    setSelectedFile(file);
+    toast.success("Ficheiro carregado com sucesso!");
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      validateAndSetFile(file);
     }
   };
 
