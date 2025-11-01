@@ -111,6 +111,10 @@ function App() {
   // Admin-specific state
   const [adminUser, setAdminUser] = useState(null);
   const [adminToken, setAdminToken] = useState(localStorage.getItem("admin_token"));
+  
+  // Advertiser-specific state
+  const [advertiserUser, setAdvertiserUser] = useState(null);
+  const [advertiserToken, setAdvertiserToken] = useState(localStorage.getItem("advertiser_token"));
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -135,10 +139,18 @@ function App() {
         }
       }
       
+      // Check advertiser auth
+      if (advertiserToken) {
+        const storedUser = localStorage.getItem("advertiser_user");
+        if (storedUser) {
+          setAdvertiserUser(JSON.parse(storedUser));
+        }
+      }
+      
       setLoading(false);
     };
     checkAuth();
-  }, [token, adminToken]);
+  }, [token, adminToken, advertiserToken]);
 
   const handleLogin = (token, userData) => {
     setToken(token);
