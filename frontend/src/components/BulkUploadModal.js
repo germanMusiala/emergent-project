@@ -238,10 +238,11 @@ const BulkUploadModal = ({ isOpen, onClose }) => {
                       className="hidden"
                       id="file-upload"
                     />
-                    <label htmlFor="file-upload">
-                      <Button as="span" className="bg-blue-600 hover:bg-blue-700 cursor-pointer">
-                        Escolher Ficheiro
-                      </Button>
+                    <label 
+                      htmlFor="file-upload"
+                      className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg cursor-pointer transition-colors"
+                    >
+                      Escolher Ficheiro
                     </label>
                   </div>
                 )}
