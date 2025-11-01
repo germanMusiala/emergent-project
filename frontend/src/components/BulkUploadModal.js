@@ -336,35 +336,56 @@ const BulkUploadModal = ({ isOpen, onClose }) => {
                       <th className="px-4 py-3 text-left">#</th>
                       <th className="px-4 py-3 text-left">Peça</th>
                       <th className="px-4 py-3 text-left">Qualidade</th>
+                      <th className="px-4 py-3 text-center">Status</th>
                       <th className="px-4 py-3 text-right">Preço</th>
-                      <th className="px-4 py-3 text-center">Disponível</th>
+                      <th className="px-4 py-3 text-center">Ação</th>
                     </tr>
                   </thead>
                   <tbody>
                     {results.extracted_parts.map((part, idx) => (
-                      <tr key={idx} className="border-b hover:bg-slate-50">
+                      <tr key={idx} className={`border-b ${part.available ? 'hover:bg-green-50' : 'hover:bg-red-50'}`}>
                         <td className="px-4 py-3">{idx + 1}</td>
                         <td className="px-4 py-3 font-semibold">{part.part_name}</td>
                         <td className="px-4 py-3">
-                          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
                             {part.quality}
                           </span>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          {part.available ? (
+                            <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
+                              ✓ Disponível
+                            </span>
+                          ) : (
+                            <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">
+                              ✗ Indisponível
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right font-semibold">
                           {part.price ? `${part.price.toFixed(2)} AOA` : 'N/A'}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          {part.available ? (
-                            <span className="text-green-600 font-bold">✓ Sim</span>
-                          ) : (
-                            <span className="text-red-600">✗ Não</span>
+                          {!part.available && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-xs bg-orange-50 border-orange-300 text-orange-700 hover:bg-orange-100"
+                              onClick={() => {
+                                toast.info("Contacte os fornecedores para solicitar esta peça");
+                              }}
+                            >
+                              Solicitar Fornecedor
+                            </Button>
                           )}
                         </td>
                       </tr>
                     ))}
-                    <tr className="bg-slate-100 font-bold">
-                      <td colSpan="3" className="px-4 py-3 text-right">TOTAL:</td>
-                      <td className="px-4 py-3 text-right text-red-600 text-lg">
+                    <tr className="bg-green-50 font-bold border-t-2 border-green-300">
+                      <td colSpan="4" className="px-4 py-4 text-right text-lg">
+                        TOTAL (Apenas Disponíveis):
+                      </td>
+                      <td className="px-4 py-4 text-right text-red-600 text-xl">
                         {results.total_price.toFixed(2)} AOA
                       </td>
                       <td></td>
@@ -373,9 +394,20 @@ const BulkUploadModal = ({ isOpen, onClose }) => {
                 </table>
               </div>
 
-              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-800">
-                  ⚠️ <strong>Nota:</strong> Peças marcadas como "Não disponível" requerem contacto direto com vendedores.
+              {results.unavailable_count > 0 && (
+                <div className="mt-4 p-4 bg-red-50 border-2 border-red-200 rounded-lg">
+                  <p className="text-red-800 font-semibold">
+                    ⚠️ <strong>Partes indisponíveis: {results.unavailable_count}</strong>
+                  </p>
+                  <p className="text-sm text-red-700 mt-2">
+                    Use o botão "Solicitar Fornecedor" para contactar vendedores sobre peças não disponíveis.
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <strong>✓ {results.available_count} peças disponíveis</strong> prontas para orçamento
                 </p>
               </div>
             </div>
