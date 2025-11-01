@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import axios from "axios";
 import { API, translations } from "@/App";
 import BulkUploadModal from "@/components/BulkUploadModal";
+import { TopCenterAd, BottomCenterAd, LeftTopCornerAd, LeftBottomCornerAd, CenterLeftSidebarAd, CenterRightSidebarAd, MainHeroBannerAd } from "@/components/AdDisplay";
 
 const CATEGORIES = [
   { id: "Motor", name: "Motor e Transmissão", icon: "⚙️" },
