@@ -1615,38 +1615,63 @@ async def generate_bulk_upload_pdf(data: dict):
         elements.append(Paragraph(invoice_info, styles['Normal']))
         elements.append(Spacer(1, 20))
         
-        # Table data
-        table_data = [['#', 'Peça', 'Qualidade', 'Preço (AOA)', 'Disponível']]
+        # Table data - now with Status column
+        table_data = [['#', 'Peça', 'Qualidade', 'Status', 'Preço (AOA)']]
+        
+        available_parts = []
+        unavailable_parts = []
+        available_total = 0.0
         
         for idx, part in enumerate(data.get('extracted_parts', []), 1):
+            status = "Disponível" if part['available'] else "Indisponível"
+            price_str = f"{part.get('price', 0):.2f}" if part.get('price') else "N/A"
+            
             table_data.append([
                 str(idx),
                 part['part_name'],
                 part['quality'],
-                f"{part.get('price', 0):.2f}" if part.get('price') else "N/A",
-                "Sim" if part['available'] else "Não disponível"
+                status,
+                price_str
             ])
+            
+            if part['available']:
+                available_parts.append(part)
+                available_total += part.get('price', 0)
+            else:
+                unavailable_parts.append(part)
         
-        # Add total row
-        table_data.append(['', '', '', f"<b>Total: {data.get('total_price', 0):.2f} AOA</b>", ''])
+        # Add separator and total for available parts only
+        if available_parts:
+            table_data.append(['', '', '', '<b>TOTAL (Disponíveis):</b>', f"<b>{available_total:.2f} AOA</b>"])
         
-        # Create table
-        table = Table(table_data, colWidths=[0.5*inch, 3*inch, 1.5*inch, 1.2*inch, 1.3*inch])
+        # Create table with adjusted column widths
+        table = Table(table_data, colWidths=[0.5*inch, 2.8*inch, 1.3*inch, 1.2*inch, 1.2*inch])
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#dc2626')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('ALIGN', (4, 0), (4, -1), 'RIGHT'),  # Right align prices
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('FONTSIZE', (0, 0), (-1, 0), 11),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
             ('BACKGROUND', (0, 1), (-1, -2), colors.beige),
-            ('GRID', (0, 0), (-1, -2), 1, colors.black),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
             ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
             ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#f0f0f0')),
         ]))
         
         elements.append(table)
-        elements.append(Spacer(1, 30))
+        elements.append(Spacer(1, 20))
+        
+        # Unavailable parts note
+        if unavailable_parts:
+            unavail_note = Paragraph(
+                f"<b>⚠️ Partes indisponíveis: {len(unavailable_parts)}</b><br/>"
+                "<i>Entre em contacto com fornecedores para solicitar estas peças.</i>",
+                styles['Normal']
+            )
+            elements.append(unavail_note)
+            elements.append(Spacer(1, 15))
         
         # Footer note
         note = Paragraph(
