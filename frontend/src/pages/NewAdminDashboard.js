@@ -129,6 +129,68 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
     }
   };
 
+  const fetchPendingCampaigns = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/campaigns/pending`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPendingCampaigns(response.data);
+    } catch (error) {
+      console.error("Error fetching pending campaigns:", error);
+    }
+  };
+
+  const openApprovalModal = (campaign) => {
+    setSelectedCampaign(campaign);
+    setRejectionReason("");
+    setShowApprovalModal(true);
+  };
+
+  const approveCampaign = async () => {
+    try {
+      await axios.post(
+        `${API}/admin/campaigns/approve`,
+        {
+          campaign_id: selectedCampaign.id,
+          status: "aprovado"
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success("Campanha aprovada! Anúncio está agora ativo.");
+      setShowApprovalModal(false);
+      fetchPendingCampaigns();
+      fetchAdZones();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Erro ao aprovar campanha");
+    }
+  };
+
+  const rejectCampaign = async () => {
+    if (!rejectionReason.trim()) {
+      toast.error("Por favor, forneça uma razão para a rejeição");
+      return;
+    }
+
+    try {
+      await axios.post(
+        `${API}/admin/campaigns/approve`,
+        {
+          campaign_id: selectedCampaign.id,
+          status: "rejeitado",
+          rejection_reason: rejectionReason
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success("Campanha rejeitada. Anunciante será notificado.");
+      setShowApprovalModal(false);
+      fetchPendingCampaigns();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Erro ao rejeitar campanha");
+    }
+  };
+
   const createAdZone = async (e) => {
     e.preventDefault();
     try {
