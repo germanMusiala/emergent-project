@@ -498,73 +498,81 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           <TabsContent value="anuncios">
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-slate-800">Gestão de Anúncios</h2>
-                <Button onClick={() => setShowAdZoneModal(true)} className="bg-green-600 hover:bg-green-700">
-                  ➕ Nova Zona de Anúncio
-                </Button>
+                <h2 className="text-2xl font-bold text-slate-800">Gestão de Anúncios - 7 Zonas Fixas</h2>
               </div>
 
               <div className="grid grid-cols-1 gap-4">
                 {adZones.map((zone) => (
                   <Card key={zone.id} className="p-6">
-                    <div className="flex justify-between items-start">
+                    <div className="flex justify-between items-start gap-4">
                       <div className="flex-1">
                         <h3 className="text-lg font-bold text-slate-800">{zone.zone_name}</h3>
-                        <p className="text-sm text-slate-600 mt-1">Posição: {zone.zone_position}</p>
-                        <p className="text-lg font-bold text-blue-600 mt-2">{zone.price_per_week} Kzs / semana</p>
+                        <p className="text-sm text-slate-600 mt-1">{zone.description}</p>
+                        
+                        {/* Specs */}
+                        <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                          <h4 className="font-semibold text-blue-900 mb-2">📐 Especificações Técnicas</h4>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div>
+                              <span className="text-slate-600">Dimensões:</span>
+                              <p className="font-bold text-slate-800">{zone.width}x{zone.height}px</p>
+                            </div>
+                            <div>
+                              <span className="text-slate-600">Tamanho Máx:</span>
+                              <p className="font-bold text-slate-800">{zone.max_file_size_kb}KB</p>
+                            </div>
+                            <div>
+                              <span className="text-slate-600">Formatos:</span>
+                              <p className="font-bold text-slate-800">{zone.allowed_formats.join(', ')}</p>
+                            </div>
+                            <div>
+                              <span className="text-slate-600">Preço/Semana:</span>
+                              <p className="font-bold text-blue-600">{zone.price_per_week} Kzs</p>
+                            </div>
+                          </div>
+                        </div>
                         
                         {zone.advertiser_name && (
                           <div className="mt-4 p-3 bg-slate-50 rounded">
                             <p className="text-sm"><strong>Anunciante:</strong> {zone.advertiser_name}</p>
                             <p className="text-sm"><strong>Contacto:</strong> {zone.advertiser_contact}</p>
-                            {zone.ad_image && <img src={zone.ad_image} alt="Ad" className="mt-2 w-32 h-20 object-cover rounded" />}
+                            {zone.ad_image && (
+                              <img 
+                                src={zone.ad_image} 
+                                alt="Anúncio" 
+                                style={{ width: `${Math.min(zone.width, 300)}px`, height: 'auto' }}
+                                className="mt-2 rounded border-2 border-slate-300"
+                              />
+                            )}
                           </div>
                         )}
                       </div>
                       
-                      <div className="flex flex-col gap-2">
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      <div className="flex flex-col gap-2 min-w-[150px]">
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold text-center ${
                           zone.status === "ocupado" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
                         }`}>
                           {zone.status === "ocupado" ? "Ocupado" : "Disponível"}
                         </span>
                         
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                          zone.approval_status === "aprovado" ? "bg-green-100 text-green-700" :
-                          zone.approval_status === "rejeitado" ? "bg-red-100 text-red-700" :
-                          "bg-yellow-100 text-yellow-700"
-                        }`}>
-                          {zone.approval_status}
-                        </span>
-                        
-                        {zone.approval_status === "pending" && (
-                          <div className="flex gap-2 mt-2">
-                            <Button 
-                              onClick={() => updateAdApproval(zone.id, "aprovado")}
-                              size="sm"
-                              className="bg-green-600 hover:bg-green-700"
-                            >
-                              Aprovar
-                            </Button>
-                            <Button
-                              onClick={() => updateAdApproval(zone.id, "rejeitado")}
-                              size="sm"
-                              variant="outline"
-                              className="text-red-600"
-                            >
-                              Rejeitar
-                            </Button>
-                          </div>
-                        )}
-                        
                         <Button
-                          onClick={() => deleteAdZone(zone.id)}
+                          onClick={() => openAdUpload(zone)}
                           size="sm"
-                          variant="outline"
-                          className="text-red-600 mt-2"
+                          className="bg-blue-600 hover:bg-blue-700 w-full"
                         >
-                          🗑️ Eliminar
+                          📤 {zone.ad_image ? 'Alterar' : 'Carregar'} Anúncio
                         </Button>
+                        
+                        {zone.ad_image && (
+                          <Button
+                            onClick={() => updateAdApproval(zone.id, zone.approval_status === "aprovado" ? "rejeitado" : "aprovado")}
+                            size="sm"
+                            variant="outline"
+                            className="w-full"
+                          >
+                            {zone.approval_status === "aprovado" ? "Desativar" : "Ativar"}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </Card>
@@ -572,7 +580,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 
                 {adZones.length === 0 && (
                   <Card className="p-12 text-center">
-                    <p className="text-slate-500">Nenhuma zona de anúncio criada ainda</p>
+                    <p className="text-slate-500">Nenhuma zona de anúncio encontrada</p>
                   </Card>
                 )}
               </div>
