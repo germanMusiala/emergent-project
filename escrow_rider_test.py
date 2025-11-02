@@ -148,24 +148,42 @@ class EscrowRiderTester:
             print("❌ Buyer token not available")
             return False
         
-        success, response = self.run_test(
-            "Buyer Escrow Checkout",
-            "POST",
-            "buyer/checkout",
-            200,
-            data={
-                "items": [
-                    {
-                        "product_id": "p1",
-                        "price": 5000,
-                        "quantity": 2,
-                        "seller_id": "seller123"
-                    }
-                ],
-                "delivery_address": "Luanda Centro, Rua 1"
-            },
-            token=self.buyer_token
-        )
+        # Use custom request for this endpoint due to special parameter format
+        url = f"{self.base_url}/buyer/checkout?delivery_address=Luanda Centro, Rua 1"
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.buyer_token}'
+        }
+        
+        items_data = [
+            {
+                "product_id": "p1",
+                "price": 5000,
+                "quantity": 2,
+                "seller_id": "seller123"
+            }
+        ]
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Buyer Escrow Checkout...")
+        
+        try:
+            response = requests.post(url, json=items_data, headers=headers)
+            success = response.status_code == 200
+            
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                response_data = response.json()
+            else:
+                print(f"❌ Failed - Expected 200, got {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Buyer Escrow Checkout: Expected 200, got {response.status_code}")
+                return False
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            self.failed_tests.append(f"Buyer Escrow Checkout: {str(e)}")
+            return False
         
         if success:
             self.test_order_id = response.get('order_id')
