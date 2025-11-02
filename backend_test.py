@@ -1211,7 +1211,7 @@ class BankadaAPITester:
             ("admin/ad-zones", "GET"),
             ("admin/campaigns/pending", "GET"),
             # Theme Editor  
-            ("admin/settings", "GET"),
+            ("admin/theme", "GET"),
             # Content Control
             ("admin/content", "GET"),
             # Delivery Zones
