@@ -58,6 +58,7 @@ class EscrowRiderTester:
     def test_rider_registration(self):
         """Test rider registration"""
         test_email = f"rider.{str(uuid.uuid4())[:8]}@test.com"
+        test_phone = f"+244{str(uuid.uuid4().int)[:9]}"
         
         success, response = self.run_test(
             "Rider Registration",
@@ -66,7 +67,7 @@ class EscrowRiderTester:
             200,
             data={
                 "name": "João Silva",
-                "phone": "+244900000001",
+                "phone": test_phone,
                 "email": test_email,
                 "password": "pass123"
             }
