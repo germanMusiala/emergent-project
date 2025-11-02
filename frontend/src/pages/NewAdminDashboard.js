@@ -551,14 +551,11 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-8">
-            <TabsTrigger value="anuncios">📢 Anúncios</TabsTrigger>
-            <TabsTrigger value="tema">🎨 Tema</TabsTrigger>
-            <TabsTrigger value="conteudo">📝 Conteúdo</TabsTrigger>
-            <TabsTrigger value="entregas">🚚 Entregas</TabsTrigger>
-            <TabsTrigger value="utilizadores">👥 Utilizadores</TabsTrigger>
-            <TabsTrigger value="pecas">🔧 Peças</TabsTrigger>
-            <TabsTrigger value="transacoes">💰 Transações</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 mb-8">
+            <TabsTrigger value="anuncios">📢 Gestão de Anúncios</TabsTrigger>
+            <TabsTrigger value="tema">🎨 Editor de Tema</TabsTrigger>
+            <TabsTrigger value="conteudo">📝 Controle de Conteúdo</TabsTrigger>
+            <TabsTrigger value="entregas">🚚 Zonas de Entrega</TabsTrigger>
           </TabsList>
 
           {/* 1️⃣ GESTÃO DE ANÚNCIOS */}
