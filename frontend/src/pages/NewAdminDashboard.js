@@ -627,9 +627,48 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
               {/* Pending Campaigns Section */}
               {pendingCampaigns.length > 0 && (
                 <div className="mb-8">
-                  <h3 className="text-xl font-bold text-orange-700 mb-4">
-                    ⏳ Campanhas Pendentes de Aprovação ({pendingCampaigns.length})
-                  </h3>
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className={`text-xl font-bold ${darkMode ? 'text-orange-400' : 'text-orange-700'}`}>
+                      ⏳ Campanhas Pendentes de Aprovação ({pendingCampaigns.length})
+                    </h3>
+                    {selectedCampaigns.length > 0 && (
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => {
+                            setBulkAction("approve");
+                            setShowBulkModal(true);
+                          }}
+                          className="bg-green-600 hover:bg-green-700"
+                          size="sm"
+                        >
+                          ✓ Aprovar Selecionadas ({selectedCampaigns.length})
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setBulkAction("reject");
+                            setShowBulkModal(true);
+                          }}
+                          variant="outline"
+                          className="text-red-600 border-red-600 hover:bg-red-50"
+                          size="sm"
+                        >
+                          ✗ Rejeitar Selecionadas ({selectedCampaigns.length})
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="mb-4">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedCampaigns.length === pendingCampaigns.length}
+                        onChange={selectAllCampaigns}
+                        className="w-4 h-4"
+                      />
+                      <span className={darkMode ? 'text-slate-300' : 'text-slate-700'}>Selecionar Todas</span>
+                    </label>
+                  </div>
                   
                   <div className="grid grid-cols-1 gap-4">
                     {pendingCampaigns.map((campaign) => {
@@ -637,6 +676,15 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                       return (
                         <Card key={campaign.id} className={`p-6 border-2 ${darkMode ? 'border-orange-600 bg-orange-900/20' : 'border-orange-200 bg-orange-50'}`}>
                           <div className="flex gap-4">
+                            {/* Checkbox */}
+                            <div className="flex items-start">
+                              <input
+                                type="checkbox"
+                                checked={selectedCampaigns.includes(campaign.id)}
+                                onChange={() => toggleCampaignSelection(campaign.id)}
+                                className="w-5 h-5 mt-2"
+                              />
+                            </div>
                             {/* Ad Preview */}
                             {campaign.ad_image && (
                               <div className="flex-shrink-0">
