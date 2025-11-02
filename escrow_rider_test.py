@@ -526,25 +526,42 @@ class EscrowRiderTester:
         if not self.buyer_token:
             return False
         
-        # Create an order and check timeout
-        success, response = self.run_test(
-            "Create Order to Check Timeout",
-            "POST",
-            "buyer/checkout",
-            200,
-            data={
-                "items": [
-                    {
-                        "product_id": "p3",
-                        "price": 1000,
-                        "quantity": 1,
-                        "seller_id": "seller789"
-                    }
-                ],
-                "delivery_address": "Cacuaco, Rua 3"
-            },
-            token=self.buyer_token
-        )
+        # Create an order and check timeout using custom request
+        url = f"{self.base_url}/buyer/checkout?delivery_address=Cacuaco, Rua 3"
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.buyer_token}'
+        }
+        
+        items_data = [
+            {
+                "product_id": "p3",
+                "price": 1000,
+                "quantity": 1,
+                "seller_id": "seller789"
+            }
+        ]
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Create Order to Check Timeout...")
+        
+        try:
+            response = requests.post(url, json=items_data, headers=headers)
+            success = response.status_code == 200
+            
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                response_data = response.json()
+            else:
+                print(f"❌ Failed - Expected 200, got {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Create Order to Check Timeout: Expected 200, got {response.status_code}")
+                return False
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            self.failed_tests.append(f"Create Order to Check Timeout: {str(e)}")
+            return False
         
         if success:
             # Get order details to check timeout
