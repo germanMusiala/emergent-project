@@ -258,12 +258,22 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
                   </div>
                 </div>
 
-                <Button
-                  onClick={() => openPurchase(zone)}
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                >
-                  🛒 Comprar Espaço
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => openPurchase(zone)}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  >
+                    🛒 Comprar Espaço
+                  </Button>
+                  <Button
+                    onClick={() => window.open(`/ads/preview?zone=${zone.id}`, '_blank')}
+                    variant="outline"
+                    className="px-3"
+                    title="Pré-visualizar"
+                  >
+                    👁️
+                  </Button>
+                </div>
               </Card>
             ))}
           </div>
