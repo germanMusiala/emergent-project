@@ -2679,10 +2679,53 @@ async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, custome
         # Build PDF
         doc.build(elements)
         
-        # Return PDF
+        # Get PDF bytes
+        buffer.seek(0)
+        pdf_bytes = buffer.getvalue()
+        
+        # Send email if requested
+        if send_email and customer_email:
+            try:
+                import base64
+                pdf_base64 = base64.b64encode(pdf_bytes).decode('utf-8')
+                
+                resend_key = os.environ.get('RESEND_API_KEY')
+                if resend_key and resend_key != 'your-resend-api-key':
+                    resend.api_key = resend_key
+                    
+                    params = {
+                        "from": "BANKADA <noreply@bankada7.ao>",
+                        "to": [customer_email],
+                        "subject": f"Orçamento BANKADA - {data.get('invoice_id', 'N/A')}",
+                        "html": f"""
+                        <h2>Orçamento de Peças Automóveis</h2>
+                        <p>Obrigado por usar a BANKADA!</p>
+                        <p>Segue em anexo o seu orçamento para as peças solicitadas.</p>
+                        <p><strong>Veículo:</strong> {data.get('car_brand', '')} {data.get('car_model', '')}</p>
+                        <p><strong>Referência:</strong> {data.get('invoice_id', 'N/A')}</p>
+                        <p>Para confirmar o pedido, entre em contacto connosco.</p>
+                        <br/>
+                        <p>Atenciosamente,<br/>Equipa BANKADA</p>
+                        """,
+                        "attachments": [
+                            {
+                                "filename": f"Bankada_Orcamento_{data.get('invoice_id', 'invoice')}.pdf",
+                                "content": pdf_base64
+                            }
+                        ]
+                    }
+                    
+                    resend.Emails.send(params)
+                    logging.info(f"PDF emailed to {customer_email}")
+                else:
+                    logging.info(f"Email mocked - would send PDF to {customer_email}")
+            except Exception as e:
+                logging.error(f"Failed to email PDF: {str(e)}")
+        
+        # Return PDF for download
         buffer.seek(0)
         return StreamingResponse(
-            buffer,
+            BytesIO(pdf_bytes),
             media_type="application/pdf",
             headers={
                 "Content-Disposition": f"attachment; filename=Bankada_Orcamento_{data.get('invoice_id', 'invoice')}.pdf"
