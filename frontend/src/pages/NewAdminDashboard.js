@@ -712,8 +712,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                   <Card key={zone.id} className="p-6">
                     <div className="flex justify-between items-start gap-4">
                       <div className="flex-1">
-                        <h3 className="text-lg font-bold text-slate-800">{zone.zone_name}</h3>
-                        <p className="text-sm text-slate-600 mt-1">{zone.description}</p>
+                        <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.zone_name}</h3>
+                        <p className={`text-sm ${darkMode ? 'text-slate-300' : 'text-slate-600'} mt-1`}>{zone.description}</p>
                         
                         {/* Specs */}
                         <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
