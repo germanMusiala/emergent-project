@@ -9,7 +9,7 @@ import json
 
 class AdminPanelVerifier:
     def __init__(self):
-        self.base_url = "https://bankada-dashboard.preview.emergentagent.com/api"
+        self.base_url = "https://bankada-autoparts.preview.emergentagent.com/api"
         self.admin_token = None
         
     def test_admin_credentials(self):

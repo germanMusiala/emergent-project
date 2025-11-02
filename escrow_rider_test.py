@@ -5,7 +5,7 @@ from datetime import datetime
 import uuid
 
 class EscrowRiderTester:
-    def __init__(self, base_url="https://bankada-dashboard.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://bankada-autoparts.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.rider_token = None
         self.buyer_token = None
