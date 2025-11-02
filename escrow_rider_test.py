@@ -84,6 +84,7 @@ class EscrowRiderTester:
         """Test rider login"""
         # First register a rider for login test
         test_email = f"rider.login.{str(uuid.uuid4())[:8]}@test.com"
+        test_phone = f"+244{str(uuid.uuid4().int)[:9]}"
         
         # Register
         success1, response1 = self.run_test(
@@ -93,7 +94,7 @@ class EscrowRiderTester:
             200,
             data={
                 "name": "Maria Santos",
-                "phone": "+244900000002",
+                "phone": test_phone,
                 "email": test_email,
                 "password": "loginpass123"
             }
