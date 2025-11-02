@@ -2203,26 +2203,19 @@ class BankadaAPITester:
         return all_success
 
 def main():
-    print("🚀 Starting BANKADA AI AD ZONE SPECIFICATION Testing...")
-    print("🎯 FOCUS: AI-Driven Ad Zone Specification Generation")
-    print("📋 Testing: Admin Auth → Create Zones with AI Specs → Regenerate Specs → Verify Differences")
+    print("🚀 Starting BANKADA BULK UPLOAD FEATURE Testing...")
+    print("🎯 FOCUS: Bulk Upload Feature with New Enhancements")
+    print("📋 Testing: 50 Lines Limit → QR Code in PDF → Email Integration (Mocked)")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - focusing on AI spec generation
+    # Test sequence - focusing on bulk upload enhancements
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # Initialize admin for AI testing
-        ("Admin Initialization", tester.test_admin_init),
-        ("Super Admin Login", tester.test_super_admin_login),
-        
-        # PRIORITY: AI-Driven Ad Zone Specification Generation
-        ("🤖 AI AD ZONE SPEC GENERATION", tester.test_ai_spec_generation_complete_flow),
-        
-        # Additional verification tests
-        ("🔒 Admin Authorization Tests", tester.test_admin_authorization_complete),
+        # PRIORITY: Bulk Upload Feature Tests
+        ("📦 BULK UPLOAD COMPLETE FLOW", tester.test_bulk_upload_complete_flow),
     ]
     
     for test_name, test_func in tests:
