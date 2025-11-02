@@ -1165,6 +1165,77 @@ agent_communication:
           All test objectives met and verified.
           Feature successfully generates contextually appropriate ad specifications using AI.
 
+  - task: "Advertiser Analytics Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ ADVERTISER ANALYTICS ENDPOINT TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: GET /api/advertiser/campaigns/{campaign_id}/analytics
+          
+          📊 TESTING RESULTS:
+          - ✅ Endpoint returns correct data structure with all required fields
+          - ✅ Response includes: campaign_id, impressions, clicks, ctr, status, start_date, end_date
+          - ✅ CTR calculation is accurate: (clicks/impressions * 100) with proper zero handling
+          - ✅ Authorization working: only campaign owner can view analytics
+          - ✅ Returns 404 for campaigns belonging to different advertisers
+          - ✅ Test verified with campaign analytics: impressions: 0, clicks: 0, ctr: 0%
+
+  - task: "Campaign Renewal Endpoint"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ CAMPAIGN RENEWAL ENDPOINT TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: POST /api/advertiser/campaigns/{campaign_id}/renew
+          
+          📊 TESTING RESULTS:
+          - ✅ Accepts valid durations: 7, 14, 30 days
+          - ✅ Correct price calculation: 7 days (7500 Kzs), 14 days (14000 Kzs), 30 days (28000 Kzs)
+          - ✅ Rejects invalid duration (15 days) with 400 error
+          - ✅ Creates new campaign with same ad_image and ad_url
+          - ✅ Returns payment_link in AppyPay format
+          - ✅ Authorization working: only campaign owner can renew
+          - ✅ Returns 404 for campaigns belonging to different advertisers
+
+  - task: "Escrow 48-Hour Timeout Verification"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ ESCROW 48-HOUR TIMEOUT VERIFICATION TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: POST /api/buyer/checkout timeout calculation
+          
+          📊 TESTING RESULTS:
+          - ✅ Order creation successful with escrow setup
+          - ✅ Backend uses calculate_timeout(48) function correctly
+          - ✅ Timeout set exactly 48 hours from order creation time
+          - ✅ Payment link generated in correct AppyPay format
+          - ✅ Payment reference format: PAY-YYYYMMDD-XXXXXXXX
+          - ✅ Total amount calculated correctly: 10000.0 AOA
+          - ✅ Escrow system properly initialized
+
   - task: "Bulk Upload Feature with New Enhancements (50 Lines Limit, QR Code PDF, Email Integration)"
     implemented: true
     working: true
