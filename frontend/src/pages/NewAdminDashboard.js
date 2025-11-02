@@ -450,66 +450,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   // EXISTING FEATURES FUNCTIONS
   // ============================================================================
   
-  const fetchStats = async () => {
-    try {
-      const response = await axios.get(`${API}/admin/stats`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setStats(response.data);
-    } catch (error) {
-      console.error("Error fetching stats:", error);
-    }
-  };
-
-  const fetchUsers = async () => {
-    try {
-      const response = await axios.get(`${API}/admin/users`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setUsers(response.data);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-    }
-  };
-
-  const fetchParts = async () => {
-    try {
-      const response = await axios.get(`${API}/car-parts`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setParts(response.data);
-    } catch (error) {
-      console.error("Error fetching parts:", error);
-    }
-  };
-
-  const fetchTransactions = async () => {
-    try {
-      const response = await axios.get(`${API}/transactions`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setTransactions(response.data);
-    } catch (error) {
-      console.error("Error fetching transactions:", error);
-    }
-  };
-
-  const handlePartApproval = async (partId, status) => {
-    try {
-      await axios.patch(`${API}/car-parts/${partId}/status?status=${status}`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      toast.success(`Peça ${status}!`);
-      fetchParts();
-    } catch (error) {
-      toast.error("Erro ao atualizar status");
-    }
-  };
-
-  const buyers = users.filter(u => u.role === "buyer");
-  const storeOwners = users.filter(u => u.role === "store_owner");
-
-  if (loading && !stats) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
