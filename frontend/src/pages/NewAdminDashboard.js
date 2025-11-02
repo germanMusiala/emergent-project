@@ -1232,8 +1232,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
               {/* Ad Preview */}
               {selectedCampaign.ad_image && (
-                <div className="p-4 bg-white rounded-lg border-2 border-slate-200">
-                  <h3 className="font-bold text-slate-800 mb-3">👁️ Pré-visualização do Anúncio</h3>
+                <div className={`p-4 ${darkMode ? 'bg-slate-700 border-slate-600' : 'bg-white border-slate-200'} rounded-lg border-2`}>
+                  <h3 className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-3`}>👁️ Pré-visualização do Anúncio</h3>
                   <div className="flex justify-center">
                     <img
                       src={selectedCampaign.ad_image}
