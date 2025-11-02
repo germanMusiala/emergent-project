@@ -2888,19 +2888,19 @@ class BankadaAPITester:
         return True
 
 def main():
-    print("🚀 Starting BANKADA BULK UPLOAD FEATURE Testing...")
-    print("🎯 FOCUS: Bulk Upload Feature with New Enhancements")
-    print("📋 Testing: 50 Lines Limit → QR Code in PDF → Email Integration (Mocked)")
+    print("🚀 Starting BANKADA AD DISPLAY & PREVIEW FEATURES Testing...")
+    print("🎯 FOCUS: Ad Display & Preview Features for BANKADA")
+    print("📋 Testing: Ad Specs API → ML Image Quality → Active Ads → Integration → Performance")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - focusing on bulk upload enhancements
+    # Test sequence - focusing on ad display and preview features
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # PRIORITY: Bulk Upload Feature Tests
-        ("📦 BULK UPLOAD COMPLETE FLOW", tester.test_bulk_upload_complete_flow),
+        # PRIORITY: Ad Display & Preview Features Tests
+        ("🎯 AD DISPLAY & PREVIEW FEATURES", tester.test_ad_display_preview_features),
     ]
     
     for test_name, test_func in tests:
