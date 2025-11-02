@@ -2582,6 +2582,47 @@ async def generate_bulk_upload_pdf(data: dict):
         elements.append(table)
         elements.append(Spacer(1, 20))
         
+        # Generate QR code for payment link if available
+        if available_total > 0:
+            payment_reference = data.get('invoice_id', str(uuid.uuid4())[:8])
+            payment_link = f"https://app.appypay.co.ao/pay/{payment_reference}"
+            
+            # Generate QR code
+            qr = qrcode.QRCode(
+                version=1,
+                error_correction=qrcode.constants.ERROR_CORRECT_L,
+                box_size=10,
+                border=4,
+            )
+            qr.add_data(payment_link)
+            qr.make(fit=True)
+            
+            # Create QR code image
+            qr_img = qr.make_image(fill_color="black", back_color="white")
+            
+            # Save QR to temp file
+            qr_temp = tempfile.NamedTemporaryFile(delete=False, suffix='.png')
+            qr_img.save(qr_temp.name)
+            
+            # Add payment info and QR code
+            payment_info = Paragraph(
+                f"<b>💳 Pagamento via AppyPay</b><br/>"
+                f"Referência: {payment_reference}<br/>"
+                f"Total: {available_total:.2f} AOA<br/>"
+                "<i>Escaneie o código QR abaixo para pagar:</i>",
+                styles['Normal']
+            )
+            elements.append(payment_info)
+            elements.append(Spacer(1, 10))
+            
+            # Add QR code image
+            qr_image = RLImage(qr_temp.name, width=2*inch, height=2*inch)
+            elements.append(qr_image)
+            elements.append(Spacer(1, 15))
+            
+            # Clean up QR temp file
+            os.unlink(qr_temp.name)
+        
         # Unavailable parts note
         if unavailable_parts:
             unavail_note = Paragraph(
