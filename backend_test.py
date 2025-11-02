@@ -3059,17 +3059,34 @@ class BankadaAPITester:
         import datetime
         before_request = datetime.datetime.now(datetime.timezone.utc)
         
-        success, response = self.run_test(
-            "Buyer Checkout with Escrow",
-            "POST",
-            "buyer/checkout",
-            200,
-            data={
-                "items": test_items,
-                "delivery_address": "Rua da Independência, Luanda Centro"
-            },
-            token=self.buyer_token
-        )
+        # Use custom request for buyer checkout with query parameter
+        url = f"{self.base_url}/buyer/checkout?delivery_address=Rua da Independência, Luanda Centro"
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.buyer_token}'
+        }
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Buyer Checkout with Escrow...")
+        
+        try:
+            import requests
+            response = requests.post(url, json=test_items, headers=headers)
+            
+            success = response.status_code == 200
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                response_data = response.json()
+            else:
+                print(f"❌ Failed - Expected 200, got {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Buyer Checkout with Escrow: Expected 200, got {response.status_code}")
+                return False
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            self.failed_tests.append(f"Buyer Checkout with Escrow: {str(e)}")
+            return False
         
         # Record time after request
         after_request = datetime.datetime.now(datetime.timezone.utc)
