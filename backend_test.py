@@ -2887,6 +2887,323 @@ class BankadaAPITester:
         
         return True
 
+    # ============================================================================
+    # ADVERTISER ANALYTICS & CAMPAIGN RENEWAL + 48H ESCROW TIMEOUT TESTS
+    # ============================================================================
+
+    def test_advertiser_analytics_endpoint(self):
+        """Test GET /api/advertiser/campaigns/{campaign_id}/analytics"""
+        print("\n🎯 TESTING ADVERTISER ANALYTICS ENDPOINT")
+        print("=" * 50)
+        
+        # Step 1: Setup - Login advertiser and create campaign
+        if not self.advertiser_token:
+            if not self.test_advertiser_registration():
+                return False
+        
+        if not self.test_campaign_id:
+            if not self.test_create_test_campaign():
+                return False
+        
+        # Step 2: Test analytics endpoint
+        success, response = self.run_test(
+            "Get Campaign Analytics",
+            "GET",
+            f"advertiser/campaigns/{self.test_campaign_id}/analytics",
+            200,
+            token=self.advertiser_token
+        )
+        
+        if success:
+            print(f"✅ Analytics Response: {response}")
+            
+            # Verify response structure
+            required_fields = ["campaign_id", "impressions", "clicks", "ctr", "status", "start_date", "end_date"]
+            for field in required_fields:
+                if field not in response:
+                    print(f"❌ Missing field in analytics: {field}")
+                    return False
+            
+            # Verify CTR calculation
+            impressions = response.get("impressions", 0)
+            clicks = response.get("clicks", 0)
+            ctr = response.get("ctr", 0)
+            
+            expected_ctr = (clicks / impressions * 100) if impressions > 0 else 0
+            if abs(ctr - expected_ctr) < 0.01:  # Allow small floating point differences
+                print(f"✅ CTR calculation correct: {ctr}% (clicks: {clicks}, impressions: {impressions})")
+            else:
+                print(f"❌ CTR calculation incorrect: expected {expected_ctr}%, got {ctr}%")
+                return False
+        
+        # Step 3: Test authorization (only campaign owner can view)
+        if self.buyer_token:
+            success2, response2 = self.run_test(
+                "Analytics Authorization Test (Buyer Token)",
+                "GET",
+                f"advertiser/campaigns/{self.test_campaign_id}/analytics",
+                403,  # Should fail - buyer can't access advertiser analytics
+                token=self.buyer_token
+            )
+        else:
+            success2 = True  # Skip if no buyer token
+        
+        return success and success2
+
+    def test_campaign_renewal_endpoint(self):
+        """Test POST /api/advertiser/campaigns/{campaign_id}/renew"""
+        print("\n🎯 TESTING CAMPAIGN RENEWAL ENDPOINT")
+        print("=" * 50)
+        
+        # Step 1: Setup - Ensure we have advertiser and campaign
+        if not self.advertiser_token:
+            if not self.test_advertiser_registration():
+                return False
+        
+        if not self.test_campaign_id:
+            if not self.test_create_test_campaign():
+                return False
+        
+        # Step 2: Test renewal with valid durations (7, 14, 30 days)
+        renewal_tests = [
+            (7, 7500.0),
+            (14, 14000.0),
+            (30, 28000.0)
+        ]
+        
+        all_success = True
+        
+        for duration, expected_price in renewal_tests:
+            success, response = self.run_test(
+                f"Renew Campaign for {duration} days",
+                "POST",
+                f"advertiser/campaigns/{self.test_campaign_id}/renew?duration_days={duration}",
+                200,
+                token=self.advertiser_token
+            )
+            
+            if success:
+                print(f"✅ Renewal Response for {duration} days: {response}")
+                
+                # Verify response structure
+                required_fields = ["campaign_id", "payment_reference", "payment_link", "amount"]
+                for field in required_fields:
+                    if field not in response:
+                        print(f"❌ Missing field in renewal response: {field}")
+                        all_success = False
+                
+                # Verify price calculation
+                actual_price = response.get("amount", 0)
+                if actual_price == expected_price:
+                    print(f"✅ Correct price for {duration} days: {actual_price} Kzs")
+                else:
+                    print(f"❌ Incorrect price for {duration} days: expected {expected_price}, got {actual_price}")
+                    all_success = False
+                
+                # Verify payment link format
+                payment_link = response.get("payment_link", "")
+                if "app.appypay.co.ao/pay/" in payment_link:
+                    print(f"✅ Valid payment link format: {payment_link}")
+                else:
+                    print(f"❌ Invalid payment link format: {payment_link}")
+                    all_success = False
+            else:
+                all_success = False
+        
+        # Step 3: Test invalid duration (should return 400 error)
+        success3, response3 = self.run_test(
+            "Renew Campaign Invalid Duration (15 days)",
+            "POST",
+            f"advertiser/campaigns/{self.test_campaign_id}/renew?duration_days=15",
+            400,  # Should fail with 400 Bad Request
+            token=self.advertiser_token
+        )
+        
+        # Step 4: Test authorization (only campaign owner can renew)
+        if self.buyer_token:
+            success4, response4 = self.run_test(
+                "Renewal Authorization Test (Buyer Token)",
+                "POST",
+                f"advertiser/campaigns/{self.test_campaign_id}/renew?duration_days=7",
+                403,  # Should fail - buyer can't renew advertiser campaigns
+                token=self.buyer_token
+            )
+        else:
+            success4 = True  # Skip if no buyer token
+        
+        return all_success and success3 and success4
+
+    def test_escrow_48h_timeout_verification(self):
+        """Test POST /api/buyer/checkout and verify 48-hour timeout"""
+        print("\n🎯 TESTING ESCROW 48-HOUR TIMEOUT VERIFICATION")
+        print("=" * 50)
+        
+        # Step 1: Setup - Ensure we have buyer token
+        if not self.buyer_token:
+            if not self.test_buyer_login():
+                return False
+        
+        # Step 2: Create test order with escrow
+        test_items = [
+            {
+                "id": "test_part_1",
+                "name": "Test Car Part",
+                "price": 5000.0,
+                "quantity": 2,
+                "store_owner_id": "test_store_1",
+                "store_owner_name": "Test Store"
+            }
+        ]
+        
+        # Record current time before making request
+        import datetime
+        before_request = datetime.datetime.now(datetime.timezone.utc)
+        
+        success, response = self.run_test(
+            "Buyer Checkout with Escrow",
+            "POST",
+            "buyer/checkout",
+            200,
+            data={
+                "items": test_items,
+                "delivery_address": "Rua da Independência, Luanda Centro"
+            },
+            token=self.buyer_token
+        )
+        
+        # Record time after request
+        after_request = datetime.datetime.now(datetime.timezone.utc)
+        
+        if success:
+            print(f"✅ Checkout Response: {response}")
+            
+            # Step 3: Verify timeout_at field exists and is correctly calculated
+            order_id = response.get("order_id")
+            timeout_at = response.get("timeout_at")
+            
+            if not timeout_at:
+                print("❌ timeout_at field missing from response")
+                return False
+            
+            # Parse timeout timestamp
+            try:
+                timeout_dt = datetime.datetime.fromisoformat(timeout_at.replace('Z', '+00:00'))
+                
+                # Calculate expected timeout (48 hours from request time)
+                expected_min = before_request + datetime.timedelta(hours=48)
+                expected_max = after_request + datetime.timedelta(hours=48)
+                
+                # Verify timeout is within expected range (48 hours ± request duration)
+                if expected_min <= timeout_dt <= expected_max:
+                    print(f"✅ 48-hour timeout correctly calculated: {timeout_at}")
+                    
+                    # Calculate actual hours difference
+                    time_diff = timeout_dt - before_request
+                    hours_diff = time_diff.total_seconds() / 3600
+                    print(f"✅ Timeout set for {hours_diff:.2f} hours from creation")
+                    
+                    if 47.9 <= hours_diff <= 48.1:  # Allow small margin for processing time
+                        print(f"✅ Timeout is exactly 48 hours as expected")
+                    else:
+                        print(f"⚠️ Timeout is {hours_diff:.2f} hours (expected ~48)")
+                else:
+                    print(f"❌ Timeout calculation incorrect:")
+                    print(f"   Expected between: {expected_min} and {expected_max}")
+                    print(f"   Actual: {timeout_dt}")
+                    return False
+                
+            except Exception as e:
+                print(f"❌ Error parsing timeout_at: {str(e)}")
+                return False
+            
+            # Step 4: Verify other escrow fields
+            payment_status = response.get("payment_status")
+            escrow_status = response.get("escrow_status")
+            
+            if payment_status == "unpaid":
+                print(f"✅ Initial payment status correct: {payment_status}")
+            else:
+                print(f"❌ Incorrect initial payment status: {payment_status}")
+                return False
+            
+            if escrow_status == "none":
+                print(f"✅ Initial escrow status correct: {escrow_status}")
+            else:
+                print(f"❌ Incorrect initial escrow status: {escrow_status}")
+                return False
+        
+        return success
+
+    def test_complete_workflow_tests(self):
+        """Test complete workflow: Create advertiser → Create campaign → Approve → Get analytics → Renew → Verify escrow"""
+        print("\n🎯 TESTING COMPLETE WORKFLOW")
+        print("=" * 50)
+        
+        workflow_steps = [
+            ("1️⃣ Create Advertiser", self.test_advertiser_registration),
+            ("2️⃣ Create Campaign", self.test_create_test_campaign),
+            ("3️⃣ Approve Campaign", self.test_approve_campaign),
+            ("4️⃣ Get Analytics", self.test_advertiser_analytics_endpoint),
+            ("5️⃣ Renew Campaign", self.test_campaign_renewal_endpoint),
+            ("6️⃣ Create Buyer Order", self.test_escrow_48h_timeout_verification),
+        ]
+        
+        all_success = True
+        for step_name, step_func in workflow_steps:
+            print(f"\n{step_name}")
+            print("-" * 40)
+            try:
+                success = step_func()
+                if success:
+                    print(f"✅ {step_name} - PASSED")
+                else:
+                    print(f"❌ {step_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {step_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+    def test_advertiser_analytics_campaign_renewal_escrow_timeout(self):
+        """Main test function for the priority testing focus"""
+        print("\n🎯 PRIORITY TESTING FOCUS: Advertiser Analytics & Campaign Renewal + 48h Escrow Timeout Verification")
+        print("=" * 80)
+        
+        # Initialize admin and create necessary test data
+        if not self.test_admin_init():
+            print("❌ Failed to initialize admin")
+            return False
+        
+        if not self.test_super_admin_login():
+            print("❌ Failed to login super admin")
+            return False
+        
+        # Run the specific tests requested
+        priority_tests = [
+            ("🔍 Advertiser Analytics Endpoint", self.test_advertiser_analytics_endpoint),
+            ("🔄 Campaign Renewal Endpoint", self.test_campaign_renewal_endpoint),
+            ("⏱️ Escrow 48-Hour Timeout Verification", self.test_escrow_48h_timeout_verification),
+            ("🔄 Complete Workflow Tests", self.test_complete_workflow_tests),
+        ]
+        
+        all_success = True
+        for test_name, test_func in priority_tests:
+            print(f"\n{test_name}")
+            print("=" * 60)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - ALL TESTS PASSED")
+                else:
+                    print(f"❌ {test_name} - SOME TESTS FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
 def main():
     print("🚀 Starting BANKADA AD DISPLAY & PREVIEW FEATURES Testing...")
     print("🎯 FOCUS: Ad Display & Preview Features for BANKADA")
