@@ -949,7 +949,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           <TabsContent value="entregas">
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-slate-800">Zonas de Entrega</h2>
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>Zonas de Entrega</h2>
                 <Button onClick={() => setShowDeliveryModal(true)} className="bg-green-600 hover:bg-green-700">
                   ➕ Nova Zona de Entrega
                 </Button>
