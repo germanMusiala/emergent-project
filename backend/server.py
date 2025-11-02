@@ -1639,6 +1639,49 @@ async def get_active_ads():
     }, {"_id": 0}).to_list(length=None)
     return ads
 
+@api_router.get("/ad-specs")
+async def get_ad_specs(zone: str = None):
+    """
+    Get technical specifications for ad zones
+    Returns specs for specific zone or all zones
+    """
+    if zone:
+        # Get specific zone specs
+        zone_data = await db.ad_zones.find_one({"id": zone}, {"_id": 0})
+        if not zone_data:
+            raise HTTPException(status_code=404, detail="Ad zone not found")
+        
+        return {
+            "zone_id": zone_data["id"],
+            "zone_name": zone_data["zone_name"],
+            "width": zone_data["width"],
+            "height": zone_data["height"],
+            "maxMB": zone_data["max_file_size_kb"] / 1024,  # Convert KB to MB
+            "format": zone_data.get("allowed_formats", ["jpg", "png", "jpeg"]),
+            "position": zone_data.get("zone_position", ""),
+            "price_per_week": zone_data.get("price_per_week", 0),
+            "ai_recommendations": zone_data.get("description", "")
+        }
+    else:
+        # Get all zone specs
+        all_zones = await db.ad_zones.find({}, {"_id": 0}).to_list(length=None)
+        
+        specs_list = []
+        for zone_data in all_zones:
+            specs_list.append({
+                "zone_id": zone_data["id"],
+                "zone_name": zone_data["zone_name"],
+                "width": zone_data["width"],
+                "height": zone_data["height"],
+                "maxMB": zone_data["max_file_size_kb"] / 1024,
+                "format": zone_data.get("allowed_formats", ["jpg", "png", "jpeg"]),
+                "position": zone_data.get("zone_position", ""),
+                "price_per_week": zone_data.get("price_per_week", 0),
+                "status": zone_data.get("status", "disponivel")
+            })
+        
+        return specs_list
+
 # Track ad impressions and clicks
 @api_router.post("/public/ad-impression/{zone_id}")
 async def track_ad_impression(zone_id: str):
