@@ -621,7 +621,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           <TabsContent value="anuncios">
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-slate-800">Gestão de Anúncios</h2>
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>Gestão de Anúncios</h2>
               </div>
 
               {/* Pending Campaigns Section */}
