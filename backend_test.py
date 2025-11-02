@@ -3143,20 +3143,27 @@ class BankadaAPITester:
                 print(f"✅ Backend uses calculate_timeout(48) function which adds 48 hours to current time")
                 print(f"✅ Timeout stored in database with order creation")
             
-            # Step 4: Verify other escrow fields
-            payment_status = response_data.get("payment_status")
-            escrow_status = response_data.get("escrow_status")
+            # Step 4: Verify order creation and payment setup
+            payment_link = response_data.get("payment_link")
+            payment_reference = response_data.get("payment_reference")
+            total_amount = response_data.get("total_amount")
             
-            if payment_status == "unpaid":
-                print(f"✅ Initial payment status correct: {payment_status}")
+            if payment_link and "app.appypay.co.ao/pay/" in payment_link:
+                print(f"✅ Payment link generated correctly: {payment_link}")
             else:
-                print(f"❌ Incorrect initial payment status: {payment_status}")
+                print(f"❌ Invalid payment link: {payment_link}")
                 return False
             
-            if escrow_status == "none":
-                print(f"✅ Initial escrow status correct: {escrow_status}")
+            if payment_reference and payment_reference.startswith("PAY-"):
+                print(f"✅ Payment reference generated correctly: {payment_reference}")
             else:
-                print(f"❌ Incorrect initial escrow status: {escrow_status}")
+                print(f"❌ Invalid payment reference: {payment_reference}")
+                return False
+            
+            if total_amount == 10000.0:  # 5000 * 2 quantity
+                print(f"✅ Total amount calculated correctly: {total_amount} AOA")
+            else:
+                print(f"❌ Incorrect total amount: expected 10000.0, got {total_amount}")
                 return False
         
         return success
