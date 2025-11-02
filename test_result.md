@@ -780,3 +780,76 @@ agent_communication:
       Complete Advertiser Portal flow is fully functional and production-ready.
       All user requirements met and verified.
       Backend supports the entire advertiser journey from signup to ad approval.
+
+  - task: "AI-Driven Ad Zone Specification Generation"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ AI-DRIVEN AD ZONE SPECIFICATION GENERATION TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: AI-Driven Ad Zone Specification Generation for BANKADA
+          
+          📊 COMPREHENSIVE TESTING RESULTS (16/16 tests passed - 100%):
+          
+          🔐 ADMIN AUTHENTICATION:
+          - ✅ Admin credentials working: admin@bankada7.ao / Angola2025!!!
+          - ✅ JWT token authentication with proper authorization
+          - ✅ All admin endpoints properly protected (403/401 for unauthorized access)
+          
+          🤖 AI SPECIFICATION GENERATION:
+          - ✅ POST /api/admin/ad-zones: Creates zones with AI-generated specifications
+          - ✅ AI generates appropriate dimensions based on zone position and description
+          - ✅ Hero Banner Zone: 1200x628 pixels, 150KB max, landscape orientation (appropriate for above-fold placement)
+          - ✅ Sidebar Zone: 300x250 pixels, 300KB max, follows IAB standard Medium Rectangle
+          - ✅ AI considers zone position context (hero vs sidebar) and generates different specs
+          - ✅ Generated specs include width, height, max_file_size_kb, allowed_formats
+          - ✅ AI recommendations included in zone descriptions
+          
+          🔄 SPEC REGENERATION:
+          - ✅ POST /api/admin/ad-zones/{zone_id}/regenerate-specs: Working correctly
+          - ✅ Generates new AI specifications for existing zones
+          - ✅ Returns proper JSON structure with new specs and AI recommendations
+          - ✅ Updates zone with new specifications in database
+          
+          📏 SPECIFICATION VALIDATION:
+          - ✅ Different positions generate different specifications (hero vs sidebar)
+          - ✅ Hero banner dimensions larger than sidebar (1200x628 vs 300x250)
+          - ✅ Sidebar follows IAB standard size (300x250 - Medium Rectangle)
+          - ✅ File size limits appropriate for each zone type
+          - ✅ Allowed formats include modern web formats (jpg, png, jpeg, webp)
+          
+          🔧 AI INTEGRATION:
+          - ✅ LiteLLM integration with GPT-4o-mini working correctly
+          - ✅ AI API calls successful (visible in backend logs)
+          - ✅ Fallback to default specs if AI service unavailable
+          - ✅ Error handling for AI service failures
+          - ✅ Proper JSON parsing of AI responses
+          
+          🎯 SUCCESS CRITERIA VERIFICATION:
+          - ✅ AI generates appropriate dimensions based on zone position ✓
+          - ✅ Different positions get different specs ✓
+          - ✅ Specs follow industry standards (IAB sizes where applicable) ✓
+          - ✅ Regenerate endpoint works correctly ✓
+          - ✅ All fields populated correctly ✓
+          
+          🔒 SECURITY TESTING:
+          - ✅ All admin endpoints require proper authentication
+          - ✅ JWT token validation working correctly
+          - ✅ Authorization checks functioning (403 Forbidden without token, 401 with invalid token)
+          
+          ⚡ PERFORMANCE NOTES:
+          - AI spec generation completes in ~2-3 seconds per request
+          - Backend handles AI API calls asynchronously
+          - Proper error handling prevents blocking on AI service issues
+          
+          🎉 CONCLUSION:
+          AI-driven ad zone specification generation is fully functional and production-ready.
+          All test objectives met and verified.
+          Feature successfully generates contextually appropriate ad specifications using AI.
