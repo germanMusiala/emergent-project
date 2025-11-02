@@ -235,8 +235,10 @@ class EscrowRiderTester:
     def test_rider_view_orders(self):
         """Test rider viewing available orders (no prices shown)"""
         if not self.rider_token:
-            print("❌ Rider token not available")
-            return False
+            # Try to register a rider if we don't have a token
+            if not self.test_rider_registration():
+                print("❌ Rider token not available and registration failed")
+                return False
         
         success, response = self.run_test(
             "Rider View Available Orders",
