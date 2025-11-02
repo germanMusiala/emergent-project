@@ -785,8 +785,18 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                               <p className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.allowed_formats.join(', ')}</p>
                             </div>
                             <div>
-                              <span className="text-slate-600">Preço/Semana:</span>
-                              <p className="font-bold text-blue-600">{zone.price_per_week} Kzs</p>
+                              <span className={`${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Preço/Semana:</span>
+                              <div className="flex items-center gap-2">
+                                <p className="font-bold text-blue-600">{zone.price_per_week} Kzs</p>
+                                <Button
+                                  onClick={() => openPriceModal(zone)}
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-6 px-2 text-xs"
+                                >
+                                  ✏️ Editar
+                                </Button>
+                              </div>
                             </div>
                           </div>
                         </div>
