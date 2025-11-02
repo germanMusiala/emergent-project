@@ -1241,6 +1241,272 @@ class BankadaAPITester:
         
         return all_success
 
+    # ============================================================================
+    # AI-DRIVEN AD ZONE SPECIFICATION GENERATION TESTS
+    # ============================================================================
+
+    def test_ai_ad_zone_spec_generation(self):
+        """Test AI-driven ad zone specification generation feature"""
+        print("\n🤖 TESTING AI-DRIVEN AD ZONE SPECIFICATION GENERATION")
+        print("=" * 60)
+        
+        # Ensure admin is logged in
+        if not self.super_admin_token:
+            if not self.test_super_admin_login():
+                return False
+        
+        # Test sequence for AI spec generation
+        ai_tests = [
+            ("1️⃣ Admin Authentication", self.test_admin_authentication_for_ai),
+            ("2️⃣ Create Ad Zone with AI Specs - Hero Banner", self.test_create_hero_banner_zone),
+            ("3️⃣ Create Ad Zone with AI Specs - Sidebar", self.test_create_sidebar_zone),
+            ("4️⃣ Regenerate Specs for Existing Zone", self.test_regenerate_zone_specs),
+            ("5️⃣ Verify Specs Are Different", self.test_verify_different_specs),
+        ]
+        
+        all_success = True
+        for test_name, test_func in ai_tests:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+    def test_admin_authentication_for_ai(self):
+        """Test admin authentication for AI spec generation"""
+        if not self.super_admin_token:
+            success, response = self.run_test(
+                "Admin Login for AI Testing",
+                "POST",
+                "admin/auth/login",
+                200,
+                data={"email": "admin@bankada7.ao", "password": "Angola2025!!!"}
+            )
+            if success and 'token' in response:
+                self.super_admin_token = response['token']
+                print(f"✅ Admin authenticated for AI testing")
+                return True
+            return False
+        return True
+
+    def test_create_hero_banner_zone(self):
+        """Test creating a hero banner zone with AI-generated specs"""
+        if not self.super_admin_token:
+            return False
+        
+        success, response = self.run_test(
+            "Create Hero Banner Zone with AI Specs",
+            "POST",
+            "admin/ad-zones",
+            200,
+            data={
+                "zone_name": "Homepage Hero Banner",
+                "zone_position": "Top of homepage, above fold",
+                "description": "Main hero banner for maximum visibility",
+                "price_per_week": 15000
+            },
+            token=self.super_admin_token
+        )
+        
+        if success:
+            self.hero_zone_id = response.get('id')
+            self.hero_zone_specs = {
+                'width': response.get('width'),
+                'height': response.get('height'),
+                'max_file_size_kb': response.get('max_file_size_kb'),
+                'allowed_formats': response.get('allowed_formats')
+            }
+            
+            print(f"✅ Hero banner zone created with AI specs:")
+            print(f"   - Zone ID: {self.hero_zone_id}")
+            print(f"   - Dimensions: {self.hero_zone_specs['width']}x{self.hero_zone_specs['height']} pixels")
+            print(f"   - Max file size: {self.hero_zone_specs['max_file_size_kb']} KB")
+            print(f"   - Allowed formats: {self.hero_zone_specs['allowed_formats']}")
+            
+            # Verify specs are reasonable for hero banner
+            width = self.hero_zone_specs['width']
+            height = self.hero_zone_specs['height']
+            
+            # Hero banners should typically be wide (landscape orientation)
+            if width > height and width >= 300:
+                print(f"✅ AI generated appropriate hero banner dimensions (landscape)")
+            else:
+                print(f"⚠️ AI specs might not be optimal for hero banner: {width}x{height}")
+            
+            return True
+        
+        return False
+
+    def test_create_sidebar_zone(self):
+        """Test creating a sidebar zone with AI-generated specs"""
+        if not self.super_admin_token:
+            return False
+        
+        success, response = self.run_test(
+            "Create Sidebar Zone with AI Specs",
+            "POST",
+            "admin/ad-zones",
+            200,
+            data={
+                "zone_name": "Sidebar Small",
+                "zone_position": "Right sidebar, mid-page",
+                "description": "Compact sidebar advertisement",
+                "price_per_week": 5000
+            },
+            token=self.super_admin_token
+        )
+        
+        if success:
+            self.sidebar_zone_id = response.get('id')
+            self.sidebar_zone_specs = {
+                'width': response.get('width'),
+                'height': response.get('height'),
+                'max_file_size_kb': response.get('max_file_size_kb'),
+                'allowed_formats': response.get('allowed_formats')
+            }
+            
+            print(f"✅ Sidebar zone created with AI specs:")
+            print(f"   - Zone ID: {self.sidebar_zone_id}")
+            print(f"   - Dimensions: {self.sidebar_zone_specs['width']}x{self.sidebar_zone_specs['height']} pixels")
+            print(f"   - Max file size: {self.sidebar_zone_specs['max_file_size_kb']} KB")
+            print(f"   - Allowed formats: {self.sidebar_zone_specs['allowed_formats']}")
+            
+            # Verify specs are reasonable for sidebar
+            width = self.sidebar_zone_specs['width']
+            height = self.sidebar_zone_specs['height']
+            
+            # Sidebar ads should typically be taller or square (portrait/square orientation)
+            if width <= height or (width <= 300 and height >= 250):
+                print(f"✅ AI generated appropriate sidebar dimensions")
+            else:
+                print(f"⚠️ AI specs might not be optimal for sidebar: {width}x{height}")
+            
+            return True
+        
+        return False
+
+    def test_regenerate_zone_specs(self):
+        """Test regenerating AI specs for an existing zone"""
+        if not self.super_admin_token or not hasattr(self, 'hero_zone_id'):
+            return False
+        
+        # Store original specs for comparison
+        original_specs = self.hero_zone_specs.copy()
+        
+        success, response = self.run_test(
+            "Regenerate AI Specs for Hero Zone",
+            "POST",
+            f"admin/ad-zones/{self.hero_zone_id}/regenerate-specs",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success:
+            new_specs = response.get('new_specs', {})
+            
+            print(f"✅ AI specs regenerated successfully:")
+            print(f"   - Original: {original_specs['width']}x{original_specs['height']}")
+            print(f"   - New: {new_specs.get('width')}x{new_specs.get('height')}")
+            print(f"   - AI Recommendations: {new_specs.get('ai_recommendations', 'None')}")
+            
+            # Store new specs for comparison
+            self.hero_zone_new_specs = new_specs
+            
+            # Verify the endpoint returns proper structure
+            required_fields = ['width', 'height', 'max_file_size_kb', 'allowed_formats']
+            for field in required_fields:
+                if field not in new_specs:
+                    print(f"⚠️ Missing field in AI specs: {field}")
+                    return False
+            
+            return True
+        
+        return False
+
+    def test_verify_different_specs(self):
+        """Test that different positions generate different specs"""
+        if not hasattr(self, 'hero_zone_specs') or not hasattr(self, 'sidebar_zone_specs'):
+            print("⚠️ Cannot compare specs - zones not created")
+            return False
+        
+        print("🔍 Comparing AI-generated specs between different positions:")
+        
+        hero = self.hero_zone_specs
+        sidebar = self.sidebar_zone_specs
+        
+        print(f"Hero Banner: {hero['width']}x{hero['height']} pixels, {hero['max_file_size_kb']} KB")
+        print(f"Sidebar: {sidebar['width']}x{sidebar['height']} pixels, {sidebar['max_file_size_kb']} KB")
+        
+        # Check if specs are different
+        specs_different = (
+            hero['width'] != sidebar['width'] or
+            hero['height'] != sidebar['height'] or
+            hero['max_file_size_kb'] != sidebar['max_file_size_kb']
+        )
+        
+        if specs_different:
+            print("✅ AI generated different specs for different positions")
+            
+            # Verify hero is typically larger than sidebar
+            hero_area = hero['width'] * hero['height']
+            sidebar_area = sidebar['width'] * sidebar['height']
+            
+            if hero_area > sidebar_area:
+                print("✅ Hero banner has larger dimensions than sidebar (as expected)")
+            else:
+                print("⚠️ Hero banner is not larger than sidebar")
+            
+            # Check if specs follow IAB standards (common ad sizes)
+            iab_sizes = [
+                (728, 90),   # Leaderboard
+                (300, 250),  # Medium Rectangle
+                (336, 280),  # Large Rectangle
+                (320, 50),   # Mobile Banner
+                (468, 60),   # Banner
+                (234, 60),   # Half Banner
+                (120, 600),  # Skyscraper
+                (160, 600),  # Wide Skyscraper
+                (300, 600),  # Half Page Ad
+                (970, 250),  # Billboard
+            ]
+            
+            hero_size = (hero['width'], hero['height'])
+            sidebar_size = (sidebar['width'], sidebar['height'])
+            
+            hero_is_iab = hero_size in iab_sizes
+            sidebar_is_iab = sidebar_size in iab_sizes
+            
+            if hero_is_iab:
+                print(f"✅ Hero banner follows IAB standard: {hero_size}")
+            else:
+                print(f"ℹ️ Hero banner uses custom size: {hero_size}")
+            
+            if sidebar_is_iab:
+                print(f"✅ Sidebar follows IAB standard: {sidebar_size}")
+            else:
+                print(f"ℹ️ Sidebar uses custom size: {sidebar_size}")
+            
+            return True
+        else:
+            print("❌ AI generated identical specs for different positions")
+            return False
+
+    def test_ai_spec_generation_complete_flow(self):
+        """Test complete AI spec generation flow"""
+        print("\n🤖 TESTING COMPLETE AI SPEC GENERATION FLOW")
+        print("=" * 60)
+        
+        return self.test_ai_ad_zone_spec_generation()
+
     def test_advertiser_portal_complete_flow(self):
         """Test complete Advertiser Portal flow for BANKADA"""
         print("\n🎯 TESTING COMPLETE ADVERTISER PORTAL FLOW")
