@@ -314,15 +314,49 @@ def validate_angolan_nif(nif: str) -> bool:
     pattern = r'^\d{9}$'
     return bool(re.match(pattern, nif))
 
-def send_email_notification(to_email: str, subject: str, body: str):
-    """Mock email sending - logs to console"""
-    logging.info(f"""
-    ============ EMAIL NOTIFICATION ============
-    To: {to_email}
-    Subject: {subject}
-    Body: {body}
-    ============================================
-    """)
+def send_email_notification(to_email: str, subject: str, body: str, html: str = None):
+    """
+    Send email notification via Resend
+    Falls back to logging if RESEND_API_KEY is not configured
+    """
+    resend_key = os.environ.get('RESEND_API_KEY')
+    
+    if not resend_key or resend_key == 'your-resend-api-key':
+        # Mock mode - log to console
+        logging.info(f"""
+        ============ EMAIL NOTIFICATION (MOCKED) ============
+        To: {to_email}
+        Subject: {subject}
+        Body: {body}
+        =====================================================
+        """)
+        return
+    
+    try:
+        # Real email sending via Resend
+        resend.api_key = resend_key
+        
+        params = {
+            "from": "BANKADA <noreply@bankada7.ao>",
+            "to": [to_email],
+            "subject": subject,
+            "html": html if html else f"<p>{body}</p>",
+        }
+        
+        email = resend.Emails.send(params)
+        logging.info(f"Email sent successfully to {to_email}: {email}")
+        
+    except Exception as e:
+        logging.error(f"Failed to send email to {to_email}: {str(e)}")
+        # Log the message instead
+        logging.info(f"""
+        ============ EMAIL NOTIFICATION (FAILED - LOGGED) ============
+        To: {to_email}
+        Subject: {subject}
+        Body: {body}
+        Error: {str(e)}
+        ==============================================================
+        """)
 
 def calculate_campaign_price(duration_days: int) -> float:
     """Calculate campaign price based on duration"""
