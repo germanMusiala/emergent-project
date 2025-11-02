@@ -2364,6 +2364,13 @@ async def process_bulk_upload(
         else:
             raise HTTPException(status_code=400, detail="Failed to extract parts from document")
         
+        # Enforce 50 lines limit
+        if len(extracted_data) > 50:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Too many parts extracted ({len(extracted_data)}). Maximum 50 lines allowed. Please split your list into smaller batches."
+            )
+        
         # Match extracted parts with database
         matched_parts = []
         total_price = 0.0
