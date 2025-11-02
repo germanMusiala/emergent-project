@@ -1337,6 +1337,56 @@ agent_communication:
       System handles ad specifications, ML image validation, active ads display, and integrations correctly.
       Performance is acceptable with minor optimization opportunity on ad specs endpoint.
 
+  - task: "Advertiser Analytics and Campaign Renewal Feature"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AdvertiserDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ✅ IMPLEMENTED ADVERTISER ANALYTICS & CAMPAIGN RENEWAL
+          
+          ANALYTICS FEATURE:
+          - Created fetchCampaignAnalytics() to fetch analytics from GET /api/advertiser/campaigns/{campaign_id}/analytics
+          - Automatically fetches analytics for all approved campaigns on load
+          - Displays impressions, clicks, and CTR in a stats card for each approved campaign
+          - Shows real-time metrics with color-coded indicators (blue for impressions, green for clicks, purple for CTR)
+          
+          CAMPAIGN RENEWAL FEATURE:
+          - Created openRenew() and renewCampaign() functions
+          - Added "🔄 Renovar Campanha" button for approved campaigns
+          - Created renewal modal with duration selection (7/14/30 dias)
+          - Calls POST /api/advertiser/campaigns/{campaign_id}/renew?duration_days={duration}
+          - Creates new campaign with same ad image and URL
+          - Opens AppyPay payment link for renewal payment
+          - Shows total amount to pay based on selected duration
+          - Includes info note explaining renewal process
+          
+          BACKEND VERIFICATION:
+          - Analytics endpoint exists: GET /api/advertiser/campaigns/{campaign_id}/analytics
+          - Returns impressions, clicks, CTR, status, start_date, end_date
+          - Renewal endpoint exists: POST /api/advertiser/campaigns/{campaign_id}/renew
+          - Creates new campaign with same ad, generates payment link
+          - Escrow timeout confirmed at 48 hours (line 3089 in server.py: calculate_timeout(48))
+          
+          UI ENHANCEMENTS:
+          - Analytics section shows in purple-tinted card below campaign details
+          - Grid layout with 3 metrics: Impressions, Clicks, CTR%
+          - Large, bold numbers for easy reading
+          - Renew button with purple color theme to match analytics
+          - Campaign dates (start/end) now displayed
+          
+          NEEDS TESTING:
+          - Fetch campaign analytics endpoint
+          - Display analytics UI for approved campaigns
+          - Renew campaign flow (create new campaign, payment link)
+          - Integration with AppyPay for renewal payments
+          - 48-hour escrow timeout verification
+
   - task: "Ad Display & Preview Features for BANKADA - Comprehensive Frontend Testing"
     implemented: true
     working: true
