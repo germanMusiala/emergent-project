@@ -263,6 +263,15 @@ function App() {
             </AdvertiserProtectedRoute>
           } />
           
+          {/* Rider portal */}
+          <Route path="/rider" element={
+            riderUser ? <Navigate to="/rider/dashboard" /> : <RiderAuthPage onLoginSuccess={handleRiderLogin} />
+          } />
+          
+          <Route path="/rider/dashboard" element={
+            riderUser && riderToken ? <RiderDashboard rider={riderUser} token={riderToken} onLogout={handleRiderLogout} /> : <Navigate to="/rider" />
+          } />
+          
           {/* Secure admin panel at /admin */}
           <Route path="/admin" element={
             adminUser ? <Navigate to="/admin/dashboard" /> : <AdminLoginPage onLoginSuccess={handleAdminLogin} />
