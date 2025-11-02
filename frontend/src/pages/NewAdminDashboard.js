@@ -635,7 +635,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                     {pendingCampaigns.map((campaign) => {
                       const zone = adZones.find(z => z.id === campaign.zone_id);
                       return (
-                        <Card key={campaign.id} className="p-6 border-2 border-orange-200 bg-orange-50">
+                        <Card key={campaign.id} className={`p-6 border-2 ${darkMode ? 'border-orange-600 bg-orange-900/20' : 'border-orange-200 bg-orange-50'}`}>
                           <div className="flex gap-4">
                             {/* Ad Preview */}
                             {campaign.ad_image && (
