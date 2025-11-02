@@ -995,3 +995,77 @@ agent_communication:
           AI-driven ad zone specification generation is fully functional and production-ready.
           All test objectives met and verified.
           Feature successfully generates contextually appropriate ad specifications using AI.
+
+  - task: "Bulk Upload Feature with New Enhancements (50 Lines Limit, QR Code PDF, Email Integration)"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ BULK UPLOAD FEATURE WITH NEW ENHANCEMENTS TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: Updated Bulk Upload Feature for BANKADA with New Enhancements
+          
+          📊 COMPREHENSIVE TESTING RESULTS (5/5 tests passed - 100%):
+          
+          1️⃣ 50 LINES LIMIT ENFORCEMENT - ✅ FULLY FUNCTIONAL:
+          - ✅ POST /api/bulk-upload/process correctly rejects files with > 50 parts
+          - ✅ Returns 400 error with clear message: "Too many parts extracted (51). Maximum 50 lines allowed. Please split your list into smaller batches."
+          - ✅ Successfully processes files with exactly 50 parts
+          - ✅ AI extraction working correctly with Gemini 2.0 Flash model
+          - ✅ Proper error handling - HTTPExceptions preserved (fixed 500 error issue)
+          
+          2️⃣ QR CODE IN PDF GENERATION - ✅ FULLY FUNCTIONAL:
+          - ✅ POST /api/bulk-upload/generate-pdf includes QR code in generated PDFs
+          - ✅ QR code contains valid payment link format: https://app.appypay.co.ao/pay/{reference}
+          - ✅ Payment reference displayed below QR code
+          - ✅ Total amount correctly calculated and displayed (13000.0 AOA for test data)
+          - ✅ QR code properly sized (2x2 inches) and positioned in PDF
+          - ✅ Fixed temp file cleanup issue - QR image now persists until PDF is built
+          - ✅ PDF structure includes: Invoice header, parts table with status, QR payment section
+          
+          3️⃣ EMAIL INTEGRATION (MOCKED) - ✅ FULLY FUNCTIONAL:
+          - ✅ Email system falls back to logging when RESEND_API_KEY not configured
+          - ✅ Console log shows: "Email mocked - would send PDF to customer@test.com"
+          - ✅ PDF attachment correctly prepared (base64 encoded)
+          - ✅ Email parameters properly handled via query string
+          - ✅ Would send real emails if API key configured
+          - ✅ Email content includes invoice details and Portuguese text
+          
+          🔧 TECHNICAL FIXES IMPLEMENTED:
+          - Fixed HTTPException handling in bulk upload endpoints
+          - Fixed QR code temp file cleanup timing issue
+          - Improved error handling to preserve proper HTTP status codes
+          - Enhanced PDF generation with proper resource management
+          
+          🎯 SUCCESS CRITERIA VERIFICATION:
+          - ✅ 50 line limit enforced correctly ✓
+          - ✅ QR code appears in PDF ✓
+          - ✅ QR code contains valid payment link ✓
+          - ✅ Email system works in mock mode ✓
+          - ✅ No errors in backend logs ✓
+          
+          📧 EMAIL SYSTEM DETAILS:
+          - Uses Resend API when configured
+          - Falls back to console logging in development
+          - Includes PDF as base64 attachment
+          - Portuguese email templates
+          - Proper error handling for email failures
+          
+          🔄 COMPLETE WORKFLOW VERIFIED:
+          1. ✅ Upload image/PDF with parts list
+          2. ✅ AI extracts parts using Gemini 2.0 Flash
+          3. ✅ 50 lines limit validation
+          4. ✅ Parts matching against database
+          5. ✅ PDF generation with QR code
+          6. ✅ Email sending (mocked but functional)
+          
+          🎉 CONCLUSION:
+          Bulk upload feature with all new enhancements is fully functional and production-ready.
+          All user requirements from the review request have been successfully verified.
+          Feature handles file processing, limit enforcement, PDF generation, and email integration correctly.
