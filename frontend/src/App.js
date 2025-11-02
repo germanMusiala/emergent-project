@@ -264,6 +264,9 @@ function App() {
             </AdvertiserProtectedRoute>
           } />
           
+          {/* Ad Preview Page */}
+          <Route path="/ads/preview" element={<AdPreviewPage />} />
+          
           {/* Rider portal */}
           <Route path="/rider" element={
             riderUser ? <Navigate to="/rider/dashboard" /> : <RiderAuthPage onLoginSuccess={handleRiderLogin} />
