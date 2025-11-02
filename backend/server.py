@@ -2969,7 +2969,7 @@ async def resolve_escrow(
     await db.escrow_resolutions.insert_one({
         "id": str(uuid.uuid4()),
         "order_id": order_id,
-        "admin_id": current_admin["id"],
+        "admin_id": current_admin["user_id"],
         "action": action,
         "notes": notes,
         "resolved_at": resolved_at
