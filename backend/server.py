@@ -2741,6 +2741,8 @@ async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, custome
             }
         )
         
+    except HTTPException:
+        raise  # Re-raise HTTPExceptions as-is
     except Exception as e:
         logging.error(f"PDF generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error generating PDF: {str(e)}")
