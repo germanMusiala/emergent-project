@@ -1242,8 +1242,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                     />
                   </div>
                   {selectedCampaign.ad_url && (
-                    <p className="text-sm text-slate-600 mt-3 text-center">
-                      <strong>URL:</strong> <a href={selectedCampaign.ad_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{selectedCampaign.ad_url}</a>
+                    <p className={`text-sm ${darkMode ? 'text-slate-300' : 'text-slate-600'} mt-3 text-center`}>
+                      <strong>URL:</strong> <a href={selectedCampaign.ad_url} target="_blank" rel="noopener noreferrer" className={`${darkMode ? 'text-blue-400' : 'text-blue-600'} hover:underline`}>{selectedCampaign.ad_url}</a>
                     </p>
                   )}
                 </div>
