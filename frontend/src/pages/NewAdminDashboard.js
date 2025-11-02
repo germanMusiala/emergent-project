@@ -126,6 +126,25 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
     localStorage.removeItem("admin_session_expiry");
     onLogout();
   };
+  
+  const toggleDarkMode = () => {
+    const newMode = !darkMode;
+    setDarkMode(newMode);
+    localStorage.setItem("admin_dark_mode", newMode.toString());
+    if (newMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
+  
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, []);
 
   // ============================================================================
   // AD ZONES FUNCTIONS
