@@ -1156,8 +1156,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
               {/* Live Preview */}
               {adUploadForm.preview && (
-                <div className="p-4 bg-slate-50 rounded-lg border-2 border-slate-300">
-                  <h3 className="font-bold text-slate-800 mb-3">👁️ Pré-visualização</h3>
+                <div className={`p-4 ${darkMode ? 'bg-slate-700 border-slate-600' : 'bg-slate-50 border-slate-300'} rounded-lg border-2`}>
+                  <h3 className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-3`}>👁️ Pré-visualização</h3>
                   <div className="flex justify-center">
                     <img
                       src={adUploadForm.preview}
