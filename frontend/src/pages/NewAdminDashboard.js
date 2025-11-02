@@ -589,7 +589,12 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                         
                         {/* Specs */}
                         <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                          <h4 className="font-semibold text-blue-900 mb-2">📐 Especificações Técnicas</h4>
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-semibold text-blue-900">📐 Especificações Técnicas</h4>
+                            <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-semibold rounded-full">
+                              ✨ Gerado por IA
+                            </span>
+                          </div>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                             <div>
                               <span className="text-slate-600">Dimensões:</span>
