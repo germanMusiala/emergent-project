@@ -188,6 +188,37 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
     }
   };
 
+  const openRenew = (campaign) => {
+    setSelectedCampaign(campaign);
+    setRenewDuration(7);
+    setShowRenewModal(true);
+  };
+
+  const renewCampaign = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        `${API}/advertiser/campaigns/${selectedCampaign.id}/renew?duration_days=${renewDuration}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      toast.success("Campanha renovada! Prossiga para o pagamento");
+      
+      // Open payment link
+      if (response.data.payment_link) {
+        window.open(response.data.payment_link, '_blank');
+      }
+      
+      setShowRenewModal(false);
+      fetchMyCampaigns();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Erro ao renovar campanha");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getPrice = (days) => {
     const pricing = { 7: 7500, 14: 14000, 30: 28000 };
     return pricing[days];
