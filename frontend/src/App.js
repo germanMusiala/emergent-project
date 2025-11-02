@@ -162,6 +162,11 @@ function App() {
   const handleAdminLogin = (userData, token) => {
     setAdminToken(token);
     setAdminUser(userData);
+    localStorage.setItem("admin_token", token);
+    localStorage.setItem("admin_user", JSON.stringify(userData));
+    // Set session expiry to 30 minutes
+    const expiryTime = Date.now() + (30 * 60 * 1000);
+    localStorage.setItem("admin_session_expiry", expiryTime.toString());
   };
 
   const handleLogout = () => {
