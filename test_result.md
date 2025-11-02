@@ -503,6 +503,8 @@ test_plan:
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
+  completed_testing:
+    - "Complete Advertiser Portal Flow (Signup → Dashboard → Buy → Upload → Admin Approval)"
 
 agent_communication:
   - agent: "main"
