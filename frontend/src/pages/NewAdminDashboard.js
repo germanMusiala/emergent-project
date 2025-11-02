@@ -981,8 +981,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 ))}
                 
                 {deliveryZones.length === 0 && (
-                  <Card className="p-12 text-center col-span-3">
-                    <p className="text-slate-500">Nenhuma zona de entrega criada ainda</p>
+                  <Card className={`p-12 text-center col-span-3 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
+                    <p className={`${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Nenhuma zona de entrega criada ainda</p>
                   </Card>
                 )}
               </div>
