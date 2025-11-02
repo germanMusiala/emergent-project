@@ -151,7 +151,7 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
         {/* Admin Access Link */}
         <div className="mt-6 pt-6 border-t border-slate-200">
           <a
-            href="/admin/login"
+            href="/admin"
             className="flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700 text-xs transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
