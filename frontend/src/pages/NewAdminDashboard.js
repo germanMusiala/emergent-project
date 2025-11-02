@@ -790,8 +790,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 ))}
                 
                 {adZones.length === 0 && (
-                  <Card className="p-12 text-center">
-                    <p className="text-slate-500">Nenhuma zona de anúncio encontrada</p>
+                  <Card className={`p-12 text-center ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
+                    <p className={`${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Nenhuma zona de anúncio encontrada</p>
                   </Card>
                 )}
               </div>
