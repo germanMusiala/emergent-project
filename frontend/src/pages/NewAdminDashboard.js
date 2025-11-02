@@ -706,7 +706,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
               {/* Ad Zones Section */}
               <div>
-                <h3 className="text-xl font-bold text-slate-800 mb-4">7 Zonas Fixas</h3>
+                <h3 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-4`}>7 Zonas Fixas</h3>
                 <div className="grid grid-cols-1 gap-4">
                 {adZones.map((zone) => (
                   <Card key={zone.id} className="p-6">
