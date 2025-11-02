@@ -673,6 +673,9 @@ test_plan:
     - "Complete Advertiser Portal Flow (Signup → Dashboard → Buy → Upload → Admin Approval)"
     - "Ad Display & Preview Features for BANKADA - Comprehensive Testing"
     - "Ad Display & Preview Features - Frontend UI Testing"
+    - "Advertiser Analytics Endpoint"
+    - "Campaign Renewal Endpoint"
+    - "Escrow 48-Hour Timeout Verification"
 
 agent_communication:
   - agent: "main"
