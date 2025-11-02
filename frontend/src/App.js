@@ -293,7 +293,7 @@ function App() {
             </ProtectedRoute>
           } />
           
-          <Route path="/*" element={
+          <Route path="/" element={
             user?.role === "buyer" ? (
               <BuyerMarketplace user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
             ) : user?.role === "admin" ? (
