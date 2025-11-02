@@ -610,6 +610,7 @@ test_plan:
   test_priority: "high_first"
   completed_testing:
     - "Complete Advertiser Portal Flow (Signup → Dashboard → Buy → Upload → Admin Approval)"
+    - "Ad Display & Preview Features for BANKADA - Comprehensive Testing"
 
 agent_communication:
   - agent: "main"
