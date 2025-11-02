@@ -117,6 +117,10 @@ function App() {
   // Advertiser-specific state
   const [advertiserUser, setAdvertiserUser] = useState(null);
   const [advertiserToken, setAdvertiserToken] = useState(localStorage.getItem("advertiser_token"));
+  
+  // Rider-specific state
+  const [riderToken, setRiderToken] = useState(localStorage.getItem("rider_token"));
+  const [riderUser, setRiderUser] = useState(JSON.parse(localStorage.getItem("rider_user") || "null"));
 
   useEffect(() => {
     const checkAuth = async () => {
