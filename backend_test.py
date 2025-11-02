@@ -3077,7 +3077,7 @@ class BankadaAPITester:
         else:
             success5 = True  # Skip if registration failed
         
-        return all_success and success3 and success4
+        return all_success and success3 and success4 and success5
 
     def test_escrow_48h_timeout_verification(self):
         """Test POST /api/buyer/checkout and verify 48-hour timeout"""
