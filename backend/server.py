@@ -2679,6 +2679,13 @@ async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, custome
         # Build PDF
         doc.build(elements)
         
+        # Clean up QR temp file after PDF is built
+        if 'qr_temp_path' in locals():
+            try:
+                os.unlink(qr_temp_path)
+            except:
+                pass  # Ignore cleanup errors
+        
         # Get PDF bytes
         buffer.seek(0)
         pdf_bytes = buffer.getvalue()
