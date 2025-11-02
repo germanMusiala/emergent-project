@@ -1174,7 +1174,7 @@ class BankadaAPITester:
         if luanda_zone_id:
             success5, response5 = self.run_test(
                 "Update Luanda Centro Price",
-                "PUT",
+                "PATCH",
                 f"admin/delivery-zones/{luanda_zone_id}",
                 200,
                 data={
