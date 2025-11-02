@@ -358,10 +358,43 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
                         <p><strong>Duração:</strong> {campaign.duration_days} dias</p>
                         <p><strong>Valor:</strong> {campaign.amount_paid} Kzs</p>
                         <p><strong>Referência:</strong> {campaign.payment_reference}</p>
+                        {campaign.start_date && (
+                          <p><strong>Início:</strong> {new Date(campaign.start_date).toLocaleDateString('pt-PT')}</p>
+                        )}
+                        {campaign.end_date && (
+                          <p><strong>Fim:</strong> {new Date(campaign.end_date).toLocaleDateString('pt-PT')}</p>
+                        )}
                         {campaign.rejection_reason && (
                           <p className="text-red-600"><strong>Razão rejeição:</strong> {campaign.rejection_reason}</p>
                         )}
                       </div>
+
+                      {/* Analytics Section */}
+                      {campaign.status === 'aprovado' && campaignAnalytics[campaign.id] && (
+                        <div className="mt-3 p-3 bg-slate-50 rounded-lg">
+                          <h4 className="font-semibold text-sm mb-2 text-slate-800">📊 Estatísticas</h4>
+                          <div className="grid grid-cols-3 gap-3 text-center">
+                            <div>
+                              <div className="text-2xl font-bold text-blue-600">
+                                {campaignAnalytics[campaign.id].impressions || 0}
+                              </div>
+                              <div className="text-xs text-slate-600">Impressões</div>
+                            </div>
+                            <div>
+                              <div className="text-2xl font-bold text-green-600">
+                                {campaignAnalytics[campaign.id].clicks || 0}
+                              </div>
+                              <div className="text-xs text-slate-600">Cliques</div>
+                            </div>
+                            <div>
+                              <div className="text-2xl font-bold text-purple-600">
+                                {campaignAnalytics[campaign.id].ctr?.toFixed(2) || 0}%
+                              </div>
+                              <div className="text-xs text-slate-600">CTR</div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {campaign.ad_image && (
                         <img src={campaign.ad_image} alt="Preview" className="mt-3 w-48 h-auto rounded border" />
