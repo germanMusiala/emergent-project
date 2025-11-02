@@ -238,8 +238,8 @@ function App() {
             </AdvertiserProtectedRoute>
           } />
           
-          {/* New secure admin panel */}
-          <Route path="/admin/login" element={
+          {/* Secure admin panel at /admin */}
+          <Route path="/admin" element={
             adminUser ? <Navigate to="/admin/dashboard" /> : <AdminLoginPage onLoginSuccess={handleAdminLogin} />
           } />
           
@@ -247,13 +247,6 @@ function App() {
             <AdminProtectedRoute>
               <NewAdminDashboard user={adminUser} token={adminToken} onLogout={handleAdminLogout} />
             </AdminProtectedRoute>
-          } />
-          
-          {/* Old admin route (keeping for backwards compatibility or can be removed) */}
-          <Route path="/admin/*" element={
-            <ProtectedRoute allowedRole="admin">
-              <AdminDashboard user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
-            </ProtectedRoute>
           } />
           
           <Route path="/store/*" element={
