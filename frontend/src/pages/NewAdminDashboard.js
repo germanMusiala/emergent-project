@@ -8,10 +8,30 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import axios from "axios";
 import { API } from "@/App";
+import RichTextEditor from "@/components/RichTextEditor";
+import DeliveryZoneMap from "@/components/DeliveryZoneMap";
+import {
+  useReactTable,
+  getCoreRowModel,
+  getSortedRowModel,
+  getFilteredRowModel,
+  flexRender,
+} from "@tanstack/react-table";
 
 const NewAdminDashboard = ({ user, token, onLogout }) => {
   const [activeTab, setActiveTab] = useState("anuncios");
   const [loading, setLoading] = useState(false);
+  const [darkMode, setDarkMode] = useState(localStorage.getItem("admin_dark_mode") === "true");
+  
+  // Bulk Actions State
+  const [selectedCampaigns, setSelectedCampaigns] = useState([]);
+  const [showBulkModal, setShowBulkModal] = useState(false);
+  const [bulkAction, setBulkAction] = useState("");
+  
+  // Price Editing State
+  const [showPriceModal, setShowPriceModal] = useState(false);
+  const [editingZone, setEditingZone] = useState(null);
+  const [newPrice, setNewPrice] = useState(0);
   
   // Ad Zones State
   const [adZones, setAdZones] = useState([]);
