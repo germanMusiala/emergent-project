@@ -28,6 +28,7 @@ import tempfile
 from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContentWithMimeType
 from escrow_models import Rider, RiderRegister, RiderLogin, EscrowTransaction, Delivery, DeliveryAssign
 import httpx
+import qrcode
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
