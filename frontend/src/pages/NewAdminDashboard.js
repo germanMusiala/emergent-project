@@ -1014,13 +1014,24 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 </Button>
               </div>
 
+              {/* Map Visualization */}
+              <Card className={`p-6 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
+                <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-4`}>📍 Mapa de Zonas de Entrega - Luanda</h3>
+                <DeliveryZoneMap zones={deliveryZones} center={[-8.8383, 13.2344]} zoom={12} />
+              </Card>
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {deliveryZones.map((zone) => (
                   <Card key={zone.id} className={`p-6 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.zone_name}</h3>
-                        <p className="text-2xl font-bold text-blue-600 mt-2">{zone.delivery_price} Kzs</p>
+                        <div className="mt-2 space-y-1">
+                          <p className="text-lg font-bold text-blue-600">Taxa Base: {zone.delivery_price} Kzs</p>
+                          {zone.price_per_km > 0 && (
+                            <p className="text-sm text-green-600">+ {zone.price_per_km} Kzs/km</p>
+                          )}
+                        </div>
                       </div>
                       <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
                         zone.active ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-700"
