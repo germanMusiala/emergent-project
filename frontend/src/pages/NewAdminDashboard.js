@@ -94,11 +94,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
         fetchPendingCampaigns(),
         fetchTheme(),
         fetchContent(),
-        fetchDeliveryZones(),
-        fetchStats(),
-        fetchUsers(),
-        fetchParts(),
-        fetchTransactions()
+        fetchDeliveryZones()
       ]);
     } catch (error) {
       console.error("Error fetching data:", error);
