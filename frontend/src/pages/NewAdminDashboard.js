@@ -1208,8 +1208,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           {selectedCampaign && (
             <div className="space-y-6">
               {/* Campaign Details */}
-              <div className="p-4 bg-slate-50 rounded-lg">
-                <h3 className="font-bold text-slate-800 mb-3">Detalhes da Campanha</h3>
+              <div className={`p-4 ${darkMode ? 'bg-slate-700' : 'bg-slate-50'} rounded-lg`}>
+                <h3 className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-3`}>Detalhes da Campanha</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
                     <span className="text-slate-600">Zona:</span>
