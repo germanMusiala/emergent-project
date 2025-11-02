@@ -440,12 +440,8 @@ class EscrowRiderTester:
         success3, response3 = self.run_test(
             "Admin Manual Escrow Release",
             "POST",
-            f"admin/escrow/orders/{manual_order_id}/resolve",
+            f"admin/escrow/orders/{manual_order_id}/resolve?action=release&notes=Manual review completed",
             200,
-            data={
-                "action": "release",
-                "notes": "Manual review completed - order verified"
-            },
             token=self.admin_token
         )
         
