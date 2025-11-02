@@ -2901,6 +2901,11 @@ class BankadaAPITester:
             if not self.test_advertiser_registration():
                 return False
         
+        # Ensure we have ad zones
+        if not self.test_zone_id:
+            if not self.test_create_ad_zone():
+                return False
+        
         if not self.test_campaign_id:
             if not self.test_create_test_campaign():
                 return False
