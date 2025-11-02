@@ -961,7 +961,7 @@ class BankadaAPITester:
         success1, current_theme = self.run_test(
             "Get Theme Settings",
             "GET",
-            "admin/settings",
+            "admin/theme",
             200,
             token=self.super_admin_token
         )
@@ -973,7 +973,7 @@ class BankadaAPITester:
         success2, response2 = self.run_test(
             "Update Primary Color",
             "PATCH",
-            "admin/settings",
+            "admin/theme",
             200,
             data={
                 "primary_color": "#1e40af",
@@ -987,7 +987,7 @@ class BankadaAPITester:
         success3, response3 = self.run_test(
             "Update Logo URL",
             "PATCH",
-            "admin/settings",
+            "admin/theme",
             200,
             data={
                 "logo_url": "https://example.com/logo.png",
@@ -1000,7 +1000,7 @@ class BankadaAPITester:
         success4, response4 = self.run_test(
             "Update Font Family",
             "PATCH",
-            "admin/settings",
+            "admin/theme",
             200,
             data={
                 "font_family": "Roboto",
