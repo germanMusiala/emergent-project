@@ -200,6 +200,20 @@ function App() {
     localStorage.removeItem("advertiser_token");
     localStorage.removeItem("advertiser_user");
   };
+  
+  const handleRiderLogin = (riderData, token) => {
+    setRiderToken(token);
+    setRiderUser(riderData);
+    localStorage.setItem("rider_token", token);
+    localStorage.setItem("rider_user", JSON.stringify(riderData));
+  };
+
+  const handleRiderLogout = () => {
+    setRiderUser(null);
+    setRiderToken(null);
+    localStorage.removeItem("rider_token");
+    localStorage.removeItem("rider_user");
+  };
 
   const toggleLanguage = () => {
     setLanguage(prev => prev === "en" ? "pt" : "en");
