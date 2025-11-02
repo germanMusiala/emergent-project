@@ -709,7 +709,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 <h3 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-4`}>7 Zonas Fixas</h3>
                 <div className="grid grid-cols-1 gap-4">
                 {adZones.map((zone) => (
-                  <Card key={zone.id} className="p-6">
+                  <Card key={zone.id} className={`p-6 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
                     <div className="flex justify-between items-start gap-4">
                       <div className="flex-1">
                         <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.zone_name}</h3>
