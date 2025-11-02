@@ -908,7 +908,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                   <textarea
                     value={content.footer_text}
                     onChange={(e) => setContent({ ...content, footer_text: e.target.value })}
-                    className="mt-2 w-full px-4 py-3 border border-slate-300 rounded-md min-h-[100px]"
+                    className={`mt-2 w-full px-4 py-3 border rounded-md min-h-[100px] ${darkMode ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300'}`}
                     placeholder="Texto do rodapé..."
                   />
                 </div>
