@@ -654,11 +654,11 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                             
                             {/* Campaign Info */}
                             <div className="flex-1">
-                              <h4 className="text-lg font-bold text-slate-800 mb-2">
+                              <h4 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-2`}>
                                 {zone?.zone_name || 'Zona Desconhecida'}
                               </h4>
                               
-                              <div className="space-y-1 text-sm text-slate-700">
+                              <div className={`space-y-1 text-sm ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                                 <p><strong>Campanha ID:</strong> {campaign.id}</p>
                                 <p><strong>Duração:</strong> {campaign.duration_days} dias</p>
                                 <p><strong>Valor Pago:</strong> {campaign.amount_paid} Kzs</p>
