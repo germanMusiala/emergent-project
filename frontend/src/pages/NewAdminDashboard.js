@@ -752,7 +752,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                                 src={zone.ad_image} 
                                 alt="Anúncio" 
                                 style={{ width: `${Math.min(zone.width, 300)}px`, height: 'auto' }}
-                                className="mt-2 rounded border-2 border-slate-300"
+                                className={`mt-2 rounded border-2 ${darkMode ? 'border-slate-600' : 'border-slate-300'}`}
                               />
                             )}
                           </div>
