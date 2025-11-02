@@ -317,6 +317,31 @@ class EscrowRiderTester:
             print("❌ Buyer token or order ID not available")
             return False
         
+        # First ensure we have a rider and the order is delivered
+        if not self.rider_token:
+            if not self.test_rider_registration():
+                print("❌ Cannot test delivery confirmation without rider")
+                return False
+        
+        # Accept the order as rider
+        if self.rider_token and self.test_order_id:
+            self.run_test(
+                "Rider Accept Order (for delivery test)",
+                "POST",
+                f"rider/orders/{self.test_order_id}/accept",
+                200,
+                token=self.rider_token
+            )
+            
+            # Mark as delivered
+            self.run_test(
+                "Rider Mark Delivered (for delivery test)",
+                "POST",
+                f"rider/orders/{self.test_order_id}/deliver",
+                200,
+                token=self.rider_token
+            )
+        
         success, response = self.run_test(
             "Buyer Confirm Delivery",
             "POST",
