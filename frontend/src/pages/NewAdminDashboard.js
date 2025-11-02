@@ -744,9 +744,9 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                         </div>
                         
                         {zone.advertiser_name && (
-                          <div className="mt-4 p-3 bg-slate-50 rounded">
-                            <p className="text-sm"><strong>Anunciante:</strong> {zone.advertiser_name}</p>
-                            <p className="text-sm"><strong>Contacto:</strong> {zone.advertiser_contact}</p>
+                          <div className={`mt-4 p-3 ${darkMode ? 'bg-slate-700' : 'bg-slate-50'} rounded`}>
+                            <p className={`text-sm ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}><strong>Anunciante:</strong> {zone.advertiser_name}</p>
+                            <p className={`text-sm ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}><strong>Contacto:</strong> {zone.advertiser_contact}</p>
                             {zone.ad_image && (
                               <img 
                                 src={zone.ad_image} 
