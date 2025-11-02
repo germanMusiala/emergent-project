@@ -316,6 +316,87 @@ def calculate_campaign_price(duration_days: int) -> float:
     }
     return pricing.get(duration_days, 0.0)
 
+async def generate_ai_ad_specs(zone_name: str, zone_position: str, description: str = "") -> dict:
+    """
+    Use AI to generate optimal technical specifications for an ad zone
+    based on its position and purpose.
+    """
+    try:
+        api_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not api_key:
+            # Fallback to default specs if no API key
+            return {
+                "width": 300,
+                "height": 250,
+                "max_file_size_kb": 300,
+                "allowed_formats": ["jpg", "png", "jpeg"]
+            }
+        
+        # Create AI chat instance
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"ad-spec-gen-{uuid.uuid4()}",
+            system_message="You are an expert in digital advertising specifications and web design. Generate optimal technical specifications for ad placements based on industry best practices and modern web standards."
+        ).with_model("openai", "gpt-4o-mini")
+        
+        # Create prompt for AI
+        prompt = f"""Generate optimal technical specifications for an advertisement zone with the following details:
+
+Zone Name: {zone_name}
+Position: {zone_position}
+Description: {description if description else "Standard advertising zone"}
+
+Based on web advertising best practices, provide specifications in JSON format with these fields:
+- width: (integer, in pixels, considering standard IAB sizes)
+- height: (integer, in pixels)
+- max_file_size_kb: (integer, recommended maximum file size in KB for fast loading)
+- allowed_formats: (array of strings, recommended image formats like ["jpg", "png", "jpeg", "webp"])
+- recommendations: (string, brief tips for advertisers about this zone)
+
+Consider:
+- Common IAB (Interactive Advertising Bureau) standard ad sizes
+- Page load performance (file size optimization)
+- Visual impact vs performance balance
+- Mobile and desktop compatibility
+
+Respond ONLY with valid JSON, no markdown or explanation."""
+        
+        # Send message to AI
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        # Parse AI response
+        import json
+        response_text = response.strip()
+        # Remove markdown code blocks if present
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        response_text = response_text.strip()
+        
+        specs = json.loads(response_text)
+        
+        # Validate and return specs
+        return {
+            "width": int(specs.get("width", 300)),
+            "height": int(specs.get("height", 250)),
+            "max_file_size_kb": int(specs.get("max_file_size_kb", 300)),
+            "allowed_formats": specs.get("allowed_formats", ["jpg", "png", "jpeg"]),
+            "ai_recommendations": specs.get("recommendations", "")
+        }
+        
+    except Exception as e:
+        logging.error(f"AI spec generation failed: {str(e)}")
+        # Return sensible defaults on error
+        return {
+            "width": 300,
+            "height": 250,
+            "max_file_size_kb": 300,
+            "allowed_formats": ["jpg", "png", "jpeg"],
+            "ai_recommendations": "Standard web advertising specifications"
+        }
+
 def generate_payment_reference() -> str:
     """Generate unique payment reference"""
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
