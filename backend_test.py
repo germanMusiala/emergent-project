@@ -1956,23 +1956,23 @@ class BankadaAPITester:
         return success1 and success2 and success3b
 
 def main():
-    print("🚀 Starting BANKADA ADVERTISER PORTAL Testing...")
-    print("🎯 FOCUS: Complete Advertiser Portal Flow")
-    print("📋 Testing: Signup/Login → Dashboard → Buy → AppyPay → Upload → Admin Approval")
+    print("🚀 Starting BANKADA AI AD ZONE SPECIFICATION Testing...")
+    print("🎯 FOCUS: AI-Driven Ad Zone Specification Generation")
+    print("📋 Testing: Admin Auth → Create Zones with AI Specs → Regenerate Specs → Verify Differences")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - prioritizing advertiser portal flow
+    # Test sequence - focusing on AI spec generation
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # Initialize admin for approval testing
+        # Initialize admin for AI testing
         ("Admin Initialization", tester.test_admin_init),
         ("Super Admin Login", tester.test_super_admin_login),
         
-        # PRIORITY: Complete Advertiser Portal Flow
-        ("🎯 COMPLETE ADVERTISER PORTAL FLOW", tester.test_advertiser_portal_complete_flow),
+        # PRIORITY: AI-Driven Ad Zone Specification Generation
+        ("🤖 AI AD ZONE SPEC GENERATION", tester.test_ai_spec_generation_complete_flow),
         
         # Additional verification tests
         ("🔒 Admin Authorization Tests", tester.test_admin_authorization_complete),
