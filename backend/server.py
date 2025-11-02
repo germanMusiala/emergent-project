@@ -1639,7 +1639,7 @@ async def get_active_ads():
     }, {"_id": 0}).to_list(length=None)
     return ads
 
-@api_router.get("/ad-specs")
+@api_router.post("/ad-specs")
 async def get_ad_specs(zone: str = None):
     """
     Get technical specifications for ad zones
@@ -1681,6 +1681,145 @@ async def get_ad_specs(zone: str = None):
             })
         
         return specs_list
+
+@api_router.post("/ads/validate-image")
+async def validate_ad_image(file: UploadFile = File(...), zone_id: str = Form(...)):
+    """
+    AI-powered image quality validation for ads
+    Checks dimensions, quality, and appropriateness
+    """
+    try:
+        # Read uploaded file
+        contents = await file.read()
+        
+        # Get zone specs
+        zone = await db.ad_zones.find_one({"id": zone_id}, {"_id": 0})
+        if not zone:
+            raise HTTPException(status_code=404, detail="Ad zone not found")
+        
+        # Check file size
+        file_size_kb = len(contents) / 1024
+        if file_size_kb > zone.get("max_file_size_kb", 300):
+            return {
+                "valid": False,
+                "score": 0,
+                "issues": [f"File size ({file_size_kb:.1f}KB) exceeds maximum ({zone.get('max_file_size_kb')}KB)"],
+                "recommendations": ["Compress the image to reduce file size"]
+            }
+        
+        # Check basic image properties
+        try:
+            img = Image.open(BytesIO(contents))
+            width, height = img.size
+            
+            # Check dimensions
+            expected_width = zone.get("width", 300)
+            expected_height = zone.get("height", 250)
+            
+            dimension_issues = []
+            if abs(width - expected_width) > 50:
+                dimension_issues.append(f"Width {width}px doesn't match recommended {expected_width}px")
+            if abs(height - expected_height) > 50:
+                dimension_issues.append(f"Height {height}px doesn't match recommended {expected_height}px")
+        
+        except Exception as e:
+            return {
+                "valid": False,
+                "score": 0,
+                "issues": ["Invalid image format"],
+                "recommendations": ["Upload a valid JPG or PNG image"]
+            }
+        
+        # AI Quality Check using Gemini Vision
+        api_key = os.environ.get('EMERGENT_LLM_KEY')
+        if api_key:
+            try:
+                # Create chat instance
+                chat = LlmChat(
+                    api_key=api_key,
+                    session_id=f"ad-quality-{uuid.uuid4()}",
+                    system_message="You are an expert in advertising image quality assessment. Analyze images for clarity, professionalism, and appropriateness for digital advertising."
+                ).with_model("gemini", "gemini-2.0-flash-exp")
+                
+                # Create file attachment
+                file_attachment = FileContentWithMimeType(
+                    base64_encoded_file_contents=base64.b64encode(contents).decode('utf-8'),
+                    mime_type=file.content_type or "image/jpeg"
+                )
+                
+                # Send for analysis
+                prompt = f"""Analyze this advertising image for quality and appropriateness.
+
+Zone specifications:
+- Dimensions: {expected_width}x{expected_height}px
+- Purpose: Digital advertising banner
+
+Rate the image on these criteria (0-10 scale):
+1. Image clarity and sharpness
+2. Professional appearance
+3. Color quality
+4. Text readability (if any)
+5. Overall composition
+
+Respond in JSON format:
+{{
+  "clarity_score": <0-10>,
+  "professionalism_score": <0-10>,
+  "color_quality_score": <0-10>,
+  "readability_score": <0-10>,
+  "composition_score": <0-10>,
+  "overall_score": <average 0-10>,
+  "issues": ["list any quality issues"],
+  "recommendations": ["list improvement suggestions"]
+}}"""
+                
+                user_message = UserMessage(
+                    text=prompt,
+                    file_contents=[file_attachment]
+                )
+                
+                response = await chat.send_message(user_message)
+                
+                # Parse AI response
+                import json, re
+                json_match = re.search(r'\{.*\}', response, re.DOTALL)
+                if json_match:
+                    ai_analysis = json.loads(json_match.group())
+                    
+                    overall_score = ai_analysis.get("overall_score", 7)
+                    
+                    # Combine dimension issues with AI issues
+                    all_issues = dimension_issues + ai_analysis.get("issues", [])
+                    
+                    return {
+                        "valid": overall_score >= 6 and len(dimension_issues) == 0,
+                        "score": overall_score,
+                        "ai_analysis": ai_analysis,
+                        "issues": all_issues if all_issues else [],
+                        "recommendations": ai_analysis.get("recommendations", []),
+                        "dimensions": {"width": width, "height": height},
+                        "file_size_kb": round(file_size_kb, 2)
+                    }
+                
+            except Exception as e:
+                logging.error(f"AI quality check failed: {str(e)}")
+        
+        # Fallback: Basic validation without AI
+        basic_score = 10 - len(dimension_issues) * 2
+        
+        return {
+            "valid": len(dimension_issues) == 0,
+            "score": max(basic_score, 5),
+            "issues": dimension_issues if dimension_issues else [],
+            "recommendations": ["Image meets basic requirements"] if not dimension_issues else ["Adjust image dimensions to match zone specs"],
+            "dimensions": {"width": width, "height": height},
+            "file_size_kb": round(file_size_kb, 2),
+            "ai_analysis": None
+        }
+        
+    except Exception as e:
+        logging.error(f"Image validation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Validation error: {str(e)}")
 
 # Track ad impressions and clicks
 @api_router.post("/public/ad-impression/{zone_id}")
