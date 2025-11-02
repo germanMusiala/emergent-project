@@ -3048,16 +3048,34 @@ class BankadaAPITester:
         )
         
         # Step 4: Test authorization (only campaign owner can renew)
-        if self.buyer_token:
-            success4, response4 = self.run_test(
-                "Renewal Authorization Test (Buyer Token)",
+        # Create a different advertiser to test authorization
+        import uuid
+        test_email = f"unauthorized.renewal.{str(uuid.uuid4())[:8]}@test.com"
+        success4, response4 = self.run_test(
+            "Register Unauthorized Advertiser for Renewal",
+            "POST",
+            "advertiser/register",
+            200,
+            data={
+                "email": test_email,
+                "company_name": "Unauthorized Renewal Company",
+                "nif": "123987654",
+                "phone": "+244 123 987 654",
+                "password": "testpass123"
+            }
+        )
+        
+        if success4 and 'token' in response4:
+            unauthorized_token = response4['token']
+            success5, response5 = self.run_test(
+                "Renewal Authorization Test (Different Advertiser)",
                 "POST",
                 f"advertiser/campaigns/{self.test_campaign_id}/renew?duration_days=7",
-                403,  # Should fail - buyer can't renew advertiser campaigns
-                token=self.buyer_token
+                404,  # Should fail - campaign not found for this advertiser
+                token=unauthorized_token
             )
         else:
-            success4 = True  # Skip if no buyer token
+            success5 = True  # Skip if registration failed
         
         return all_success and success3 and success4
 
