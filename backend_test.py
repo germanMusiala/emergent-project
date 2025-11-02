@@ -3092,11 +3092,11 @@ class BankadaAPITester:
         after_request = datetime.datetime.now(datetime.timezone.utc)
         
         if success:
-            print(f"✅ Checkout Response: {response}")
+            print(f"✅ Checkout Response: {response_data}")
             
             # Step 3: Verify timeout_at field exists and is correctly calculated
-            order_id = response.get("order_id")
-            timeout_at = response.get("timeout_at")
+            order_id = response_data.get("order_id")
+            timeout_at = response_data.get("timeout_at")
             
             if not timeout_at:
                 print("❌ timeout_at field missing from response")
