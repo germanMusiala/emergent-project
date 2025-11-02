@@ -953,12 +953,13 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
                 <div>
                   <Label className="text-base font-semibold">Slogan (Tagline)</Label>
-                  <Input
-                    value={content.tagline}
-                    onChange={(e) => setContent({ ...content, tagline: e.target.value })}
-                    className="mt-2 h-12 text-base"
-                    placeholder="Ex: Encontre as melhores peças"
-                  />
+                  <div className="mt-2">
+                    <RichTextEditor
+                      content={content.tagline}
+                      onChange={(html) => setContent({ ...content, tagline: html })}
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">Use formatação rica para destacar seu slogan</p>
                 </div>
 
                 <div>
