@@ -2530,9 +2530,10 @@ async def process_bulk_upload(
         raise HTTPException(status_code=500, detail=f"Error processing upload: {str(e)}")
 
 @api_router.post("/bulk-upload/generate-pdf")
-async def generate_bulk_upload_pdf(data: dict):
+async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, customer_email: str = None):
     """
     Generate PDF invoice for bulk upload parts
+    Optionally send via email
     """
     try:
         # Create PDF in memory
