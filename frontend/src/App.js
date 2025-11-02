@@ -209,7 +209,7 @@ function App() {
   };
 
   const AdminProtectedRoute = ({ children }) => {
-    if (!adminUser) return <Navigate to="/admin/login" />;
+    if (!adminUser) return <Navigate to="/admin" />;
     return children;
   };
 
