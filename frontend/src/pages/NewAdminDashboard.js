@@ -1256,7 +1256,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="Ex: Imagem não cumpre as especificações, conteúdo inapropriado, etc."
-                  className="mt-2 w-full px-4 py-3 border-2 border-slate-300 rounded-lg min-h-[100px] focus:border-blue-500 focus:outline-none"
+                  className={`mt-2 w-full px-4 py-3 border-2 rounded-lg min-h-[100px] focus:outline-none ${darkMode ? 'bg-slate-700 border-slate-600 text-white focus:border-blue-400' : 'bg-white border-slate-300 focus:border-blue-500'}`}
                 />
               </div>
 
