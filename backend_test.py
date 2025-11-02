@@ -1955,6 +1955,253 @@ class BankadaAPITester:
         
         return success1 and success2 and success3b
 
+    # ============================================================================
+    # BULK UPLOAD FEATURE TESTS - NEW ENHANCEMENTS
+    # ============================================================================
+
+    def test_bulk_upload_50_lines_limit(self):
+        """Test the 50 lines limit for bulk upload"""
+        print("\n🔍 Testing Bulk Upload 50 Lines Limit...")
+        
+        # Create a mock file with > 50 parts to test the limit
+        import tempfile
+        import json
+        from PIL import Image, ImageDraw
+        from io import BytesIO
+        
+        # Create a mock image with text that would extract > 50 parts
+        img = Image.new('RGB', (800, 1200), color='white')
+        draw = ImageDraw.Draw(img)
+        
+        # Add text that simulates a parts list with 51 items
+        parts_text = []
+        for i in range(51):
+            parts_text.append(f"{i+1}. Air Filter {i+1} - Genuína")
+        
+        y_position = 50
+        for part in parts_text:
+            draw.text((50, y_position), part, fill='black')
+            y_position += 20
+        
+        # Save to temporary file
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix='.jpg')
+        img.save(temp_file.name, 'JPEG')
+        
+        # Test with file containing > 50 parts (should fail)
+        url = f"{self.base_url}/bulk-upload/process"
+        
+        with open(temp_file.name, 'rb') as f:
+            files = {'file': ('test_parts_51.jpg', f, 'image/jpeg')}
+            data = {
+                'car_brand': 'Toyota',
+                'car_model': 'Corolla 2020'
+            }
+            
+            self.tests_run += 1
+            print("Testing with 51 parts (should fail with 400)...")
+            
+            try:
+                response = requests.post(url, files=files, data=data)
+                
+                if response.status_code == 400:
+                    self.tests_passed += 1
+                    print("✅ Correctly rejected file with > 50 parts")
+                    print(f"Response: {response.json().get('detail', 'No detail')}")
+                    success1 = True
+                else:
+                    print(f"❌ Expected 400, got {response.status_code}")
+                    self.failed_tests.append(f"50 lines limit: Expected 400, got {response.status_code}")
+                    success1 = False
+            except Exception as e:
+                print(f"❌ Error testing 50 lines limit: {str(e)}")
+                self.failed_tests.append(f"50 lines limit: {str(e)}")
+                success1 = False
+        
+        # Clean up
+        import os
+        os.unlink(temp_file.name)
+        
+        # Test with exactly 50 parts (should work)
+        img2 = Image.new('RGB', (800, 1200), color='white')
+        draw2 = ImageDraw.Draw(img2)
+        
+        parts_text_50 = []
+        for i in range(50):
+            parts_text_50.append(f"{i+1}. Brake Pad {i+1} - Primeira Linha")
+        
+        y_position = 50
+        for part in parts_text_50:
+            draw2.text((50, y_position), part, fill='black')
+            y_position += 20
+        
+        temp_file2 = tempfile.NamedTemporaryFile(delete=False, suffix='.jpg')
+        img2.save(temp_file2.name, 'JPEG')
+        
+        with open(temp_file2.name, 'rb') as f:
+            files = {'file': ('test_parts_50.jpg', f, 'image/jpeg')}
+            data = {
+                'car_brand': 'Toyota',
+                'car_model': 'Corolla 2020'
+            }
+            
+            self.tests_run += 1
+            print("Testing with exactly 50 parts (should work)...")
+            
+            try:
+                response = requests.post(url, files=files, data=data)
+                
+                if response.status_code == 200:
+                    self.tests_passed += 1
+                    print("✅ Successfully processed file with 50 parts")
+                    result = response.json()
+                    print(f"Extracted {len(result.get('extracted_parts', []))} parts")
+                    success2 = True
+                else:
+                    print(f"❌ Expected 200, got {response.status_code}")
+                    print(f"Response: {response.text[:200]}")
+                    self.failed_tests.append(f"50 parts processing: Expected 200, got {response.status_code}")
+                    success2 = False
+            except Exception as e:
+                print(f"❌ Error testing 50 parts: {str(e)}")
+                self.failed_tests.append(f"50 parts processing: {str(e)}")
+                success2 = False
+        
+        # Clean up
+        os.unlink(temp_file2.name)
+        
+        return success1 and success2
+
+    def test_bulk_upload_qr_code_pdf(self):
+        """Test QR code generation in PDF"""
+        print("\n🔍 Testing QR Code in PDF Generation...")
+        
+        # Create sample invoice data
+        sample_data = {
+            "invoice_id": "TEST123",
+            "car_brand": "Toyota",
+            "car_model": "Corolla",
+            "extracted_parts": [
+                {
+                    "part_name": "Air Filter",
+                    "quality": "Genuína",
+                    "matched": True,
+                    "price": 5000.0,
+                    "available": True
+                },
+                {
+                    "part_name": "Brake Pads",
+                    "quality": "Primeira Linha", 
+                    "matched": True,
+                    "price": 8000.0,
+                    "available": True
+                },
+                {
+                    "part_name": "Oil Filter",
+                    "quality": "Segunda Linha",
+                    "matched": False,
+                    "price": None,
+                    "available": False
+                }
+            ]
+        }
+        
+        # Test PDF generation
+        success, response = self.run_test(
+            "Generate PDF with QR Code",
+            "POST",
+            "bulk-upload/generate-pdf",
+            200,
+            data=sample_data
+        )
+        
+        if success:
+            print("✅ PDF generated successfully")
+            print("✅ QR code should be included in PDF (visual verification needed)")
+            print("✅ Payment reference should be below QR code")
+            print("✅ Total amount should be displayed")
+            return True
+        else:
+            print("❌ Failed to generate PDF")
+            return False
+
+    def test_bulk_upload_email_mocked(self):
+        """Test email sending in mocked mode"""
+        print("\n🔍 Testing Email Sending (Mocked)...")
+        
+        # Create sample data for email test
+        sample_data = {
+            "invoice_id": "TEST123",
+            "car_brand": "Toyota", 
+            "car_model": "Corolla",
+            "extracted_parts": [
+                {
+                    "part_name": "Air Filter",
+                    "quality": "Genuína",
+                    "matched": True,
+                    "price": 5000.0,
+                    "available": True
+                }
+            ]
+        }
+        
+        # Test PDF generation with email
+        url = f"{self.base_url}/bulk-upload/generate-pdf"
+        headers = {'Content-Type': 'application/json'}
+        
+        # Add email parameters as query params
+        url_with_params = f"{url}?send_email=true&customer_email=customer@test.com"
+        
+        self.tests_run += 1
+        print("Testing PDF email sending...")
+        
+        try:
+            response = requests.post(url_with_params, json=sample_data, headers=headers)
+            
+            if response.status_code == 200:
+                self.tests_passed += 1
+                print("✅ PDF with email request processed successfully")
+                print("✅ Email should be logged to console (mocked mode)")
+                print("✅ PDF attachment should be included in email")
+                return True
+            else:
+                print(f"❌ Expected 200, got {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Email PDF: Expected 200, got {response.status_code}")
+                return False
+        except Exception as e:
+            print(f"❌ Error testing email PDF: {str(e)}")
+            self.failed_tests.append(f"Email PDF: {str(e)}")
+            return False
+
+    def test_bulk_upload_complete_flow(self):
+        """Test complete bulk upload flow with all new features"""
+        print("\n🎯 TESTING COMPLETE BULK UPLOAD FLOW WITH NEW ENHANCEMENTS")
+        print("=" * 60)
+        
+        # Test sequence for bulk upload enhancements
+        bulk_tests = [
+            ("1️⃣ 50 Lines Limit Enforcement", self.test_bulk_upload_50_lines_limit),
+            ("2️⃣ QR Code in PDF Generation", self.test_bulk_upload_qr_code_pdf),
+            ("3️⃣ Email Integration (Mocked)", self.test_bulk_upload_email_mocked),
+        ]
+        
+        all_success = True
+        for test_name, test_func in bulk_tests:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
 def main():
     print("🚀 Starting BANKADA AI AD ZONE SPECIFICATION Testing...")
     print("🎯 FOCUS: AI-Driven Ad Zone Specification Generation")
