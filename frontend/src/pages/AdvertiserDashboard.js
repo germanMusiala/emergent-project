@@ -421,6 +421,16 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
                           📤 Upload Anúncio
                         </Button>
                       )}
+
+                      {campaign.status === 'aprovado' && (
+                        <Button
+                          onClick={() => openRenew(campaign)}
+                          size="sm"
+                          className="bg-purple-600 hover:bg-purple-700"
+                        >
+                          🔄 Renovar Campanha
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </Card>
