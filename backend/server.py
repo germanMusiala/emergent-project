@@ -1427,6 +1427,85 @@ async def update_ad_zone(zone_id: str, zone_data: dict, current_admin: dict = De
     )
     return {"message": "Ad zone updated successfully"}
 
+@api_router.patch("/admin/ad-zones/{zone_id}/price")
+async def update_ad_zone_price(zone_id: str, price_per_week: float, current_admin: dict = Depends(get_super_admin)):
+    """Update ad zone pricing"""
+    await db.ad_zones.update_one(
+        {"id": zone_id},
+        {"$set": {"price_per_week": price_per_week}}
+    )
+    return {"message": "Price updated successfully", "new_price": price_per_week}
+
+@api_router.post("/admin/campaigns/bulk-action")
+async def bulk_campaign_action(
+    campaign_ids: List[str],
+    action: str,
+    rejection_reason: str = "",
+    current_admin: dict = Depends(get_super_admin)
+):
+    """Bulk approve or reject campaigns"""
+    if action not in ["approve", "reject"]:
+        raise HTTPException(status_code=400, detail="Invalid action")
+    
+    results = {"success": 0, "failed": 0, "errors": []}
+    
+    for campaign_id in campaign_ids:
+        try:
+            campaign = await db.ad_campaigns.find_one({"id": campaign_id}, {"_id": 0})
+            if not campaign:
+                results["failed"] += 1
+                results["errors"].append(f"Campaign {campaign_id} not found")
+                continue
+            
+            if action == "approve":
+                zone = await db.ad_zones.find_one({"id": campaign["zone_id"]}, {"_id": 0})
+                if not zone:
+                    results["failed"] += 1
+                    results["errors"].append(f"Zone not found for campaign {campaign_id}")
+                    continue
+                
+                now = datetime.now(timezone.utc)
+                start_date = now.isoformat()
+                end_date = (now + timedelta(days=campaign["duration_days"])).isoformat()
+                
+                await db.ad_campaigns.update_one(
+                    {"id": campaign_id},
+                    {"$set": {
+                        "status": "aprovado",
+                        "start_date": start_date,
+                        "end_date": end_date
+                    }}
+                )
+                
+                await db.ad_zones.update_one(
+                    {"id": campaign["zone_id"]},
+                    {"$set": {
+                        "status": "ocupado",
+                        "ad_image": campaign.get("ad_image"),
+                        "ad_url": campaign.get("ad_url")
+                    }}
+                )
+                
+            elif action == "reject":
+                await db.ad_campaigns.update_one(
+                    {"id": campaign_id},
+                    {"$set": {
+                        "status": "rejeitado",
+                        "rejection_reason": rejection_reason
+                    }}
+                )
+            
+            results["success"] += 1
+            
+        except Exception as e:
+            results["failed"] += 1
+            results["errors"].append(f"Error processing {campaign_id}: {str(e)}")
+    
+    return {
+        "message": f"Processed {results['success']} campaigns successfully, {results['failed']} failed",
+        "results": results
+    }
+
 @api_router.patch("/admin/ad-zones/{zone_id}/approval")
 async def update_ad_approval(zone_id: str, status: str, current_admin: dict = Depends(get_super_admin)):
     """Approve or reject ad submission"""
