@@ -1012,7 +1012,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
               <select
                 value={adZoneForm.zone_position}
                 onChange={(e) => setAdZoneForm({ ...adZoneForm, zone_position: e.target.value })}
-                className="w-full px-4 py-2 border border-slate-300 rounded-md"
+                className={`w-full px-4 py-2 border rounded-md ${darkMode ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300'}`}
                 required
               >
                 <option value="">Selecione...</option>
