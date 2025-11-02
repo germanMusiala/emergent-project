@@ -1345,8 +1345,29 @@ async def get_ad_zones(current_admin: dict = Depends(get_super_admin)):
 
 @api_router.post("/admin/ad-zones", response_model=AdZone)
 async def create_ad_zone(zone: AdZoneCreate, current_admin: dict = Depends(get_super_admin)):
-    """Create new ad zone"""
-    new_zone = AdZone(**zone.model_dump())
+    """Create new ad zone with AI-generated specifications"""
+    # Generate AI-powered specs
+    ai_specs = await generate_ai_ad_specs(
+        zone_name=zone.zone_name,
+        zone_position=zone.zone_position,
+        description=zone.description if hasattr(zone, 'description') else ""
+    )
+    
+    # Create new zone with AI specs
+    new_zone = AdZone(
+        id=str(uuid.uuid4()),
+        zone_name=zone.zone_name,
+        zone_position=zone.zone_position,
+        description=f"{zone.description if hasattr(zone, 'description') else ''} | AI Specs: {ai_specs.get('ai_recommendations', '')}",
+        width=ai_specs["width"],
+        height=ai_specs["height"],
+        max_file_size_kb=ai_specs["max_file_size_kb"],
+        allowed_formats=ai_specs["allowed_formats"],
+        price_per_week=zone.price_per_week,
+        status="disponivel",
+        approval_status="pendente"
+    )
+    
     await db.ad_zones.insert_one(new_zone.model_dump())
     return new_zone
 
