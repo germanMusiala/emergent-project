@@ -50,8 +50,26 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
         headers: { Authorization: `Bearer ${token}` }
       });
       setMyCampaigns(response.data);
+      
+      // Fetch analytics for approved campaigns
+      for (const campaign of response.data) {
+        if (campaign.status === 'aprovado') {
+          fetchCampaignAnalytics(campaign.id);
+        }
+      }
     } catch (error) {
       toast.error("Erro ao carregar campanhas");
+    }
+  };
+
+  const fetchCampaignAnalytics = async (campaignId) => {
+    try {
+      const response = await axios.get(`${API}/advertiser/campaigns/${campaignId}/analytics`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCampaignAnalytics(prev => ({ ...prev, [campaignId]: response.data }));
+    } catch (error) {
+      console.error('Erro ao carregar analytics:', error);
     }
   };
 
