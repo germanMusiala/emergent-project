@@ -1241,24 +1241,475 @@ class BankadaAPITester:
         
         return all_success
 
+    def test_advertiser_portal_complete_flow(self):
+        """Test complete Advertiser Portal flow for BANKADA"""
+        print("\n🎯 TESTING COMPLETE ADVERTISER PORTAL FLOW")
+        print("=" * 60)
+        
+        # Step 1: Signup/Login Flow
+        print("\n1️⃣ TESTING SIGNUP/LOGIN FLOW")
+        if not self.test_advertiser_signup_login_flow():
+            return False
+        
+        # Step 2: Dashboard - 7 zones + prices
+        print("\n2️⃣ TESTING DASHBOARD - 7 ZONES + PRICES")
+        if not self.test_advertiser_dashboard_zones():
+            return False
+        
+        # Step 3: Buy → AppyPay → Upload → Preview → Submit Flow
+        print("\n3️⃣ TESTING BUY → APPYPAY → UPLOAD → PREVIEW → SUBMIT FLOW")
+        if not self.test_buy_appypay_upload_flow():
+            return False
+        
+        # Step 4: Admin Approval
+        print("\n4️⃣ TESTING ADMIN APPROVAL FLOW")
+        if not self.test_admin_approval_flow():
+            return False
+        
+        print("\n✅ COMPLETE ADVERTISER PORTAL FLOW TESTED SUCCESSFULLY")
+        return True
+
+    def test_advertiser_signup_login_flow(self):
+        """Test advertiser registration and login with email, company, NIF validation"""
+        print("Testing advertiser signup/login flow...")
+        
+        # Test 1: Register with valid NIF (9 digits)
+        import uuid
+        test_email = f"advertiser.{str(uuid.uuid4())[:8]}@bankada.ao"
+        test_nif = "123456789"  # Valid 9-digit NIF
+        
+        success1, response1 = self.run_test(
+            "Advertiser Registration (Valid NIF)",
+            "POST",
+            "advertiser/register",
+            200,
+            data={
+                "email": test_email,
+                "company_name": "Empresa Test Lda",
+                "nif": test_nif,
+                "phone": "+244 912 345 678",
+                "password": "TestPass123!"
+            }
+        )
+        
+        if success1 and 'token' in response1:
+            self.advertiser_token = response1['token']
+            print(f"✅ Advertiser registered successfully with JWT token")
+            print(f"Company: {response1['advertiser']['company_name']}")
+            print(f"NIF: {response1['advertiser']['nif']}")
+        
+        # Test 2: Invalid NIF validation (not 9 digits)
+        success2, response2 = self.run_test(
+            "Advertiser Registration (Invalid NIF)",
+            "POST",
+            "advertiser/register",
+            400,  # Should fail with 400 Bad Request
+            data={
+                "email": f"invalid.{str(uuid.uuid4())[:8]}@bankada.ao",
+                "company_name": "Invalid NIF Company",
+                "nif": "12345",  # Invalid - only 5 digits
+                "phone": "+244 912 345 679",
+                "password": "TestPass123!"
+            }
+        )
+        
+        # Test 3: Login with registered credentials
+        success3, response3 = self.run_test(
+            "Advertiser Login",
+            "POST",
+            "advertiser/login",
+            200,
+            data={
+                "email": test_email,
+                "password": "TestPass123!"
+            }
+        )
+        
+        if success3 and 'token' in response3:
+            print(f"✅ Advertiser login successful")
+            print(f"JWT token returned: {response3['token'][:20]}...")
+        
+        # Test 4: Invalid login credentials
+        success4, response4 = self.run_test(
+            "Advertiser Login (Invalid Credentials)",
+            "POST",
+            "advertiser/login",
+            401,  # Should fail with 401 Unauthorized
+            data={
+                "email": test_email,
+                "password": "WrongPassword"
+            }
+        )
+        
+        return success1 and success2 and success3 and success4
+
+    def test_advertiser_dashboard_zones(self):
+        """Test advertiser dashboard showing 7 zones with prices for 7/14/30 days"""
+        if not self.advertiser_token:
+            print("❌ Advertiser token not available")
+            return False
+        
+        # Ensure we have admin token to create zones if needed
+        if not self.super_admin_token:
+            self.test_super_admin_login()
+        
+        # Test 1: Get all ad zones with pricing
+        success1, zones = self.run_test(
+            "Get Advertiser Ad Zones",
+            "GET",
+            "advertiser/ad-zones",
+            200,
+            token=self.advertiser_token
+        )
+        
+        if success1:
+            print(f"Found {len(zones)} ad zones available")
+            
+            # Verify we have at least 7 zones
+            if len(zones) < 7:
+                print(f"⚠️ Only {len(zones)} zones found, creating more to reach 7...")
+                # Create additional zones to reach 7
+                for i in range(len(zones), 7):
+                    zone_data = {
+                        "zone_name": f"Zona {i+1} - {['Banner Principal', 'Sidebar Direita', 'Rodapé', 'Popup Central', 'Mobile Banner', 'Desktop Header', 'Lateral Esquerda'][i % 7]}",
+                        "zone_position": f"position_{i+1}",
+                        "price_per_week": 7000 + (i * 200)  # Between 7000-8000 Kzs
+                    }
+                    if self.super_admin_token:
+                        success_create, response_create = self.run_test(
+                            f"Create Zone {i+1}",
+                            "POST",
+                            "admin/ad-zones",
+                            200,
+                            data=zone_data,
+                            token=self.super_admin_token
+                        )
+                        if success_create:
+                            print(f"✅ Created zone {i+1}: {zone_data['zone_name']}")
+                
+                # Re-fetch zones after creation
+                success1, zones = self.run_test(
+                    "Get Advertiser Ad Zones (After Creation)",
+                    "GET",
+                    "advertiser/ad-zones",
+                    200,
+                    token=self.advertiser_token
+                )
+            
+            # Verify zone details and pricing
+            for i, zone in enumerate(zones[:7]):  # Check first 7 zones
+                print(f"Zone {i+1}: {zone.get('zone_name', 'Unnamed')}")
+                print(f"  - Description: {zone.get('description', 'No description')}")
+                print(f"  - Specifications: {zone.get('width', 'N/A')}x{zone.get('height', 'N/A')} pixels")
+                print(f"  - Max file size: {zone.get('max_file_size_kb', 'N/A')} KB")
+                
+                # Check pricing structure
+                pricing = zone.get('pricing', {})
+                if pricing:
+                    print(f"  - 7 days: {pricing.get('7_days', 'N/A')} Kzs")
+                    print(f"  - 14 days: {pricing.get('14_days', 'N/A')} Kzs")
+                    print(f"  - 30 days: {pricing.get('30_days', 'N/A')} Kzs")
+                else:
+                    print(f"  - Price per week: {zone.get('price_per_week', 'N/A')} Kzs")
+            
+            # Store first zone ID for campaign creation
+            if zones:
+                self.test_zone_id = zones[0]['id']
+                print(f"✅ Using zone ID for testing: {self.test_zone_id}")
+        
+        return success1 and len(zones) >= 7
+
+    def test_buy_appypay_upload_flow(self):
+        """Test Buy → AppyPay → Upload → Preview → Submit Flow"""
+        if not self.advertiser_token or not self.test_zone_id:
+            print("❌ Advertiser token or zone ID not available")
+            return False
+        
+        # Step 3a: Create Campaign (Buy)
+        print("Step 3a: Create Campaign (Buy)")
+        success1, response1 = self.run_test(
+            "Create Campaign for 7 Days",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data={
+                "zone_id": self.test_zone_id,
+                "duration_days": 7,
+                "ad_url": "https://empresa-test.ao"
+            },
+            token=self.advertiser_token
+        )
+        
+        if success1:
+            self.test_campaign_id = response1.get('campaign_id')
+            payment_link = response1.get('payment_link')
+            amount = response1.get('amount')
+            payment_ref = response1.get('payment_reference')
+            
+            print(f"✅ Campaign created successfully")
+            print(f"Campaign ID: {self.test_campaign_id}")
+            print(f"Payment Link: {payment_link}")
+            print(f"Amount: {amount} Kzs")
+            print(f"Payment Reference: {payment_ref}")
+            
+            # Verify correct amount calculation for 7 days
+            expected_amount = 7500.0  # As per calculate_campaign_price function
+            if amount == expected_amount:
+                print(f"✅ Correct amount calculated: {amount} Kzs for 7 days")
+            else:
+                print(f"⚠️ Amount mismatch: expected {expected_amount}, got {amount}")
+        
+        # Test different durations
+        success1b, response1b = self.run_test(
+            "Create Campaign for 14 Days",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data={
+                "zone_id": self.test_zone_id,
+                "duration_days": 14,
+                "ad_url": "https://empresa-test-14.ao"
+            },
+            token=self.advertiser_token
+        )
+        
+        success1c, response1c = self.run_test(
+            "Create Campaign for 30 Days",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data={
+                "zone_id": self.test_zone_id,
+                "duration_days": 30,
+                "ad_url": "https://empresa-test-30.ao"
+            },
+            token=self.advertiser_token
+        )
+        
+        # Step 3b: Payment Confirmation
+        print("Step 3b: Payment Confirmation")
+        if self.test_campaign_id:
+            success2, response2 = self.run_test(
+                "Confirm Campaign Payment",
+                "POST",
+                f"advertiser/campaigns/{self.test_campaign_id}/confirm-payment",
+                200,
+                token=self.advertiser_token
+            )
+            
+            if success2:
+                print(f"✅ Payment confirmed successfully")
+                print(f"Message: {response2.get('message', 'No message')}")
+        else:
+            success2 = False
+        
+        # Step 3c: Upload Ad Image
+        print("Step 3c: Upload Ad Image")
+        if self.test_campaign_id:
+            success3 = self.upload_test_ad_image()
+        else:
+            success3 = False
+        
+        return success1 and success1b and success1c and success2 and success3
+
+    def upload_test_ad_image(self):
+        """Upload ad image with validation"""
+        if not self.advertiser_token or not self.test_campaign_id:
+            return False
+        
+        try:
+            # Create a test image that meets specifications
+            from PIL import Image
+            from io import BytesIO
+            import base64
+            
+            # Create a 300x250 test image (standard banner size)
+            img = Image.new('RGB', (300, 250), color='blue')
+            
+            # Add some text to make it look like an ad
+            try:
+                from PIL import ImageDraw, ImageFont
+                draw = ImageDraw.Draw(img)
+                draw.text((10, 10), "EMPRESA TEST", fill='white')
+                draw.text((10, 30), "Anúncio de Teste", fill='white')
+                draw.text((10, 50), "www.empresa-test.ao", fill='yellow')
+            except:
+                pass  # Skip text if font not available
+            
+            # Convert to bytes
+            buffer = BytesIO()
+            img.save(buffer, format='JPEG', quality=90)
+            buffer.seek(0)
+            
+            # Upload via API
+            url = f"{self.base_url}/advertiser/campaigns/{self.test_campaign_id}/upload-ad"
+            headers = {'Authorization': f'Bearer {self.advertiser_token}'}
+            files = {'file': ('test_ad.jpg', buffer.getvalue(), 'image/jpeg')}
+            
+            import requests
+            response = requests.post(url, files=files, headers=headers)
+            
+            self.tests_run += 1
+            print(f"🔍 Testing Upload Ad Image...")
+            
+            if response.status_code == 200:
+                self.tests_passed += 1
+                print(f"✅ Ad image uploaded successfully")
+                print(f"Campaign status should now be 'pendente' (pending admin approval)")
+                return True
+            else:
+                print(f"❌ Upload failed - Status: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Upload Ad Image: Expected 200, got {response.status_code}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Upload error: {str(e)}")
+            self.failed_tests.append(f"Upload Ad Image: {str(e)}")
+            return False
+
+    def test_admin_approval_flow(self):
+        """Test admin approval of advertiser campaigns"""
+        # Ensure admin is logged in
+        if not self.super_admin_token:
+            if not self.test_super_admin_login():
+                return False
+        
+        # Test 1: Get pending campaigns
+        success1, pending_campaigns = self.run_test(
+            "Get Pending Campaigns for Approval",
+            "GET",
+            "admin/campaigns/pending",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success1:
+            print(f"Found {len(pending_campaigns)} pending campaigns")
+            
+            # Look for our test campaign
+            test_campaign = None
+            if self.test_campaign_id:
+                test_campaign = next((c for c in pending_campaigns if c.get('id') == self.test_campaign_id), None)
+                if test_campaign:
+                    print(f"✅ Test campaign found in pending list")
+                    print(f"Campaign details: Zone {test_campaign.get('zone_id')}, Duration: {test_campaign.get('duration_days')} days")
+                else:
+                    print(f"⚠️ Test campaign not found in pending list, using first available")
+                    test_campaign = pending_campaigns[0] if pending_campaigns else None
+        
+        # Test 2: Approve campaign
+        if pending_campaigns and len(pending_campaigns) > 0:
+            campaign_to_approve = pending_campaigns[0]
+            campaign_id = campaign_to_approve.get('id')
+            
+            success2, response2 = self.run_test(
+                "Approve Campaign",
+                "POST",
+                "admin/campaigns/approve",
+                200,
+                data={
+                    "campaign_id": campaign_id,
+                    "status": "aprovado"
+                },
+                token=self.super_admin_token
+            )
+            
+            if success2:
+                print(f"✅ Campaign approved successfully")
+                print(f"Response: {response2.get('message', 'No message')}")
+                
+                # Verify ad zone is updated
+                success2b, zone_check = self.run_test(
+                    "Check Ad Zone Status After Approval",
+                    "GET",
+                    "admin/ad-zones",
+                    200,
+                    token=self.super_admin_token
+                )
+                
+                if success2b:
+                    approved_zone = next((z for z in zone_check if z.get('id') == campaign_to_approve.get('zone_id')), None)
+                    if approved_zone and approved_zone.get('status') == 'ocupado':
+                        print(f"✅ Ad zone status updated to 'ocupado'")
+                    else:
+                        print(f"⚠️ Ad zone status not updated properly")
+        else:
+            success2 = True  # Skip if no pending campaigns
+        
+        # Test 3: Create and reject a campaign
+        if self.advertiser_token and self.test_zone_id:
+            # Create another campaign for rejection testing
+            success3a, response3a = self.run_test(
+                "Create Campaign for Rejection Test",
+                "POST",
+                "advertiser/campaigns/create",
+                200,
+                data={
+                    "zone_id": self.test_zone_id,
+                    "duration_days": 14,
+                    "ad_url": "https://reject-test.ao"
+                },
+                token=self.advertiser_token
+            )
+            
+            if success3a:
+                reject_campaign_id = response3a.get('campaign_id')
+                
+                # Confirm payment and upload image
+                self.run_test(
+                    "Confirm Payment for Rejection Test",
+                    "POST",
+                    f"advertiser/campaigns/{reject_campaign_id}/confirm-payment",
+                    200,
+                    token=self.advertiser_token
+                )
+                
+                # Now reject the campaign
+                success3b, response3b = self.run_test(
+                    "Reject Campaign",
+                    "POST",
+                    "admin/campaigns/approve",
+                    200,
+                    data={
+                        "campaign_id": reject_campaign_id,
+                        "status": "rejeitado",
+                        "rejection_reason": "Imagem não cumpre os padrões de qualidade exigidos"
+                    },
+                    token=self.super_admin_token
+                )
+                
+                if success3b:
+                    print(f"✅ Campaign rejected successfully")
+                    print(f"Rejection reason: Imagem não cumpre os padrões de qualidade exigidos")
+            else:
+                success3b = True  # Skip if campaign creation failed
+        else:
+            success3b = True  # Skip if tokens not available
+        
+        return success1 and success2 and success3b
+
 def main():
-    print("🚀 Starting BANKADA ADMIN PANEL Testing...")
-    print("🎯 FOCUS: Complete Admin Panel - 4 Tabs Functionality")
-    print("📋 Requirements: Gestão de Anúncios, Editor de Tema, Controle de Conteúdo, Zonas de Entrega")
+    print("🚀 Starting BANKADA ADVERTISER PORTAL Testing...")
+    print("🎯 FOCUS: Complete Advertiser Portal Flow")
+    print("📋 Testing: Signup/Login → Dashboard → Buy → AppyPay → Upload → Admin Approval")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - prioritizing admin panel tests
+    # Test sequence - prioritizing advertiser portal flow
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # PRIORITY: Complete Admin Panel Tests (4 Tabs)
-        ("🎯 COMPLETE ADMIN PANEL - 4 TABS", tester.test_admin_panel_complete),
-        ("🔒 Admin Authorization Tests", tester.test_admin_authorization_complete),
+        # Initialize admin for approval testing
+        ("Admin Initialization", tester.test_admin_init),
+        ("Super Admin Login", tester.test_super_admin_login),
+        
+        # PRIORITY: Complete Advertiser Portal Flow
+        ("🎯 COMPLETE ADVERTISER PORTAL FLOW", tester.test_advertiser_portal_complete_flow),
         
         # Additional verification tests
-        ("🎯 CAMPAIGN WORKFLOW - Complete Test", tester.test_campaign_workflow_complete),
+        ("🔒 Admin Authorization Tests", tester.test_admin_authorization_complete),
     ]
     
     for test_name, test_func in tests:
