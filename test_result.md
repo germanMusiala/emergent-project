@@ -400,7 +400,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "NewAdminDashboard - Ad Campaign Approval/Rejection"
     - "4-Step Search Flow for Buyers"
     - "AdminDashboard - Tabs functionality"
   stuck_tasks: []
