@@ -375,25 +375,42 @@ class EscrowRiderTester:
         if not self.buyer_token:
             return False
         
-        # Create another order for manual resolution testing
-        success1, response1 = self.run_test(
-            "Create Order for Manual Resolution",
-            "POST",
-            "buyer/checkout",
-            200,
-            data={
-                "items": [
-                    {
-                        "product_id": "p2",
-                        "price": 3000,
-                        "quantity": 1,
-                        "seller_id": "seller456"
-                    }
-                ],
-                "delivery_address": "Viana, Rua 2"
-            },
-            token=self.buyer_token
-        )
+        # Create another order for manual resolution testing using custom request
+        url = f"{self.base_url}/buyer/checkout?delivery_address=Viana, Rua 2"
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {self.buyer_token}'
+        }
+        
+        items_data = [
+            {
+                "product_id": "p2",
+                "price": 3000,
+                "quantity": 1,
+                "seller_id": "seller456"
+            }
+        ]
+        
+        self.tests_run += 1
+        print(f"\n🔍 Testing Create Order for Manual Resolution...")
+        
+        try:
+            response = requests.post(url, json=items_data, headers=headers)
+            success1 = response.status_code == 200
+            
+            if success1:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                response1 = response.json()
+            else:
+                print(f"❌ Failed - Expected 200, got {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Create Order for Manual Resolution: Expected 200, got {response.status_code}")
+                return False
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            self.failed_tests.append(f"Create Order for Manual Resolution: {str(e)}")
+            return False
         
         if not success1:
             return False
