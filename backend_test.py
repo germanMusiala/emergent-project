@@ -2971,7 +2971,7 @@ class BankadaAPITester:
         else:
             success3 = True  # Skip if registration failed
         
-        return success and success2
+        return success and success2 and success3
 
     def test_campaign_renewal_endpoint(self):
         """Test POST /api/advertiser/campaigns/{campaign_id}/renew"""
