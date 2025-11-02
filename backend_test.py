@@ -3205,19 +3205,19 @@ class BankadaAPITester:
         return all_success
 
 def main():
-    print("🚀 Starting BANKADA AD DISPLAY & PREVIEW FEATURES Testing...")
-    print("🎯 FOCUS: Ad Display & Preview Features for BANKADA")
-    print("📋 Testing: Ad Specs API → ML Image Quality → Active Ads → Integration → Performance")
+    print("🚀 Starting BANKADA PRIORITY TESTING...")
+    print("🎯 FOCUS: Advertiser Analytics & Campaign Renewal + 48h Escrow Timeout Verification")
+    print("📋 Testing: Analytics Endpoint → Campaign Renewal → Escrow Timeout → Complete Workflow")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - focusing on ad display and preview features
+    # Test sequence - focusing on priority features from review request
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # PRIORITY: Ad Display & Preview Features Tests
-        ("🎯 AD DISPLAY & PREVIEW FEATURES", tester.test_ad_display_preview_features),
+        # PRIORITY: Advertiser Analytics & Campaign Renewal + 48h Escrow Timeout Tests
+        ("🎯 PRIORITY TESTS", tester.test_advertiser_analytics_campaign_renewal_escrow_timeout),
     ]
     
     for test_name, test_func in tests:
