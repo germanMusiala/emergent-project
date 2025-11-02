@@ -462,15 +462,87 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   const createDeliveryZone = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/admin/delivery-zones`, deliveryForm, {
+      const zoneData = {
+        ...deliveryForm,
+        coordinates: drawnCoordinates || deliveryForm.coordinates
+      };
+      
+      await axios.post(`${API}/admin/delivery-zones`, zoneData, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success("Zona de entrega criada!");
+      toast.success("Zona de entrega adicionada!");
       setShowDeliveryModal(false);
-      setDeliveryForm({ zone_name: "", delivery_price: 0 });
+      setDeliveryForm({ zone_name: "", delivery_price: 0, price_per_km: 0, coordinates: [] });
+      setDrawnCoordinates(null);
       fetchDeliveryZones();
     } catch (error) {
-      toast.error("Erro ao criar zona");
+      toast.error("Erro ao adicionar zona");
+    }
+  };
+  
+  // Bulk Actions
+  const handleBulkAction = async () => {
+    if (selectedCampaigns.length === 0) {
+      toast.error("Selecione pelo menos uma campanha");
+      return;
+    }
+    
+    try {
+      const response = await axios.post(
+        `${API}/admin/campaigns/bulk-action`,
+        {
+          campaign_ids: selectedCampaigns,
+          action: bulkAction,
+          rejection_reason: bulkAction === "reject" ? rejectionReason : ""
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success(response.data.message);
+      setSelectedCampaigns([]);
+      setShowBulkModal(false);
+      fetchPendingCampaigns();
+      fetchAdZones();
+    } catch (error) {
+      toast.error("Erro ao processar ação em lote");
+    }
+  };
+  
+  const toggleCampaignSelection = (campaignId) => {
+    setSelectedCampaigns(prev => 
+      prev.includes(campaignId) 
+        ? prev.filter(id => id !== campaignId)
+        : [...prev, campaignId]
+    );
+  };
+  
+  const selectAllCampaigns = () => {
+    if (selectedCampaigns.length === pendingCampaigns.length) {
+      setSelectedCampaigns([]);
+    } else {
+      setSelectedCampaigns(pendingCampaigns.map(c => c.id));
+    }
+  };
+  
+  // Price Editing
+  const openPriceModal = (zone) => {
+    setEditingZone(zone);
+    setNewPrice(zone.price_per_week);
+    setShowPriceModal(true);
+  };
+  
+  const handlePriceUpdate = async () => {
+    try {
+      await axios.patch(
+        `${API}/admin/ad-zones/${editingZone.id}/price?price_per_week=${newPrice}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success("Preço atualizado!");
+      setShowPriceModal(false);
+      fetchAdZones();
+    } catch (error) {
+      toast.error("Erro ao atualizar preço");
     }
   };
 
