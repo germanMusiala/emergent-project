@@ -957,7 +957,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {deliveryZones.map((zone) => (
-                  <Card key={zone.id} className="p-6">
+                  <Card key={zone.id} className={`p-6 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.zone_name}</h3>
