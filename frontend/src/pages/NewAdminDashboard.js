@@ -1091,21 +1091,21 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
               <div className="p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
                 <h3 className="font-bold text-blue-900 mb-3">📐 Especificações Obrigatórias</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="p-2 bg-white rounded">
-                    <span className="text-slate-600">Dimensões:</span>
-                    <p className="font-bold text-lg">{selectedZone.width}x{selectedZone.height}px</p>
+                  <div className={`p-2 ${darkMode ? 'bg-slate-600' : 'bg-white'} rounded`}>
+                    <span className={`${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Dimensões:</span>
+                    <p className={`font-bold text-lg ${darkMode ? 'text-white' : 'text-slate-800'}`}>{selectedZone.width}x{selectedZone.height}px</p>
                   </div>
-                  <div className="p-2 bg-white rounded">
-                    <span className="text-slate-600">Tamanho Máximo:</span>
+                  <div className={`p-2 ${darkMode ? 'bg-slate-600' : 'bg-white'} rounded`}>
+                    <span className={`${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Tamanho Máximo:</span>
                     <p className="font-bold text-lg text-red-600">{selectedZone.max_file_size_kb}KB</p>
                   </div>
-                  <div className="p-2 bg-white rounded">
-                    <span className="text-slate-600">Formatos:</span>
-                    <p className="font-bold text-lg">{selectedZone.allowed_formats.join(', ')}</p>
+                  <div className={`p-2 ${darkMode ? 'bg-slate-600' : 'bg-white'} rounded`}>
+                    <span className={`${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Formatos:</span>
+                    <p className={`font-bold text-lg ${darkMode ? 'text-white' : 'text-slate-800'}`}>{selectedZone.allowed_formats.join(', ')}</p>
                   </div>
-                  <div className="p-2 bg-white rounded">
-                    <span className="text-slate-600">Posição:</span>
-                    <p className="font-bold text-sm">{selectedZone.description}</p>
+                  <div className={`p-2 ${darkMode ? 'bg-slate-600' : 'bg-white'} rounded`}>
+                    <span className={`${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Posição:</span>
+                    <p className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-slate-800'}`}>{selectedZone.description}</p>
                   </div>
                 </div>
               </div>
