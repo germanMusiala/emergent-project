@@ -672,6 +672,7 @@ test_plan:
   completed_testing:
     - "Complete Advertiser Portal Flow (Signup → Dashboard → Buy → Upload → Admin Approval)"
     - "Ad Display & Preview Features for BANKADA - Comprehensive Testing"
+    - "Ad Display & Preview Features - Frontend UI Testing"
 
 agent_communication:
   - agent: "main"
