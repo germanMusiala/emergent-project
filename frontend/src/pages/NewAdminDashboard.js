@@ -846,7 +846,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                   <select
                     value={theme.font_family}
                     onChange={(e) => setTheme({ ...theme, font_family: e.target.value })}
-                    className="w-full mt-2 px-4 py-3 border border-slate-300 rounded-md"
+                    className={`w-full mt-2 px-4 py-3 border rounded-md ${darkMode ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300'}`}
                   >
                     <option value="Inter">Inter</option>
                     <option value="Roboto">Roboto</option>
