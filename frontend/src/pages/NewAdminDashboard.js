@@ -59,12 +59,6 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
     delivery_price: 0
   });
   
-  // Existing features state
-  const [stats, setStats] = useState(null);
-  const [users, setUsers] = useState([]);
-  const [parts, setParts] = useState([]);
-  const [transactions, setTransactions] = useState([]);
-
   // Session timeout check
   useEffect(() => {
     const checkSession = () => {
