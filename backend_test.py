@@ -3134,8 +3134,8 @@ class BankadaAPITester:
                 return False
             
             # Step 4: Verify other escrow fields
-            payment_status = response.get("payment_status")
-            escrow_status = response.get("escrow_status")
+            payment_status = response_data.get("payment_status")
+            escrow_status = response_data.get("escrow_status")
             
             if payment_status == "unpaid":
                 print(f"✅ Initial payment status correct: {payment_status}")
