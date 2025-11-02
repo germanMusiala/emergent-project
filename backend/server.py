@@ -1670,10 +1670,10 @@ async def get_ad_specs(zone: str = None):
         for zone_data in all_zones:
             specs_list.append({
                 "zone_id": zone_data["id"],
-                "zone_name": zone_data["zone_name"],
-                "width": zone_data["width"],
-                "height": zone_data["height"],
-                "maxMB": zone_data["max_file_size_kb"] / 1024,
+                "zone_name": zone_data.get("zone_name", ""),
+                "width": zone_data.get("width", 300),
+                "height": zone_data.get("height", 250),
+                "maxMB": zone_data.get("max_file_size_kb", 300) / 1024,
                 "format": zone_data.get("allowed_formats", ["jpg", "png", "jpeg"]),
                 "position": zone_data.get("zone_position", ""),
                 "price_per_week": zone_data.get("price_per_week", 0),
