@@ -215,13 +215,17 @@ class DeliveryZone(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     zone_name: str  # e.g., "Luanda Centro", "Viana"
-    delivery_price: float  # in Kzs
+    delivery_price: float  # Base fee in Kzs
+    price_per_km: float = 0.0  # Additional cost per km
+    coordinates: Optional[List[dict]] = None  # Map polygon coordinates
     active: bool = True
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class DeliveryZoneCreate(BaseModel):
     zone_name: str
     delivery_price: float
+    price_per_km: Optional[float] = 0.0
+    coordinates: Optional[List[dict]] = None
 
 # Advertiser Portal Models
 class Advertiser(BaseModel):
