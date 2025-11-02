@@ -1371,6 +1371,38 @@ async def create_ad_zone(zone: AdZoneCreate, current_admin: dict = Depends(get_s
     await db.ad_zones.insert_one(new_zone.model_dump())
     return new_zone
 
+@api_router.post("/admin/ad-zones/{zone_id}/regenerate-specs")
+async def regenerate_ad_specs(zone_id: str, current_admin: dict = Depends(get_super_admin)):
+    """Regenerate AI specifications for an existing ad zone"""
+    # Get existing zone
+    zone = await db.ad_zones.find_one({"id": zone_id}, {"_id": 0})
+    if not zone:
+        raise HTTPException(status_code=404, detail="Ad zone not found")
+    
+    # Generate new AI specs
+    ai_specs = await generate_ai_ad_specs(
+        zone_name=zone["zone_name"],
+        zone_position=zone["zone_position"],
+        description=zone.get("description", "")
+    )
+    
+    # Update zone with new specs
+    await db.ad_zones.update_one(
+        {"id": zone_id},
+        {"$set": {
+            "width": ai_specs["width"],
+            "height": ai_specs["height"],
+            "max_file_size_kb": ai_specs["max_file_size_kb"],
+            "allowed_formats": ai_specs["allowed_formats"],
+            "description": f"{zone.get('description', '')} | AI Specs Updated: {ai_specs.get('ai_recommendations', '')}"
+        }}
+    )
+    
+    return {
+        "message": "AI specifications regenerated successfully",
+        "new_specs": ai_specs
+    }
+
 @api_router.patch("/admin/ad-zones/{zone_id}")
 async def update_ad_zone(zone_id: str, zone_data: dict, current_admin: dict = Depends(get_super_admin)):
     """Update ad zone"""
