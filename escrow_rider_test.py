@@ -186,10 +186,10 @@ class EscrowRiderTester:
             return False
         
         if success:
-            self.test_order_id = response.get('order_id')
-            self.test_payment_reference = response.get('payment_reference')
-            payment_link = response.get('payment_link')
-            total_amount = response.get('total_amount')
+            self.test_order_id = response_data.get('order_id')
+            self.test_payment_reference = response_data.get('payment_reference')
+            payment_link = response_data.get('payment_link')
+            total_amount = response_data.get('total_amount')
             
             print(f"✅ Order created successfully")
             print(f"Order ID: {self.test_order_id}")
