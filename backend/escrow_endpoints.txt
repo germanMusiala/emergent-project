@@ -1,0 +1,486 @@
+"""
+Escrow and Rider Endpoints for BANKADA
+This file contains all escrow payment and rider delivery management endpoints
+"""
+
+# These endpoints will be added to the main server.py file
+
+escrow_endpoints = """
+
+# ============================================================================
+# ESCROW HELPER FUNCTIONS
+# ============================================================================
+
+async def create_appypay_payment(amount: float, reference: str, description: str) -> dict:
+    '''Create AppyPay payment link for escrow'''
+    appypay_key = os.environ.get('APPYPAY_API_KEY')
+    
+    if not appypay_key or appypay_key == 'bankada-dashboard':
+        # Mock payment for testing
+        return {
+            "payment_link": f"https://app.appypay.co.ao/pay/{reference}",
+            "charge_id": f"mock_{reference}",
+            "status": "pending"
+        }
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "https://api.appypay.co.ao/v1/charges",
+                json={
+                    "amount": amount,
+                    "currency": "AOA",
+                    "reference": reference,
+                    "description": description,
+                    "callback_url": f"{os.environ.get('BACKEND_URL', 'http://localhost:8001')}/api/appypay/webhook"
+                },
+                headers={"Authorization": f"Bearer {appypay_key}"},
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                return {
+                    "payment_link": data.get("payment_link"),
+                    "charge_id": data.get("id"),
+                    "status": "pending"
+                }
+    except Exception as e:
+        logging.error(f"AppyPay error: {str(e)}")
+    
+    # Fallback to mock
+    return {
+        "payment_link": f"https://app.appypay.co.ao/pay/{reference}",
+        "charge_id": f"mock_{reference}",
+        "status": "pending"
+    }
+
+def calculate_timeout(hours=48):
+    '''Calculate timeout timestamp'''
+    return (datetime.now(timezone.utc) + timedelta(hours=hours)).isoformat()
+
+async def get_rider(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    '''Get current rider from token'''
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        rider = await db.riders.find_one({"id": payload["user_id"]}, {"_id": 0})
+        if not rider:
+            raise HTTPException(status_code=401, detail="Rider not found")
+        return rider
+    except:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+# ============================================================================
+# RIDER AUTHENTICATION ENDPOINTS
+# ============================================================================
+
+@api_router.post("/rider/register")
+async def register_rider(rider_data: RiderRegister):
+    '''Rider self-registration'''
+    # Check if email already exists
+    existing = await db.riders.find_one({"email": rider_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já registado")
+    
+    # Check if phone already exists
+    existing_phone = await db.riders.find_one({"phone": rider_data.phone})
+    if existing_phone:
+        raise HTTPException(status_code=400, detail="Telefone já registado")
+    
+    # Create rider
+    rider = Rider(
+        name=rider_data.name,
+        phone=rider_data.phone,
+        email=rider_data.email,
+        password_hash=hash_password(rider_data.password),
+        status="active"
+    )
+    
+    await db.riders.insert_one(rider.model_dump())
+    
+    # Send welcome email
+    send_email_notification(
+        rider_data.email,
+        "Bem-vindo à BANKADA - Entregador",
+        f"Olá {rider_data.name}, o seu registo como entregador foi concluído com sucesso!"
+    )
+    
+    # Create token
+    token = create_token(rider.id, "rider")
+    
+    return {
+        "rider": {
+            "id": rider.id,
+            "name": rider.name,
+            "email": rider.email,
+            "phone": rider.phone,
+            "status": rider.status
+        },
+        "token": token
+    }
+
+@api_router.post("/rider/login")
+async def login_rider(login_data: RiderLogin):
+    '''Rider login'''
+    rider = await db.riders.find_one({"email": login_data.email}, {"_id": 0})
+    
+    if not rider or not verify_password(login_data.password, rider["password_hash"]):
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
+    
+    if rider["status"] != "active":
+        raise HTTPException(status_code=403, detail="Conta inativa")
+    
+    token = create_token(rider["id"], "rider")
+    
+    return {
+        "rider": {
+            "id": rider["id"],
+            "name": rider["name"],
+            "email": rider["email"],
+            "phone": rider["phone"],
+            "status": rider["status"]
+        },
+        "token": token
+    }
+
+# ============================================================================
+# BUYER ESCROW CHECKOUT ENDPOINTS
+# ============================================================================
+
+@api_router.post("/buyer/checkout")
+async def buyer_checkout(
+    items: List[dict],
+    delivery_address: str,
+    current_user: dict = Depends(get_current_user)
+):
+    '''Buyer creates order and gets AppyPay link'''
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can checkout")
+    
+    # Calculate total
+    total = sum(item.get("price", 0) * item.get("quantity", 1) for item in items)
+    
+    # Generate payment reference
+    payment_ref = generate_payment_reference()
+    
+    # Create order with escrow
+    order = Order(
+        buyer_id=current_user["id"],
+        buyer_name=current_user["name"],
+        items=items,
+        total_amount=total,
+        delivery_address=delivery_address,
+        status="pending",
+        payment_status="unpaid",
+        payment_reference=payment_ref,
+        escrow_status="none",
+        timeout_at=calculate_timeout(48)
+    )
+    
+    await db.orders.insert_one(order.model_dump())
+    
+    # Create AppyPay payment
+    payment_data = await create_appypay_payment(
+        amount=total,
+        reference=payment_ref,
+        description=f"BANKADA Order {order.id[:8]}"
+    )
+    
+    return {
+        "order_id": order.id,
+        "total_amount": total,
+        "payment_link": payment_data["payment_link"],
+        "payment_reference": payment_ref,
+        "message": "Complete o pagamento para prosseguir"
+    }
+
+@api_router.post("/buyer/orders/{order_id}/confirm-delivery")
+async def confirm_delivery(order_id: str, current_user: dict = Depends(get_current_user)):
+    '''Buyer confirms delivery - releases funds from escrow'''
+    order = await db.orders.find_one({"id": order_id, "buyer_id": current_user["id"]}, {"_id": 0})
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    
+    if order["delivery_status"] != "delivered":
+        raise HTTPException(status_code=400, detail="Pedido ainda não foi entregue")
+    
+    if order["escrow_status"] != "held":
+        raise HTTPException(status_code=400, detail="Fundos não estão em escrow")
+    
+    # Release funds
+    confirmed_at = datetime.now(timezone.utc).isoformat()
+    
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {
+            "escrow_status": "released",
+            "delivery_status": "confirmed",
+            "confirmed_at": confirmed_at,
+            "status": "completed"
+        }}
+    )
+    
+    # Create/update transactions for sellers
+    for item in order["items"]:
+        seller_id = item.get("seller_id")
+        if seller_id:
+            await db.transactions.update_one(
+                {"order_id": order_id, "store_owner_id": seller_id},
+                {"$set": {
+                    "status": "released",
+                    "released_at": confirmed_at
+                }},
+                upsert=True
+            )
+    
+    # Send notification to seller
+    send_email_notification(
+        "seller@example.com",  # Get from order items
+        "Fundos Liberados - BANKADA",
+        f"O comprador confirmou a entrega do pedido {order_id[:8]}. Os fundos foram liberados."
+    )
+    
+    return {
+        "message": "Entrega confirmada! Fundos liberados para o vendedor",
+        "order_status": "completed"
+    }
+
+@api_router.get("/buyer/orders")
+async def get_buyer_orders(current_user: dict = Depends(get_current_user)):
+    '''Get buyer's orders with escrow status'''
+    orders = await db.orders.find(
+        {"buyer_id": current_user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(length=100)
+    
+    return orders
+
+# ============================================================================
+# RIDER DELIVERY ENDPOINTS
+# ============================================================================
+
+@api_router.get("/rider/orders")
+async def get_rider_orders(current_rider: dict = Depends(get_rider)):
+    '''Get orders available for delivery (NO PRICES shown)'''
+    # Get orders that are paid and need delivery
+    orders = await db.orders.find({
+        "$or": [
+            {"delivery_status": "pending", "payment_status": "paid"},
+            {"rider_id": current_rider["id"]}
+        ]
+    }, {"_id": 0}).to_list(length=100)
+    
+    # Remove price information for riders
+    safe_orders = []
+    for order in orders:
+        safe_order = {
+            "id": order["id"],
+            "buyer_name": order["buyer_name"],
+            "delivery_address": order.get("delivery_address", ""),
+            "items_count": len(order["items"]),
+            "delivery_status": order["delivery_status"],
+            "created_at": order["created_at"],
+            "is_assigned_to_me": order.get("rider_id") == current_rider["id"]
+        }
+        safe_orders.append(safe_order)
+    
+    return safe_orders
+
+@api_router.post("/rider/orders/{order_id}/accept")
+async def accept_delivery(order_id: str, current_rider: dict = Depends(get_rider)):
+    '''Rider accepts delivery'''
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    
+    if order["delivery_status"] != "pending":
+        raise HTTPException(status_code=400, detail="Pedido não disponível")
+    
+    # Assign to rider
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {
+            "rider_id": current_rider["id"],
+            "delivery_status": "assigned"
+        }}
+    )
+    
+    return {"message": "Entrega aceite!", "order_id": order_id}
+
+@api_router.post("/rider/orders/{order_id}/deliver")
+async def mark_delivered(order_id: str, current_rider: dict = Depends(get_rider)):
+    '''Rider marks order as delivered'''
+    order = await db.orders.find_one({
+        "id": order_id,
+        "rider_id": current_rider["id"]
+    }, {"_id": 0})
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    
+    delivered_at = datetime.now(timezone.utc).isoformat()
+    
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {
+            "delivery_status": "delivered",
+            "delivered_at": delivered_at
+        }}
+    )
+    
+    # Notify buyer
+    send_email_notification(
+        "buyer@example.com",  # Get from order
+        "Pedido Entregue - BANKADA",
+        f"O seu pedido {order_id[:8]} foi entregue. Por favor, confirme o recebimento."
+    )
+    
+    return {
+        "message": "Pedido marcado como entregue. Aguardando confirmação do comprador.",
+        "order_id": order_id
+    }
+
+# ============================================================================
+# APPYPAY WEBHOOK
+# ============================================================================
+
+@api_router.post("/appypay/webhook")
+async def appypay_webhook(payload: dict):
+    '''Handle AppyPay payment webhooks for escrow'''
+    logging.info(f"AppyPay webhook received: {payload}")
+    
+    try:
+        reference = payload.get("reference")
+        status = payload.get("status")
+        charge_id = payload.get("id")
+        
+        if status == "success" or status == "paid":
+            # Check if it's an ad campaign or order
+            campaign = await db.ad_campaigns.find_one({"payment_reference": reference}, {"_id": 0})
+            
+            if campaign:
+                # Ad payment - auto-activate
+                await db.ad_campaigns.update_one(
+                    {"payment_reference": reference},
+                    {"$set": {
+                        "status": "pagamento_confirmado",
+                        "appypay_charge_id": charge_id
+                    }}
+                )
+                logging.info(f"Ad campaign {campaign['id']} activated")
+            else:
+                # Order payment - hold in escrow
+                order = await db.orders.find_one({"payment_reference": reference}, {"_id": 0})
+                
+                if order:
+                    paid_at = datetime.now(timezone.utc).isoformat()
+                    
+                    await db.orders.update_one(
+                        {"payment_reference": reference},
+                        {"$set": {
+                            "payment_status": "paid",
+                            "escrow_status": "held",
+                            "appypay_charge_id": charge_id,
+                            "paid_at": paid_at,
+                            "status": "paid"
+                        }}
+                    )
+                    
+                    send_email_notification(
+                        "buyer@example.com",
+                        "Pagamento Confirmado - BANKADA",
+                        f"O seu pagamento foi confirmado. Pedido {order['id'][:8]} está em processamento."
+                    )
+                    
+                    logging.info(f"Order {order['id']} payment held in escrow")
+        
+        return {"status": "received"}
+    
+    except Exception as e:
+        logging.error(f"Webhook processing error: {str(e)}")
+        return {"status": "error", "message": str(e)}
+
+# ============================================================================
+# ADMIN ESCROW MANAGEMENT
+# ============================================================================
+
+@api_router.get("/admin/escrow/orders")
+async def get_escrow_orders(current_admin: dict = Depends(get_super_admin)):
+    '''Admin views all orders with escrow status'''
+    orders = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=200)
+    return orders
+
+@api_router.post("/admin/escrow/orders/{order_id}/resolve")
+async def resolve_escrow(
+    order_id: str,
+    action: str,  # release or refund
+    notes: str = "",
+    current_admin: dict = Depends(get_super_admin)
+):
+    '''Admin manually resolves escrow (for 48h timeout cases)'''
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    
+    if order["escrow_status"] != "held":
+        raise HTTPException(status_code=400, detail="Pedido não está em escrow")
+    
+    resolved_at = datetime.now(timezone.utc).isoformat()
+    
+    if action == "release":
+        await db.orders.update_one(
+            {"id": order_id},
+            {"$set": {
+                "escrow_status": "released",
+                "status": "completed",
+                "confirmed_at": resolved_at
+            }}
+        )
+        
+        # Release to sellers
+        for item in order["items"]:
+            seller_id = item.get("seller_id")
+            if seller_id:
+                await db.transactions.update_one(
+                    {"order_id": order_id, "store_owner_id": seller_id},
+                    {"$set": {
+                        "status": "released",
+                        "released_at": resolved_at
+                    }},
+                    upsert=True
+                )
+        
+        message = "Fundos liberados para vendedores"
+    
+    elif action == "refund":
+        await db.orders.update_one(
+            {"id": order_id},
+            {"$set": {
+                "escrow_status": "refunded",
+                "status": "refunded",
+                "confirmed_at": resolved_at
+            }}
+        )
+        
+        message = "Reembolso processado para comprador"
+    
+    else:
+        raise HTTPException(status_code=400, detail="Ação inválida")
+    
+    # Log admin action
+    await db.escrow_resolutions.insert_one({
+        "id": str(uuid.uuid4()),
+        "order_id": order_id,
+        "admin_id": current_admin["id"],
+        "action": action,
+        "notes": notes,
+        "resolved_at": resolved_at
+    })
+    
+    return {"message": message, "order_id": order_id, "action": action}
+
+"""
