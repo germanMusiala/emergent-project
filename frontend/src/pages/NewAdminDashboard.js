@@ -76,8 +76,11 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [deliveryForm, setDeliveryForm] = useState({
     zone_name: "",
-    delivery_price: 0
+    delivery_price: 0,
+    price_per_km: 0,
+    coordinates: []
   });
+  const [drawnCoordinates, setDrawnCoordinates] = useState(null);
   
   // Session timeout check
   useEffect(() => {
