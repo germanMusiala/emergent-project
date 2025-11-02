@@ -725,16 +725,16 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                           </div>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                             <div>
-                              <span className="text-slate-600">Dimensões:</span>
-                              <p className="font-bold text-slate-800">{zone.width}x{zone.height}px</p>
+                              <span className={`${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Dimensões:</span>
+                              <p className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.width}x{zone.height}px</p>
                             </div>
                             <div>
-                              <span className="text-slate-600">Tamanho Máx:</span>
-                              <p className="font-bold text-slate-800">{zone.max_file_size_kb}KB</p>
+                              <span className={`${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Tamanho Máx:</span>
+                              <p className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.max_file_size_kb}KB</p>
                             </div>
                             <div>
-                              <span className="text-slate-600">Formatos:</span>
-                              <p className="font-bold text-slate-800">{zone.allowed_formats.join(', ')}</p>
+                              <span className={`${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Formatos:</span>
+                              <p className={`font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.allowed_formats.join(', ')}</p>
                             </div>
                             <div>
                               <span className="text-slate-600">Preço/Semana:</span>
