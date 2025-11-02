@@ -1232,7 +1232,7 @@ class BankadaAPITester:
                 f"{endpoint} (Wrong Token)",
                 method,
                 endpoint,
-                403,  # Should fail with 403 Forbidden
+                401,  # Should fail with 401 Unauthorized for invalid token
                 token="invalid_token_123"
             )
             
