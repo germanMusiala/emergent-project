@@ -2656,8 +2656,8 @@ async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, custome
             elements.append(qr_image)
             elements.append(Spacer(1, 15))
             
-            # Clean up QR temp file
-            os.unlink(qr_temp.name)
+            # Store temp file path for cleanup after PDF is built
+            qr_temp_path = qr_temp.name
         
         # Unavailable parts note
         if unavailable_parts:
