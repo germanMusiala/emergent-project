@@ -917,9 +917,8 @@ class BankadaAPITester:
             success4, response4 = self.run_test(
                 "Approve Ad Submission",
                 "PATCH",
-                f"admin/ad-zones/{test_zone_id}/approval",
+                f"admin/ad-zones/{test_zone_id}/approval?status=aprovado",
                 200,
-                data={"status": "aprovado"},
                 token=self.super_admin_token
             )
         else:
@@ -930,9 +929,8 @@ class BankadaAPITester:
             success5, response5 = self.run_test(
                 "Reject Ad Submission",
                 "PATCH",
-                f"admin/ad-zones/{test_zone_id}/approval",
+                f"admin/ad-zones/{test_zone_id}/approval?status=rejeitado",
                 200,
-                data={"status": "rejeitado"},
                 token=self.super_admin_token
             )
         else:
