@@ -2525,6 +2525,8 @@ async def process_bulk_upload(
             "unavailable_count": unavailable_count
         }
         
+    except HTTPException:
+        raise  # Re-raise HTTPExceptions as-is
     except Exception as e:
         logging.error(f"Bulk upload error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error processing upload: {str(e)}")
