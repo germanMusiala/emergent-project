@@ -101,10 +101,19 @@ class Order(BaseModel):
     buyer_name: str
     items: List[dict]
     total_amount: float
-    status: str = "pending"  # pending, confirmed, completed
-    payment_status: str = "held"  # held, released
+    delivery_address: Optional[str] = None
+    status: str = "pending"  # pending, paid, confirmed, completed, cancelled
+    payment_status: str = "unpaid"  # unpaid, paid, held, released, refunded
+    payment_reference: Optional[str] = None
+    appypay_charge_id: Optional[str] = None
+    escrow_status: str = "none"  # none, held, released, refunded, manual_review
+    delivery_status: str = "pending"  # pending, assigned, in_transit, delivered, confirmed
+    rider_id: Optional[str] = None
+    timeout_at: Optional[str] = None  # 48h from payment
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    paid_at: Optional[str] = None
     confirmed_at: Optional[str] = None
+    delivered_at: Optional[str] = None
 
 class Transaction(BaseModel):
     model_config = ConfigDict(extra="ignore")
