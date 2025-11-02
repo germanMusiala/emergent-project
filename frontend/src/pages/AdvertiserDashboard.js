@@ -568,6 +568,68 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Renew Modal */}
+      <Dialog open={showRenewModal} onOpenChange={setShowRenewModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Renovar Campanha</DialogTitle>
+          </DialogHeader>
+
+          {selectedCampaign && (
+            <div className="space-y-4">
+              <div className="p-3 bg-purple-50 rounded-lg">
+                <p className="font-semibold text-purple-900">
+                  {adZones.find(z => z.id === selectedCampaign.zone_id)?.zone_name || 'Zona'}
+                </p>
+                <p className="text-sm text-purple-700">Renove esta campanha para continuar a aparecer</p>
+              </div>
+
+              <div>
+                <Label className="font-semibold">Duração da Renovação</Label>
+                <div className="grid grid-cols-3 gap-2 mt-2">
+                  {[7, 14, 30].map((days) => (
+                    <button
+                      key={days}
+                      onClick={() => setRenewDuration(days)}
+                      className={`p-3 rounded-lg border-2 text-center transition-all ${
+                        renewDuration === days
+                          ? 'border-purple-600 bg-purple-50'
+                          : 'border-slate-200 hover:border-slate-400'
+                      }`}
+                    >
+                      <div className="font-bold text-lg">{days}</div>
+                      <div className="text-xs text-slate-600">dias</div>
+                      <div className="text-sm font-bold text-purple-600 mt-1">{getPrice(days)} Kzs</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                <div className="flex justify-between items-center">
+                  <span className="font-semibold">Total a Pagar:</span>
+                  <span className="text-2xl font-bold text-purple-600">
+                    {getPrice(renewDuration)} Kzs
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-sm text-slate-600 bg-blue-50 p-3 rounded">
+                <p>ℹ️ <strong>Nota:</strong> Uma nova campanha será criada com o mesmo anúncio. Após o pagamento, ela entrará em vigor automaticamente.</p>
+              </div>
+
+              <Button
+                onClick={renewCampaign}
+                disabled={loading}
+                className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-lg"
+              >
+                {loading ? "A processar..." : "🔄 Confirmar Renovação"}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
