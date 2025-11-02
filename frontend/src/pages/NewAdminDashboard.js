@@ -960,7 +960,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                   <Card key={zone.id} className="p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h3 className="text-lg font-bold text-slate-800">{zone.zone_name}</h3>
+                        <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{zone.zone_name}</h3>
                         <p className="text-2xl font-bold text-blue-600 mt-2">{zone.delivery_price} Kzs</p>
                       </div>
                       <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
