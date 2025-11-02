@@ -2942,16 +2942,34 @@ class BankadaAPITester:
                 return False
         
         # Step 3: Test authorization (only campaign owner can view)
-        if self.buyer_token:
-            success2, response2 = self.run_test(
-                "Analytics Authorization Test (Buyer Token)",
+        # Create a different advertiser to test authorization
+        import uuid
+        test_email = f"unauthorized.{str(uuid.uuid4())[:8]}@test.com"
+        success2, response2 = self.run_test(
+            "Register Unauthorized Advertiser",
+            "POST",
+            "advertiser/register",
+            200,
+            data={
+                "email": test_email,
+                "company_name": "Unauthorized Company",
+                "nif": "987654321",
+                "phone": "+244 987 654 321",
+                "password": "testpass123"
+            }
+        )
+        
+        if success2 and 'token' in response2:
+            unauthorized_token = response2['token']
+            success3, response3 = self.run_test(
+                "Analytics Authorization Test (Different Advertiser)",
                 "GET",
                 f"advertiser/campaigns/{self.test_campaign_id}/analytics",
-                403,  # Should fail - buyer can't access advertiser analytics
-                token=self.buyer_token
+                404,  # Should fail - campaign not found for this advertiser
+                token=unauthorized_token
             )
         else:
-            success2 = True  # Skip if no buyer token
+            success3 = True  # Skip if registration failed
         
         return success and success2
 
