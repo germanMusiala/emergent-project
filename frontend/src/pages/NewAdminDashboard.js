@@ -1115,7 +1115,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
       {/* Delivery Zone Modal */}
       <Dialog open={showDeliveryModal} onOpenChange={setShowDeliveryModal}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Nova Zona de Entrega</DialogTitle>
           </DialogHeader>
@@ -1129,20 +1129,121 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 required
               />
             </div>
-            <div>
-              <Label>Preço de Entrega (Kzs)</Label>
-              <Input
-                type="number"
-                value={deliveryForm.delivery_price}
-                onChange={(e) => setDeliveryForm({ ...deliveryForm, delivery_price: parseFloat(e.target.value) })}
-                min="0"
-                required
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Taxa Base (Kzs)</Label>
+                <Input
+                  type="number"
+                  value={deliveryForm.delivery_price}
+                  onChange={(e) => setDeliveryForm({ ...deliveryForm, delivery_price: parseFloat(e.target.value) })}
+                  min="0"
+                  required
+                />
+              </div>
+              <div>
+                <Label>Preço por KM (Kzs/km)</Label>
+                <Input
+                  type="number"
+                  value={deliveryForm.price_per_km}
+                  onChange={(e) => setDeliveryForm({ ...deliveryForm, price_per_km: parseFloat(e.target.value) })}
+                  min="0"
+                  step="0.1"
+                />
+              </div>
             </div>
+            
+            {/* Map for drawing zone */}
+            <div>
+              <Label>Desenhar Zona no Mapa (Opcional)</Label>
+              <div className="mt-2">
+                <DeliveryZoneMap 
+                  zones={[]} 
+                  onZoneDrawn={(coords) => setDrawnCoordinates(coords)}
+                  center={[-8.8383, 13.2344]} 
+                  zoom={12} 
+                />
+              </div>
+              {drawnCoordinates && (
+                <p className="text-sm text-green-600 mt-2">✓ Zona desenhada com {drawnCoordinates.length} pontos</p>
+              )}
+            </div>
+            
             <Button type="submit" className="w-full bg-green-600 hover:bg-green-700">
               Criar Zona
             </Button>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Price Editing Modal */}
+      <Dialog open={showPriceModal} onOpenChange={setShowPriceModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Preço - {editingZone?.zone_name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label>Novo Preço por Semana (Kzs)</Label>
+              <Input
+                type="number"
+                value={newPrice}
+                onChange={(e) => setNewPrice(parseFloat(e.target.value))}
+                min="0"
+                className="mt-2"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handlePriceUpdate} className="flex-1 bg-blue-600 hover:bg-blue-700">
+                💾 Salvar
+              </Button>
+              <Button onClick={() => setShowPriceModal(false)} variant="outline" className="flex-1">
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Actions Modal */}
+      <Dialog open={showBulkModal} onOpenChange={setShowBulkModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {bulkAction === "approve" ? "Aprovar Campanhas" : "Rejeitar Campanhas"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className={darkMode ? 'text-slate-300' : 'text-slate-700'}>
+              {bulkAction === "approve" 
+                ? `Tem a certeza que deseja aprovar ${selectedCampaigns.length} campanha(s)?`
+                : `Tem a certeza que deseja rejeitar ${selectedCampaigns.length} campanha(s)?`
+              }
+            </p>
+            
+            {bulkAction === "reject" && (
+              <div>
+                <Label>Motivo da Rejeição</Label>
+                <textarea
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  className={`mt-2 w-full px-4 py-3 border rounded-md min-h-[100px] ${darkMode ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-slate-300'}`}
+                  placeholder="Descreva o motivo..."
+                />
+              </div>
+            )}
+            
+            <div className="flex gap-2">
+              <Button 
+                onClick={handleBulkAction} 
+                className={`flex-1 ${bulkAction === "approve" ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}`}
+              >
+                {bulkAction === "approve" ? "✓ Confirmar Aprovação" : "✗ Confirmar Rejeição"}
+              </Button>
+              <Button onClick={() => setShowBulkModal(false)} variant="outline" className="flex-1">
+                Cancelar
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 
