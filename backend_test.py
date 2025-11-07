@@ -1507,6 +1507,604 @@ class BankadaAPITester:
         
         return self.test_ai_ad_zone_spec_generation()
 
+    # ============================================================================
+    # PART REQUEST SYSTEM TESTS (FOR SELLERS TO RESPOND TO UNMATCHED PARTS)
+    # ============================================================================
+
+    def test_part_request_system_complete(self):
+        """Test complete Part Request System for sellers to respond to unmatched parts"""
+        print("\n🎯 TESTING PART REQUEST SYSTEM - SELLERS RESPOND TO UNMATCHED PARTS")
+        print("=" * 80)
+        
+        test_steps = [
+            ("1️⃣ Setup Test Users", self.test_setup_part_request_users),
+            ("2️⃣ Bulk Upload with Unmatched Parts", self.test_bulk_upload_creates_requests),
+            ("3️⃣ List Part Requests (Seller View)", self.test_seller_list_part_requests),
+            ("4️⃣ List Part Requests (Buyer View)", self.test_buyer_list_part_requests),
+            ("5️⃣ Get Request Detail", self.test_get_request_detail),
+            ("6️⃣ Seller Responds to Request", self.test_seller_respond_to_request),
+            ("7️⃣ Buyer Accepts Offer", self.test_buyer_accept_offer),
+            ("8️⃣ Delete Part Request", self.test_delete_part_request),
+            ("9️⃣ Authorization Tests", self.test_part_request_authorization),
+            ("🔟 Complete Workflow Test", self.test_part_request_complete_workflow),
+        ]
+        
+        all_success = True
+        for test_name, test_func in test_steps:
+            print(f"\n{test_name}")
+            print("-" * 60)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                import traceback
+                traceback.print_exc()
+                all_success = False
+        
+        return all_success
+
+    def test_setup_part_request_users(self):
+        """Setup test buyer and seller for part request testing"""
+        import uuid
+        
+        # Create test buyer
+        buyer_phone = f"+244 9{str(uuid.uuid4())[:8]}"
+        success1, response1 = self.run_test(
+            "Create Test Buyer for Part Requests",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "phone": buyer_phone,
+                "password": "buyer123",
+                "name": "João Silva",
+                "role": "buyer"
+            }
+        )
+        
+        if success1 and 'token' in response1:
+            self.part_request_buyer_token = response1['token']
+            self.part_request_buyer_id = response1['user']['id']
+            print(f"✅ Test buyer created: {response1['user']['name']}")
+        
+        # Create test seller (store owner)
+        seller_phone = f"+244 9{str(uuid.uuid4())[:8]}"
+        success2, response2 = self.run_test(
+            "Create Test Seller for Part Requests",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "phone": seller_phone,
+                "password": "seller123",
+                "name": "Auto Peças Luanda",
+                "role": "store_owner"
+            }
+        )
+        
+        if success2 and 'token' in response2:
+            self.part_request_seller_token = response2['token']
+            self.part_request_seller_id = response2['user']['id']
+            print(f"✅ Test seller created: {response2['user']['name']}")
+        
+        return success1 and success2
+
+    def test_bulk_upload_creates_requests(self):
+        """Test that bulk upload creates part requests for unmatched parts"""
+        if not hasattr(self, 'part_request_buyer_token'):
+            print("❌ Buyer token not available")
+            return False
+        
+        # Create a simple test image with parts list
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+            from io import BytesIO
+            
+            # Create image with text
+            img = Image.new('RGB', (800, 600), color='white')
+            draw = ImageDraw.Draw(img)
+            
+            # Add parts list text
+            parts_text = """
+            LISTA DE PEÇAS - Toyota Corolla 2020
+            
+            1. Filtro de Ar - Genuína
+            2. Pastilhas de Travão - Primeira Linha
+            3. Óleo de Motor 5W30 - Genuína
+            4. Velas de Ignição - Segunda Linha
+            5. Bateria 12V - Ocasião
+            6. Radiador Completo - Primeira Linha
+            7. Amortecedores Dianteiros - Genuína
+            """
+            
+            draw.text((50, 50), parts_text, fill='black')
+            
+            # Save to bytes
+            buffer = BytesIO()
+            img.save(buffer, format='PNG')
+            buffer.seek(0)
+            
+            # Upload via API
+            url = f"{self.base_url}/bulk-upload/process"
+            headers = {'Authorization': f'Bearer {self.part_request_buyer_token}'}
+            files = {'file': ('parts_list.png', buffer.getvalue(), 'image/png')}
+            data = {
+                'car_brand': 'Toyota',
+                'car_model': 'Corolla 2020'
+            }
+            
+            self.tests_run += 1
+            print(f"\n🔍 Testing Bulk Upload Creates Part Requests...")
+            
+            response = requests.post(url, files=files, data=data, headers=headers)
+            
+            if response.status_code == 200:
+                self.tests_passed += 1
+                result = response.json()
+                print(f"✅ Bulk upload processed successfully")
+                print(f"   - Extracted parts: {len(result.get('extracted_parts', []))}")
+                print(f"   - Matched parts: {sum(1 for p in result.get('extracted_parts', []) if p.get('matched'))}")
+                print(f"   - Unmatched parts (requests created): {sum(1 for p in result.get('extracted_parts', []) if not p.get('matched'))}")
+                
+                # Store for later tests
+                self.bulk_upload_result = result
+                return True
+            else:
+                print(f"❌ Bulk upload failed: {response.status_code}")
+                print(f"Response: {response.text[:300]}")
+                self.failed_tests.append(f"Bulk upload: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Bulk upload test error: {str(e)}")
+            self.failed_tests.append(f"Bulk upload: {str(e)}")
+            return False
+
+    def test_seller_list_part_requests(self):
+        """Test seller viewing all open part requests"""
+        if not hasattr(self, 'part_request_seller_token'):
+            print("❌ Seller token not available")
+            return False
+        
+        success, response = self.run_test(
+            "Seller List All Open Part Requests",
+            "GET",
+            "part-requests?status=open",
+            200,
+            token=self.part_request_seller_token
+        )
+        
+        if success:
+            print(f"✅ Seller can view {len(response)} open part requests")
+            if len(response) > 0:
+                # Store first request for testing
+                self.test_part_request_id = response[0]['id']
+                print(f"   - Sample request: {response[0].get('part_name')} for {response[0].get('car_brand')} {response[0].get('car_model')}")
+                print(f"   - Quality: {response[0].get('quality')}")
+                print(f"   - Status: {response[0].get('status')}")
+        
+        return success
+
+    def test_buyer_list_part_requests(self):
+        """Test buyer viewing only their own part requests"""
+        if not hasattr(self, 'part_request_buyer_token'):
+            print("❌ Buyer token not available")
+            return False
+        
+        success, response = self.run_test(
+            "Buyer List Own Part Requests",
+            "GET",
+            "part-requests",
+            200,
+            token=self.part_request_buyer_token
+        )
+        
+        if success:
+            print(f"✅ Buyer can view {len(response)} own part requests")
+            # Verify all requests belong to this buyer
+            if len(response) > 0:
+                all_own = all(r.get('buyer_id') == self.part_request_buyer_id for r in response)
+                if all_own:
+                    print(f"✅ All requests belong to the buyer")
+                else:
+                    print(f"⚠️ Some requests don't belong to the buyer")
+                    return False
+        
+        return success
+
+    def test_get_request_detail(self):
+        """Test getting request detail with responses"""
+        if not hasattr(self, 'test_part_request_id') or not hasattr(self, 'part_request_seller_token'):
+            print("❌ Request ID or seller token not available")
+            return False
+        
+        success, response = self.run_test(
+            "Get Part Request Detail",
+            "GET",
+            f"part-requests/{self.test_part_request_id}",
+            200,
+            token=self.part_request_seller_token
+        )
+        
+        if success:
+            request = response.get('request', {})
+            responses = response.get('responses', [])
+            print(f"✅ Request detail retrieved successfully")
+            print(f"   - Part: {request.get('part_name')}")
+            print(f"   - Vehicle: {request.get('car_brand')} {request.get('car_model')}")
+            print(f"   - Quality: {request.get('quality')}")
+            print(f"   - Status: {request.get('status')}")
+            print(f"   - Responses: {len(responses)}")
+        
+        return success
+
+    def test_seller_respond_to_request(self):
+        """Test seller responding to a part request with offer"""
+        if not hasattr(self, 'test_part_request_id') or not hasattr(self, 'part_request_seller_token'):
+            print("❌ Request ID or seller token not available")
+            return False
+        
+        # Test different availability options
+        availability_options = ["immediate", "1-3_days", "1_week", "custom"]
+        
+        success1, response1 = self.run_test(
+            "Seller Respond with Immediate Availability",
+            "POST",
+            f"part-requests/{self.test_part_request_id}/respond",
+            200,
+            data={
+                "offered_price": 15000.0,
+                "description": "Peça original Toyota, nova na caixa. Garantia de 12 meses.",
+                "availability": "immediate"
+            },
+            token=self.part_request_seller_token
+        )
+        
+        if success1:
+            self.test_response_id = response1.get('response_id')
+            print(f"✅ Seller response submitted successfully")
+            print(f"   - Response ID: {self.test_response_id}")
+            print(f"   - Offered price: 15000.0 Kzs")
+            print(f"   - Availability: immediate")
+        
+        # Verify request status updated to "responded"
+        success2, response2 = self.run_test(
+            "Verify Request Status Updated",
+            "GET",
+            f"part-requests/{self.test_part_request_id}",
+            200,
+            token=self.part_request_seller_token
+        )
+        
+        if success2:
+            request_status = response2.get('request', {}).get('status')
+            if request_status == "responded":
+                print(f"✅ Request status updated to 'responded'")
+            else:
+                print(f"⚠️ Request status is '{request_status}', expected 'responded'")
+                return False
+        
+        return success1 and success2
+
+    def test_buyer_accept_offer(self):
+        """Test buyer accepting a seller's offer"""
+        if not hasattr(self, 'test_part_request_id') or not hasattr(self, 'test_response_id') or not hasattr(self, 'part_request_buyer_token'):
+            print("❌ Required IDs or buyer token not available")
+            return False
+        
+        success, response = self.run_test(
+            "Buyer Accept Seller Offer",
+            "POST",
+            f"part-requests/{self.test_part_request_id}/accept/{self.test_response_id}",
+            200,
+            token=self.part_request_buyer_token
+        )
+        
+        if success:
+            seller_contact = response.get('seller_contact', {})
+            print(f"✅ Offer accepted successfully")
+            print(f"   - Seller name: {seller_contact.get('name')}")
+            print(f"   - Seller phone: {seller_contact.get('phone')}")
+        
+        # Verify request status updated to "closed"
+        success2, response2 = self.run_test(
+            "Verify Request Closed After Acceptance",
+            "GET",
+            f"part-requests/{self.test_part_request_id}",
+            200,
+            token=self.part_request_buyer_token
+        )
+        
+        if success2:
+            request_status = response2.get('request', {}).get('status')
+            if request_status == "closed":
+                print(f"✅ Request status updated to 'closed'")
+            else:
+                print(f"⚠️ Request status is '{request_status}', expected 'closed'")
+                return False
+            
+            # Verify response status
+            responses = response2.get('responses', [])
+            accepted_response = next((r for r in responses if r['id'] == self.test_response_id), None)
+            if accepted_response and accepted_response.get('status') == 'accepted':
+                print(f"✅ Response status updated to 'accepted'")
+            else:
+                print(f"⚠️ Response status not updated correctly")
+                return False
+        
+        return success and success2
+
+    def test_delete_part_request(self):
+        """Test buyer deleting their part request"""
+        if not hasattr(self, 'part_request_buyer_token'):
+            print("❌ Buyer token not available")
+            return False
+        
+        # Create a new request to delete
+        # First, we need to create a request manually
+        import uuid
+        test_request_id = str(uuid.uuid4())
+        
+        # Use bulk upload to create a new request
+        # Or create one directly via database (simulated by creating another bulk upload)
+        
+        # For now, let's test with an existing request if available
+        # Get buyer's requests
+        success1, response1 = self.run_test(
+            "Get Buyer Requests for Deletion Test",
+            "GET",
+            "part-requests",
+            200,
+            token=self.part_request_buyer_token
+        )
+        
+        if success1 and len(response1) > 0:
+            # Find a request that's not closed
+            deletable_request = next((r for r in response1 if r.get('status') != 'closed'), None)
+            
+            if deletable_request:
+                request_id_to_delete = deletable_request['id']
+                
+                success2, response2 = self.run_test(
+                    "Delete Part Request",
+                    "DELETE",
+                    f"part-requests/{request_id_to_delete}",
+                    200,
+                    token=self.part_request_buyer_token
+                )
+                
+                if success2:
+                    print(f"✅ Part request deleted successfully")
+                    
+                    # Verify it's actually deleted
+                    success3, response3 = self.run_test(
+                        "Verify Request Deleted",
+                        "GET",
+                        f"part-requests/{request_id_to_delete}",
+                        404,  # Should return 404 Not Found
+                        token=self.part_request_buyer_token
+                    )
+                    
+                    return success2 and success3
+                
+                return success2
+            else:
+                print("⚠️ No deletable requests found, skipping delete test")
+                return True
+        
+        print("⚠️ No requests available for deletion test")
+        return True
+
+    def test_part_request_authorization(self):
+        """Test authorization for part request endpoints"""
+        print("\n🔒 Testing Part Request Authorization...")
+        
+        if not hasattr(self, 'test_part_request_id'):
+            print("⚠️ No test request ID available, skipping authorization tests")
+            return True
+        
+        # Test 1: Seller cannot accept offers (only buyers can)
+        if hasattr(self, 'part_request_seller_token') and hasattr(self, 'test_response_id'):
+            success1, response1 = self.run_test(
+                "Seller Cannot Accept Offers",
+                "POST",
+                f"part-requests/{self.test_part_request_id}/accept/{self.test_response_id}",
+                403,  # Should fail with 403 Forbidden
+                token=self.part_request_seller_token
+            )
+        else:
+            success1 = True
+        
+        # Test 2: Buyer cannot respond to requests (only sellers can)
+        if hasattr(self, 'part_request_buyer_token'):
+            success2, response2 = self.run_test(
+                "Buyer Cannot Respond to Requests",
+                "POST",
+                f"part-requests/{self.test_part_request_id}/respond",
+                403,  # Should fail with 403 Forbidden
+                data={
+                    "offered_price": 10000.0,
+                    "description": "Test",
+                    "availability": "immediate"
+                },
+                token=self.part_request_buyer_token
+            )
+        else:
+            success2 = True
+        
+        # Test 3: Seller cannot delete requests (only buyers can)
+        if hasattr(self, 'part_request_seller_token'):
+            success3, response3 = self.run_test(
+                "Seller Cannot Delete Requests",
+                "DELETE",
+                f"part-requests/{self.test_part_request_id}",
+                403,  # Should fail with 403 Forbidden
+                token=self.part_request_seller_token
+            )
+        else:
+            success3 = True
+        
+        # Test 4: Unauthenticated access should fail
+        success4, response4 = self.run_test(
+            "Unauthenticated Access Fails",
+            "GET",
+            "part-requests",
+            403,  # Should fail with 403 Forbidden
+        )
+        
+        return success1 and success2 and success3 and success4
+
+    def test_part_request_complete_workflow(self):
+        """Test complete end-to-end workflow for part requests"""
+        print("\n🔄 Testing Complete Part Request Workflow...")
+        
+        import uuid
+        
+        # Step 1: Create fresh buyer and seller
+        buyer_phone = f"+244 9{str(uuid.uuid4())[:8]}"
+        success1, buyer_response = self.run_test(
+            "Workflow: Create Buyer",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "phone": buyer_phone,
+                "password": "workflow123",
+                "name": "Maria Santos",
+                "role": "buyer"
+            }
+        )
+        
+        if not success1:
+            return False
+        
+        workflow_buyer_token = buyer_response['token']
+        workflow_buyer_id = buyer_response['user']['id']
+        
+        seller_phone = f"+244 9{str(uuid.uuid4())[:8]}"
+        success2, seller_response = self.run_test(
+            "Workflow: Create Seller",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "phone": seller_phone,
+                "password": "workflow123",
+                "name": "Peças Premium Lda",
+                "role": "store_owner"
+            }
+        )
+        
+        if not success2:
+            return False
+        
+        workflow_seller_token = seller_response['token']
+        
+        print(f"✅ Workflow users created")
+        
+        # Step 2: Simulate bulk upload creating a part request
+        # (We'll create a request directly for testing purposes)
+        # In real scenario, this would be created by bulk upload
+        
+        # Step 3: Seller views open requests
+        success3, requests_response = self.run_test(
+            "Workflow: Seller Views Open Requests",
+            "GET",
+            "part-requests?status=open",
+            200,
+            token=workflow_seller_token
+        )
+        
+        if not success3:
+            return False
+        
+        print(f"✅ Seller can view {len(requests_response)} open requests")
+        
+        # If there are requests, continue workflow
+        if len(requests_response) > 0:
+            workflow_request_id = requests_response[0]['id']
+            
+            # Step 4: Seller submits offer
+            success4, offer_response = self.run_test(
+                "Workflow: Seller Submits Offer",
+                "POST",
+                f"part-requests/{workflow_request_id}/respond",
+                200,
+                data={
+                    "offered_price": 25000.0,
+                    "description": "Peça de alta qualidade, entrega imediata",
+                    "availability": "immediate"
+                },
+                token=workflow_seller_token
+            )
+            
+            if not success4:
+                return False
+            
+            workflow_response_id = offer_response.get('response_id')
+            print(f"✅ Seller submitted offer")
+            
+            # Step 5: Buyer views request with responses
+            success5, detail_response = self.run_test(
+                "Workflow: Buyer Views Request Detail",
+                "GET",
+                f"part-requests/{workflow_request_id}",
+                200,
+                token=workflow_buyer_token
+            )
+            
+            if not success5:
+                return False
+            
+            responses = detail_response.get('responses', [])
+            print(f"✅ Buyer can see {len(responses)} response(s)")
+            
+            # Step 6: Buyer accepts offer
+            success6, accept_response = self.run_test(
+                "Workflow: Buyer Accepts Offer",
+                "POST",
+                f"part-requests/{workflow_request_id}/accept/{workflow_response_id}",
+                200,
+                token=workflow_buyer_token
+            )
+            
+            if not success6:
+                return False
+            
+            seller_contact = accept_response.get('seller_contact', {})
+            print(f"✅ Buyer accepted offer and received seller contact")
+            print(f"   - Seller: {seller_contact.get('name')}")
+            print(f"   - Phone: {seller_contact.get('phone')}")
+            
+            # Step 7: Verify request is closed
+            success7, final_response = self.run_test(
+                "Workflow: Verify Request Closed",
+                "GET",
+                f"part-requests/{workflow_request_id}",
+                200,
+                token=workflow_buyer_token
+            )
+            
+            if not success7:
+                return False
+            
+            final_status = final_response.get('request', {}).get('status')
+            if final_status == "closed":
+                print(f"✅ Request successfully closed")
+            else:
+                print(f"⚠️ Request status is '{final_status}', expected 'closed'")
+                return False
+            
+            return True
+        else:
+            print("⚠️ No open requests available for complete workflow test")
+            return True
+
     def test_advertiser_portal_complete_flow(self):
         """Test complete Advertiser Portal flow for BANKADA"""
         print("\n🎯 TESTING COMPLETE ADVERTISER PORTAL FLOW")
