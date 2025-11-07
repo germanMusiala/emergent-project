@@ -315,7 +315,7 @@ function App() {
           } />
           
           <Route path="/rider/dashboard" element={
-            riderUser && riderToken ? <RiderDashboard rider={riderUser} token={riderToken} onLogout={handleRiderLogout} /> : <Navigate to="/rider" />
+            riderUser && riderToken ? <RiderDashboard rider={riderUser} token={riderToken} onLogout={handleRiderLogout} language={language} toggleLanguage={toggleLanguage} /> : <Navigate to="/rider" />
           } />
           
           {/* Secure admin panel at /admin */}
