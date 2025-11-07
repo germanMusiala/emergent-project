@@ -36,6 +36,37 @@ body {
   background: #94a3b8;
 }
 
+/* Logo Styling - Make BANKADA logo bigger */
+.logo-large {
+  font-size: 3rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em;
+}
+
+.logo-image {
+  height: 80px !important;
+  width: auto !important;
+}
+
+/* Product Card Styling - Make listings smaller and more compact */
+.product-card-compact {
+  max-width: 280px !important;
+}
+
+.product-card-compact img {
+  height: 160px !important;
+  object-fit: cover;
+}
+
+.product-card-compact .product-title {
+  font-size: 0.95rem !important;
+  line-height: 1.3;
+}
+
+.product-card-compact .product-price {
+  font-size: 1.1rem !important;
+}
+
 /* Animations */
 @keyframes fadeIn {
   from {
