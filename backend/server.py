@@ -300,6 +300,36 @@ class BulkUploadResponse(BaseModel):
     invoice_id: str
     total_price: float
 
+# Part Request Models (for unmatched parts)
+class PartRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    buyer_id: str
+    buyer_name: str
+    buyer_email: Optional[str] = None
+    buyer_phone: Optional[str] = None
+    part_name: str
+    car_brand: str
+    car_model: str
+    quality: str  # Genuína, Primeira Linha, Segunda Linha, Ocasião
+    description: Optional[str] = None
+    status: str = "open"  # open, responded, closed
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class PartRequestResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    request_id: str
+    seller_id: str
+    seller_name: str
+    seller_phone: str
+    part_id: Optional[str] = None  # Reference to existing part or None for new offer
+    offered_price: float
+    description: str
+    availability: str  # immediate, 1-3_days, 1_week, custom
+    status: str = "pending"  # pending, accepted, rejected
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
