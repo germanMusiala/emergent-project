@@ -136,7 +136,37 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       part.part_type.toLowerCase().includes(searchQuery.toLowerCase())
     );
     setFilteredParts(filtered);
+    setPage(1); // Reset to page 1 when filter changes
   }, [searchQuery, parts]);
+
+  // Infinite scroll: Load initial batch
+  useEffect(() => {
+    if (filteredParts.length > 0) {
+      const initialBatch = filteredParts.slice(0, ITEMS_PER_PAGE);
+      setDisplayedParts(initialBatch);
+      setHasMore(filteredParts.length > ITEMS_PER_PAGE);
+    } else {
+      setDisplayedParts([]);
+      setHasMore(false);
+    }
+  }, [filteredParts]);
+
+  // Infinite scroll: Load more when in view
+  useEffect(() => {
+    if (inView && hasMore && !loading) {
+      const startIndex = page * ITEMS_PER_PAGE;
+      const endIndex = startIndex + ITEMS_PER_PAGE;
+      const newParts = filteredParts.slice(startIndex, endIndex);
+      
+      if (newParts.length > 0) {
+        setDisplayedParts(prev => [...prev, ...newParts]);
+        setPage(prev => prev + 1);
+        setHasMore(endIndex < filteredParts.length);
+      } else {
+        setHasMore(false);
+      }
+    }
+  }, [inView, hasMore, page, filteredParts, loading]);
 
   const fetchGarage = async () => {
     try {
