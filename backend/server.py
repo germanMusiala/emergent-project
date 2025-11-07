@@ -2975,6 +2975,222 @@ async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, custome
         raise HTTPException(status_code=500, detail=f"Error generating PDF: {str(e)}")
 
 # ============================================================================
+# PART REQUEST ENDPOINTS (For Sellers to Respond to Unmatched Parts)
+# ============================================================================
+
+@api_router.get("/part-requests")
+async def get_part_requests(
+    status: str = "open",
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Get part requests - Sellers see all open requests, Buyers see their own
+    """
+    if current_user["role"] == "store_owner":
+        # Sellers see all open requests
+        requests = await db.part_requests.find(
+            {"status": status},
+            {"_id": 0}
+        ).sort("created_at", -1).to_list(length=100)
+    elif current_user["role"] == "buyer":
+        # Buyers see only their own requests
+        requests = await db.part_requests.find(
+            {"buyer_id": current_user["id"]},
+            {"_id": 0}
+        ).sort("created_at", -1).to_list(length=100)
+    else:
+        raise HTTPException(status_code=403, detail="Only sellers and buyers can view requests")
+    
+    return requests
+
+@api_router.get("/part-requests/{request_id}")
+async def get_part_request_detail(
+    request_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Get single part request with responses"""
+    request = await db.part_requests.find_one({"id": request_id}, {"_id": 0})
+    
+    if not request:
+        raise HTTPException(status_code=404, detail="Request not found")
+    
+    # Get responses for this request
+    responses = await db.part_request_responses.find(
+        {"request_id": request_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(length=100)
+    
+    return {
+        "request": request,
+        "responses": responses
+    }
+
+@api_router.post("/part-requests/{request_id}/respond")
+async def respond_to_part_request(
+    request_id: str,
+    offered_price: float,
+    description: str,
+    availability: str,
+    part_id: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Seller responds to a part request"""
+    if current_user["role"] != "store_owner":
+        raise HTTPException(status_code=403, detail="Only sellers can respond")
+    
+    request = await db.part_requests.find_one({"id": request_id}, {"_id": 0})
+    
+    if not request:
+        raise HTTPException(status_code=404, detail="Request not found")
+    
+    if request["status"] != "open":
+        raise HTTPException(status_code=400, detail="Request is not open")
+    
+    # Create response
+    response = PartRequestResponse(
+        request_id=request_id,
+        seller_id=current_user["id"],
+        seller_name=current_user.get("name", ""),
+        seller_phone=current_user.get("phone", ""),
+        part_id=part_id,
+        offered_price=offered_price,
+        description=description,
+        availability=availability,
+        status="pending"
+    )
+    
+    await db.part_request_responses.insert_one(response.model_dump())
+    
+    # Update request status to "responded"
+    await db.part_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "responded"}}
+    )
+    
+    # Send email notification to buyer
+    if request.get("buyer_email"):
+        send_email_notification(
+            to_email=request["buyer_email"],
+            subject=f"Nova Resposta - {request['part_name']}",
+            body=f"Um vendedor respondeu ao seu pedido de {request['part_name']} para {request['car_brand']} {request['car_model']}. Entre na sua conta para ver os detalhes.",
+            html=f"""
+            <h2>Nova Resposta ao Seu Pedido</h2>
+            <p>Olá {request['buyer_name']},</p>
+            <p>Um vendedor respondeu ao seu pedido:</p>
+            <ul>
+                <li><strong>Peça:</strong> {request['part_name']}</li>
+                <li><strong>Veículo:</strong> {request['car_brand']} {request['car_model']}</li>
+                <li><strong>Preço Oferecido:</strong> {offered_price} Kzs</li>
+                <li><strong>Disponibilidade:</strong> {availability}</li>
+            </ul>
+            <p>Entre na sua conta BANKADA para ver mais detalhes e aceitar a oferta.</p>
+            <p>Atenciosamente,<br/>Equipa BANKADA</p>
+            """
+        )
+    
+    return {
+        "message": "Response submitted successfully",
+        "response_id": response.id
+    }
+
+@api_router.post("/part-requests/{request_id}/accept/{response_id}")
+async def accept_part_request_response(
+    request_id: str,
+    response_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Buyer accepts a seller's response"""
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can accept")
+    
+    request = await db.part_requests.find_one(
+        {"id": request_id, "buyer_id": current_user["id"]},
+        {"_id": 0}
+    )
+    
+    if not request:
+        raise HTTPException(status_code=404, detail="Request not found")
+    
+    response = await db.part_request_responses.find_one(
+        {"id": response_id, "request_id": request_id},
+        {"_id": 0}
+    )
+    
+    if not response:
+        raise HTTPException(status_code=404, detail="Response not found")
+    
+    # Update response status to accepted
+    await db.part_request_responses.update_one(
+        {"id": response_id},
+        {"$set": {"status": "accepted"}}
+    )
+    
+    # Update request status to closed
+    await db.part_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "closed"}}
+    )
+    
+    # Reject all other responses for this request
+    await db.part_request_responses.update_many(
+        {"request_id": request_id, "id": {"$ne": response_id}},
+        {"$set": {"status": "rejected"}}
+    )
+    
+    # Send email notification to seller
+    seller = await db.users.find_one({"id": response["seller_id"]}, {"_id": 0})
+    if seller and seller.get("email"):
+        send_email_notification(
+            to_email=seller["email"],
+            subject=f"Oferta Aceite - {request['part_name']}",
+            body=f"O comprador aceitou a sua oferta para {request['part_name']}.",
+            html=f"""
+            <h2>Sua Oferta Foi Aceite!</h2>
+            <p>Olá {response['seller_name']},</p>
+            <p>O comprador aceitou a sua oferta:</p>
+            <ul>
+                <li><strong>Peça:</strong> {request['part_name']}</li>
+                <li><strong>Veículo:</strong> {request['car_brand']} {request['car_model']}</li>
+                <li><strong>Preço:</strong> {response['offered_price']} Kzs</li>
+            </ul>
+            <p>Entre em contacto com o comprador:<br/>
+            Nome: {request['buyer_name']}<br/>
+            Telefone: {request.get('buyer_phone', 'N/A')}</p>
+            <p>Atenciosamente,<br/>Equipa BANKADA</p>
+            """
+        )
+    
+    return {
+        "message": "Response accepted successfully",
+        "seller_contact": {
+            "name": response["seller_name"],
+            "phone": response["seller_phone"]
+        }
+    }
+
+@api_router.delete("/part-requests/{request_id}")
+async def delete_part_request(
+    request_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """Buyer deletes their part request"""
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can delete requests")
+    
+    result = await db.part_requests.delete_one({
+        "id": request_id,
+        "buyer_id": current_user["id"]
+    })
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Request not found")
+    
+    # Also delete all responses to this request
+    await db.part_request_responses.delete_many({"request_id": request_id})
+    
+    return {"message": "Request deleted successfully"}
+
+# ============================================================================
 # ESCROW & RIDER HELPER FUNCTIONS
 # ============================================================================
 
