@@ -372,6 +372,97 @@ function RiderDashboard({ rider, token, onLogout }) {
           </div>
         )}
       </main>
+      
+      {/* Map Modal */}
+      {selectedOrder && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setSelectedOrder(null)}>
+          <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="p-4 border-b flex justify-between items-center">
+              <h3 className="text-xl font-bold">🗺️ Rota de Entrega #{selectedOrder.id.slice(0, 8)}</h3>
+              <button onClick={() => setSelectedOrder(null)} className="text-2xl">&times;</button>
+            </div>
+            <div className="p-4">
+              <div className="mb-4 grid grid-cols-2 gap-4">
+                <div className="p-3 bg-green-50 rounded-lg">
+                  <p className="text-sm font-semibold text-green-800 mb-1">🏪 Loja (Pickup)</p>
+                  <p className="text-sm text-green-700">{selectedOrder.store_location || "Avenida 4 de Fevereiro, Luanda"}</p>
+                </div>
+                <div className="p-3 bg-blue-50 rounded-lg">
+                  <p className="text-sm font-semibold text-blue-800 mb-1">📍 Cliente (Delivery)</p>
+                  <p className="text-sm text-blue-700">{selectedOrder.delivery_address}</p>
+                </div>
+              </div>
+              
+              {riderLocation && locationPermission ? (
+                <div style={{ height: '500px', width: '100%' }}>
+                  <MapContainer
+                    center={[riderLocation.latitude, riderLocation.longitude]}
+                    zoom={13}
+                    style={{ height: '100%', width: '100%' }}
+                  >
+                    <TileLayer
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                    />
+                    
+                    {/* Rider Location */}
+                    <Marker position={[riderLocation.latitude, riderLocation.longitude]}>
+                      <Popup>
+                        <strong>Sua Localização</strong><br />
+                        Estafeta: {rider?.name}
+                      </Popup>
+                    </Marker>
+                    
+                    {/* Store Location */}
+                    {selectedOrder.store_latitude && selectedOrder.store_longitude && (
+                      <>
+                        <Marker position={[selectedOrder.store_latitude, selectedOrder.store_longitude]}>
+                          <Popup>
+                            <strong>🏪 Loja (Pickup)</strong><br />
+                            {selectedOrder.store_location}
+                          </Popup>
+                        </Marker>
+                        {/* Line from rider to store */}
+                        <Polyline
+                          positions={[
+                            [riderLocation.latitude, riderLocation.longitude],
+                            [selectedOrder.store_latitude, selectedOrder.store_longitude]
+                          ]}
+                          color="green"
+                          weight={3}
+                          dashArray="10, 10"
+                        />
+                      </>
+                    )}
+                  </MapContainer>
+                </div>
+              ) : (
+                <div className="h-64 bg-slate-100 rounded-lg flex flex-col items-center justify-center">
+                  <p className="text-slate-600 mb-4">📍 Ative a localização para ver o mapa</p>
+                  <Button onClick={requestLocation} className="bg-blue-600">
+                    Ativar Localização
+                  </Button>
+                </div>
+              )}
+              
+              <div className="mt-4 p-4 bg-slate-50 rounded-lg">
+                <h4 className="font-bold mb-2">Itens para Entregar:</h4>
+                {selectedOrder.items && selectedOrder.items.length > 0 ? (
+                  <ul className="space-y-1">
+                    {selectedOrder.items.map((item, idx) => (
+                      <li key={idx} className="text-sm">
+                        • {item.title || item.part_name || 'Peça'} (x{item.quantity || 1})
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-slate-600">{selectedOrder.items?.length || 0} peças</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
