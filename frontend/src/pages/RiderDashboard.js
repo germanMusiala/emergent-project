@@ -8,6 +8,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import useWebSocket from "../hooks/useWebSocket";
+import { translations } from "../App";
 
 // Fix default marker icon
 delete L.Icon.Default.prototype._getIconUrl;
@@ -19,7 +20,8 @@ L.Icon.Default.mergeOptions({
 
 const API = process.env.REACT_APP_BACKEND_URL || "http://localhost:8001";
 
-function RiderDashboard({ rider, token, onLogout }) {
+function RiderDashboard({ rider, token, onLogout, language = "pt", toggleLanguage }) {
+  const t = translations[language];
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
