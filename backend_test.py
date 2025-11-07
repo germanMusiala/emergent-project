@@ -3874,18 +3874,18 @@ class BankadaAPITester:
 
 def main():
     print("🚀 Starting BANKADA PRIORITY TESTING...")
-    print("🎯 FOCUS: Advertiser Analytics & Campaign Renewal + 48h Escrow Timeout Verification")
-    print("📋 Testing: Analytics Endpoint → Campaign Renewal → Escrow Timeout → Complete Workflow")
+    print("🎯 FOCUS: Part Request System for Sellers to Respond to Unmatched Parts")
+    print("📋 Testing: Bulk Upload → Create Requests → Seller Responds → Buyer Accepts → Complete Workflow")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - focusing on priority features from review request
+    # Test sequence - focusing on Part Request System from review request
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # PRIORITY: Advertiser Analytics & Campaign Renewal + 48h Escrow Timeout Tests
-        ("🎯 PRIORITY TESTS", tester.test_advertiser_analytics_campaign_renewal_escrow_timeout),
+        # PRIORITY: Part Request System Tests
+        ("🎯 PART REQUEST SYSTEM - COMPLETE TESTING", tester.test_part_request_system_complete),
     ]
     
     for test_name, test_func in tests:
@@ -3893,10 +3893,12 @@ def main():
             test_func()
         except Exception as e:
             print(f"❌ {test_name} crashed: {str(e)}")
+            import traceback
+            traceback.print_exc()
             tester.failed_tests.append(f"{test_name}: Crashed - {str(e)}")
     
     # Print results
-    print("\n" + "=" * 50)
+    print("\n" + "=" * 80)
     print(f"📊 FINAL RESULTS")
     print(f"Tests passed: {tester.tests_passed}/{tester.tests_run}")
     print(f"Success rate: {(tester.tests_passed/tester.tests_run*100):.1f}%")
@@ -3905,6 +3907,8 @@ def main():
         print(f"\n❌ Failed Tests:")
         for failure in tester.failed_tests:
             print(f"  - {failure}")
+    else:
+        print(f"\n✅ ALL TESTS PASSED!")
     
     return 0 if tester.tests_passed == tester.tests_run else 1
 
