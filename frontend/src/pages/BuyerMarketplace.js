@@ -1490,6 +1490,14 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         isOpen={showBulkUpload} 
         onClose={() => setShowBulkUpload(false)} 
       />
+
+      {/* Part Requests Modal */}
+      <PartRequestsModal
+        open={showPartRequests}
+        onClose={() => setShowPartRequests(false)}
+        token={token}
+        userRole="buyer"
+      />
     </div>
   );
 };
