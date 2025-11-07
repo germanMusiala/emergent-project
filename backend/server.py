@@ -104,6 +104,9 @@ class Order(BaseModel):
     items: List[dict]
     total_amount: float
     delivery_address: Optional[str] = None
+    store_location: Optional[str] = None  # Store address for pickup
+    store_latitude: Optional[float] = None
+    store_longitude: Optional[float] = None
     status: str = "pending"  # pending, paid, confirmed, completed, cancelled
     payment_status: str = "unpaid"  # unpaid, paid, held, released, refunded
     payment_reference: Optional[str] = None
@@ -112,7 +115,7 @@ class Order(BaseModel):
     delivery_status: str = "pending"  # pending, assigned, in_transit, delivered, confirmed
     rider_id: Optional[str] = None
     timeout_at: Optional[str] = None  # 48h from payment
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = Field(default_factory=lambda: str(uuid.uuid4()))
     paid_at: Optional[str] = None
     confirmed_at: Optional[str] = None
     delivered_at: Optional[str] = None
