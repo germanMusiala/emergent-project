@@ -1752,16 +1752,12 @@ class BankadaAPITester:
         # Test different availability options
         availability_options = ["immediate", "1-3_days", "1_week", "custom"]
         
+        # Use query parameters instead of JSON body
         success1, response1 = self.run_test(
             "Seller Respond with Immediate Availability",
             "POST",
-            f"part-requests/{self.test_part_request_id}/respond",
+            f"part-requests/{self.test_part_request_id}/respond?offered_price=15000.0&description=Peça original Toyota, nova na caixa. Garantia de 12 meses.&availability=immediate",
             200,
-            data={
-                "offered_price": 15000.0,
-                "description": "Peça original Toyota, nova na caixa. Garantia de 12 meses.",
-                "availability": "immediate"
-            },
             token=self.part_request_seller_token
         )
         
