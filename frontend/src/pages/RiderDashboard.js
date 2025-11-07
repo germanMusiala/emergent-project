@@ -4,21 +4,109 @@ import axios from "axios";
 import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { toast } from "react-hot-toast";
+import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import useWebSocket from "../hooks/useWebSocket";
+
+// Fix default marker icon
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
 
 const API = process.env.REACT_APP_BACKEND_URL || "http://localhost:8001";
 
 function RiderDashboard({ rider, token, onLogout }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [riderLocation, setRiderLocation] = useState(null);
+  const [locationPermission, setLocationPermission] = useState(false);
   const navigate = useNavigate();
+  
+  // WebSocket connection
+  const { connected, lastMessage, updateLocation } = useWebSocket(
+    rider?.id,
+    "rider",
+    token
+  );
 
   useEffect(() => {
     if (!rider || !token) {
       navigate("/rider");
       return;
     }
+    
+    // Request geolocation permission on load
+    requestLocation();
     fetchOrders();
   }, [rider, token]);
+  
+  // Handle WebSocket messages
+  useEffect(() => {
+    if (lastMessage) {
+      if (lastMessage.type === 'order_assigned' || lastMessage.type === 'new_order') {
+        toast.success('Nova entrega disponível!');
+        fetchOrders(); // Refresh orders
+      } else if (lastMessage.type === 'status_change') {
+        fetchOrders(); // Refresh on any status change
+      }
+    }
+  }, [lastMessage]);
+  
+  // Update location every 30 seconds
+  useEffect(() => {
+    if (locationPermission && riderLocation) {
+      const interval = setInterval(() => {
+        requestLocation();
+      }, 30000); // 30 seconds
+      
+      return () => clearInterval(interval);
+    }
+  }, [locationPermission, riderLocation]);
+  
+  const requestLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          };
+          setRiderLocation(location);
+          setLocationPermission(true);
+          
+          // Update location in backend via WebSocket
+          updateLocation(location.latitude, location.longitude);
+          
+          // Also update via REST API
+          try {
+            await axios.post(
+              `${API}/api/rider/update-location?latitude=${location.latitude}&longitude=${location.longitude}`,
+              {},
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+          } catch (error) {
+            console.error('Error updating location:', error);
+          }
+        },
+        (error) => {
+          console.error('Geolocation error:', error);
+          toast.error('Permissão de localização negada. Ative para aceitar entregas.');
+          setLocationPermission(false);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+  };
+
 
   const fetchOrders = async () => {
     try {
