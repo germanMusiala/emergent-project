@@ -3328,6 +3328,23 @@ async def login_rider(login_data: RiderLogin):
         "token": token
     }
 
+@api_router.post("/rider/update-location")
+async def update_rider_location(
+    latitude: float,
+    longitude: float,
+    current_rider: dict = Depends(get_rider)
+):
+    """Update rider's current location"""
+    await db.riders.update_one(
+        {"id": current_rider["id"]},
+        {"$set": {
+            "current_latitude": latitude,
+            "current_longitude": longitude,
+            "last_location_update": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    return {"message": "Location updated successfully"}
+
 # ============================================================================
 # BUYER ESCROW CHECKOUT
 # ============================================================================
