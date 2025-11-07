@@ -781,7 +781,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             {/* Products Grid */}
             <div className="flex-1">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
-            {filteredParts.map((part) => (
+            {displayedParts.map((part) => (
               <Card key={part.id} className="overflow-hidden hover:shadow-2xl transition-all duration-300 card-hover border-2 hover:border-red-500" data-testid={`part-card-${part.id}`}>
                 <div 
                   className="relative h-72 overflow-hidden bg-slate-100 cursor-pointer group"
