@@ -122,7 +122,28 @@ export const translations = {
     held: "Retido",
     released: "Liberado",
     earnings: "Ganhos",
-    search: "Pesquisar"
+    search: "Pesquisar",
+    // Rider specific
+    riderDashboard: "Painel do Entregador",
+    myDeliveries: "Minhas Entregas",
+    availableDeliveries: "Entregas Disponíveis",
+    acceptDelivery: "Aceitar Entrega",
+    markDelivered: "Marcar como Entregue",
+    storePickup: "Loja (Recolha)",
+    clientDelivery: "Cliente (Entrega)",
+    items: "Itens",
+    partDetails: "Detalhes das Peças",
+    viewOnMap: "Ver no Mapa",
+    deliveryRoute: "Rota de Entrega",
+    gpsActive: "GPS Ativo",
+    gpsInactive: "GPS Inativo",
+    connected: "Conectado",
+    reconnecting: "Reconectando...",
+    activateLocation: "Ativar Localização",
+    yourLocation: "Sua Localização",
+    noDeliveriesAssigned: "Ainda não tem entregas atribuídas",
+    noDeliveriesAvailable: "Nenhuma entrega disponível no momento",
+    waitingConfirmation: "Aguardando confirmação do comprador"
   }
 };
 
