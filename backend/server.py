@@ -2538,7 +2538,8 @@ async def get_public_delivery_zones():
 async def process_bulk_upload(
     car_brand: str = Form(...),
     car_model: str = Form(...),
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user)
 ):
     """
     Process uploaded image/PDF to extract parts list using AI
