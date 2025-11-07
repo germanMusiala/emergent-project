@@ -317,7 +317,13 @@ function RiderDashboard({ rider, token, onLogout }) {
 
                       <div className="space-y-2 mb-4">
                         <div className="flex items-start gap-2">
-                          <span className="text-slate-600">📍 Morada:</span>
+                          <span className="text-slate-600">🏪 Loja (Recolha):</span>
+                          <p className="font-semibold text-slate-800">
+                            {order.store_location || "Avenida 4 de Fevereiro, Luanda"}
+                          </p>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <span className="text-slate-600">📍 Cliente (Entrega):</span>
                           <p className="font-semibold text-slate-800">
                             {order.delivery_address || "Não especificada"}
                           </p>
@@ -325,9 +331,31 @@ function RiderDashboard({ rider, token, onLogout }) {
                         <div className="flex items-center gap-2">
                           <span className="text-slate-600">📦 Itens:</span>
                           <p className="font-semibold text-slate-800">
-                            {order.items_count} peças
+                            {order.items?.length || 0} peças
                           </p>
                         </div>
+                        {order.items && order.items.length > 0 && (
+                          <div className="mt-3 p-3 bg-slate-50 rounded-lg">
+                            <p className="text-sm font-semibold text-slate-700 mb-2">Detalhes das Peças:</p>
+                            <ul className="text-sm text-slate-600 space-y-1">
+                              {order.items.map((item, idx) => (
+                                <li key={idx}>
+                                  • {item.title || item.part_name || 'Peça'} (x{item.quantity || 1})
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        
+                        {/* View on Map Button */}
+                        <Button
+                          onClick={() => setSelectedOrder(order)}
+                          variant="outline"
+                          size="sm"
+                          className="w-full mt-2"
+                        >
+                          🗺️ Ver no Mapa
+                        </Button>
                       </div>
 
                       <Button
