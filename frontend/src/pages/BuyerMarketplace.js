@@ -371,6 +371,63 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     recognition.start();
   };
 
+  const handleVoiceRequest = () => {
+    if (!voiceSupported) {
+      toast.error("Reconhecimento de voz não suportado neste navegador");
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.lang = language === "pt" ? "pt-PT" : "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast.info("🎤 Diga qual peça você precisa... (ex: pastilhas de travão para Toyota Corolla Genuína)");
+    };
+
+    recognition.onresult = async (event) => {
+      const transcript = event.results[0][0].transcript;
+      toast.success(`Ouvi: "${transcript}"`);
+      
+      // Create part request from voice
+      try {
+        const response = await axios.post(
+          `${API}/voice-request`,
+          {
+            description: transcript,
+            source: "voice"
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        
+        if (response.data.success) {
+          toast.success("✓ Pedido criado! Vendedores serão notificados.");
+          // Optionally open the part requests modal
+          setTimeout(() => {
+            setShowPartRequests(true);
+          }, 1500);
+        }
+      } catch (error) {
+        toast.error("Erro ao criar pedido: " + (error.response?.data?.detail || error.message));
+      }
+    };
+
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      toast.error("Erro no reconhecimento de voz");
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.start();
+  };
+
   const handleAISearch = async (e) => {
     e.preventDefault();
     if (!problemDescription.trim()) return;
