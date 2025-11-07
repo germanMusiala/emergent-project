@@ -429,6 +429,14 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Part Requests Modal */}
+      <PartRequestsModal
+        open={showPartRequests}
+        onClose={() => setShowPartRequests(false)}
+        token={token}
+        userRole="store_owner"
+      />
     </div>
   );
 };
