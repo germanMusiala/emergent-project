@@ -168,12 +168,30 @@ function RiderDashboard({ rider, token, onLogout }) {
             <h1 className="text-2xl font-bold">🛵 BANKADA Entregador</h1>
             <p className="text-green-100 text-sm">Olá, {rider?.name}</p>
           </div>
-          <Button 
-            onClick={handleLogout}
-            className="bg-white text-green-600 hover:bg-green-50"
-          >
-            Sair
-          </Button>
+          <div className="flex items-center gap-4">
+            {/* Location Status */}
+            <div className="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg">
+              <div className={`w-3 h-3 rounded-full ${locationPermission ? 'bg-green-300 animate-pulse' : 'bg-red-300'}`}></div>
+              <span className="text-sm">
+                {locationPermission ? '📍 GPS Ativo' : '📍 GPS Inativo'}
+              </span>
+            </div>
+            
+            {/* WebSocket Status */}
+            <div className="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg">
+              <div className={`w-3 h-3 rounded-full ${connected ? 'bg-green-300 animate-pulse' : 'bg-yellow-300'}`}></div>
+              <span className="text-sm">
+                {connected ? '🔗 Conectado' : '🔗 Reconectando...'}
+              </span>
+            </div>
+            
+            <Button 
+              onClick={handleLogout}
+              className="bg-white text-green-600 hover:bg-green-50"
+            >
+              Sair
+            </Button>
+          </div>
         </div>
       </header>
 
