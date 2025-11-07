@@ -1,6 +1,7 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Form
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import StreamingResponse
+from fastapi import WebSocket, WebSocketDisconnect
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -27,9 +28,11 @@ from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 import tempfile
 from emergentintegrations.llm.chat import LlmChat, UserMessage, FileContentWithMimeType
 from escrow_models import Rider, RiderRegister, RiderLogin, EscrowTransaction, Delivery, DeliveryAssign
+from websocket_manager import manager as ws_manager
 import httpx
 import qrcode
 import resend
+import math
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
