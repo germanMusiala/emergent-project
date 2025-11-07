@@ -14,6 +14,9 @@ class Rider(BaseModel):
     email: str
     password_hash: str
     status: str = "active"  # active, inactive
+    current_latitude: Optional[float] = None
+    current_longitude: Optional[float] = None
+    last_location_update: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class RiderRegister(BaseModel):
