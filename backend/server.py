@@ -2712,13 +2712,28 @@ async def process_bulk_upload(
                 ))
                 total_price += best_match["price"]
             else:
-                # No good match found
+                # No good match found - create a part request for sellers
                 matched_parts.append(ExtractedPart(
                     part_name=part_name,
                     quality=quality,
                     matched=False,
                     available=False
                 ))
+                
+                # Create part request in database for sellers to respond to
+                part_request = PartRequest(
+                    buyer_id=current_user["id"],
+                    buyer_name=current_user.get("name", ""),
+                    buyer_email=current_user.get("email"),
+                    buyer_phone=current_user.get("phone"),
+                    part_name=part_name,
+                    car_brand=car_brand,
+                    car_model=car_model,
+                    quality=quality,
+                    description=f"Requested via bulk upload for {car_brand} {car_model}",
+                    status="open"
+                )
+                await db.part_requests.insert_one(part_request.model_dump())
         
         # Generate invoice ID
         invoice_id = f"INV-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
