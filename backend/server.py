@@ -33,6 +33,7 @@ import httpx
 import qrcode
 import resend
 import math
+import json
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
