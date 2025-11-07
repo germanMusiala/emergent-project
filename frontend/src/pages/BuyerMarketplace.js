@@ -92,6 +92,15 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Part Requests
   const [showPartRequests, setShowPartRequests] = useState(false);
   
+  // Infinite Scroll States
+  const [displayedParts, setDisplayedParts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const ITEMS_PER_PAGE = 20;
+  const { ref: loadMoreRef, inView } = useInView({
+    threshold: 0,
+  });
+  
   // Voice Search
   const [isListening, setIsListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
