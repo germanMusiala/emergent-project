@@ -833,6 +833,20 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               </Card>
             ))}
               </div>
+              
+              {/* Infinite Scroll Trigger */}
+              {hasMore && (
+                <div ref={loadMoreRef} className="flex justify-center items-center py-8">
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-red-600"></div>
+                  <p className="ml-4 text-slate-600 font-semibold">A carregar mais peças...</p>
+                </div>
+              )}
+              
+              {!hasMore && displayedParts.length > 0 && (
+                <div className="text-center py-8">
+                  <p className="text-slate-600 font-semibold">✓ Todas as peças carregadas ({filteredParts.length} total)</p>
+                </div>
+              )}
             </div>
             
             {/* Right Sidebar Ad */}
