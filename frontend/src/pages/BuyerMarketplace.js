@@ -882,56 +882,52 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               <CenterLeftSidebarAd />
             </div>
             
-            {/* Products Grid */}
+            {/* Products Grid - Smaller, More Compact Cards */}
             <div className="flex-1">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
             {displayedParts.map((part) => (
-              <Card key={part.id} className="overflow-hidden hover:shadow-2xl transition-all duration-300 card-hover border-2 hover:border-red-500" data-testid={`part-card-${part.id}`}>
+              <Card key={part.id} className="product-card-compact overflow-hidden hover:shadow-lg transition-all duration-300 border hover:border-red-500" data-testid={`part-card-${part.id}`}>
                 <div 
-                  className="relative h-72 overflow-hidden bg-slate-100 cursor-pointer group"
+                  className="relative h-40 overflow-hidden bg-slate-100 cursor-pointer group"
                   onClick={() => openImageGallery(part.images, 0)}
                 >
                   <img
-                    src={part.images[0] || "https://via.placeholder.com/400"}
+                    src={part.images[0] || "https://via.placeholder.com/300"}
                     alt={part.title}
-                    className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-white text-center">
-                      <svg className="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-10 h-10 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                       </svg>
-                      <p className="font-bold text-lg">Ver {part.images.length} fotos</p>
+                      <p className="font-semibold text-xs">{part.images.length} fotos</p>
                     </div>
                   </div>
-                  <div className="absolute top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-full font-bold text-lg shadow-lg">
-                    {part.price} AOA
+                  <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 rounded-full font-bold text-sm shadow-lg product-price">
+                    {part.price} Kz
                   </div>
-                  <div className="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-xs">
+                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-0.5 rounded-full text-xs">
                     {part.category || part.part_type}
                   </div>
                 </div>
-                <div className="p-5">
-                  <h3 className="font-bold text-xl mb-2 text-slate-800 line-clamp-2 min-h-[3.5rem]">{part.title}</h3>
-                  <p className="text-sm text-slate-600 mb-4 line-clamp-3 min-h-[4rem]">{part.description}</p>
-                  <div className="text-sm text-slate-600 space-y-2 mb-5 bg-slate-50 p-3 rounded-lg">
-                    <p className="flex items-center gap-2">
-                      <span className="font-semibold">🚗 Marca:</span> {part.car_brand || 'N/A'}
+                <div className="p-3">
+                  <h3 className="product-title font-bold text-sm mb-1 text-slate-800 line-clamp-2">{part.title}</h3>
+                  <div className="text-xs text-slate-600 space-y-0.5 mb-2">
+                    <p className="flex items-center gap-1 truncate">
+                      <span>🚗</span> {part.car_brand}
                     </p>
-                    <p className="flex items-center gap-2">
-                      <span className="font-semibold">📋 Modelo:</span> {part.car_model}
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <span className="font-semibold">🏪 Vendedor:</span> {part.store_owner_name}
+                    <p className="flex items-center gap-1 truncate">
+                      <span>📋</span> {part.car_model}
                     </p>
                   </div>
                   <Button
                     onClick={() => addToCart(part)}
-                    className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white h-14 text-lg font-semibold shadow-lg"
+                    className="w-full bg-red-600 hover:bg-red-700 text-white h-8 text-xs font-semibold"
                     data-testid={`add-to-cart-${part.id}`}
                   >
-                    ➕ Adicionar ao Carrinho
+                    ➕ Carrinho
                   </Button>
                 </div>
               </Card>
