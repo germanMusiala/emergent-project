@@ -565,6 +565,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               >
                 🤖 Busca Inteligente
               </Button>
+              <Button
+                onClick={() => handleVoiceRequest()}
+                className="bg-gradient-to-r from-pink-600 to-pink-700 hover:from-pink-700 hover:to-pink-800 text-white"
+              >
+                🎤 Pedir por Voz
+              </Button>
               {selectedCar && (
                 <Button
                   onClick={() => { setSelectedCar(null); setSelectedCategory(null); fetchAllParts(); }}
