@@ -3584,6 +3584,52 @@ async def appypay_webhook(payload: dict):
                         }}
                     )
                     
+                    # Auto-assign nearest rider if store location exists
+                    if order.get("store_latitude") and order.get("store_longitude"):
+                        nearest_rider = await find_nearest_rider(
+                            order["store_latitude"],
+                            order["store_longitude"]
+                        )
+                        
+                        if nearest_rider:
+                            # Assign order to rider
+                            await db.orders.update_one(
+                                {"payment_reference": reference},
+                                {"$set": {
+                                    "rider_id": nearest_rider["id"],
+                                    "delivery_status": "assigned"
+                                }}
+                            )
+                            
+                            # Notify rider via WebSocket
+                            await ws_manager.notify_order_update(
+                                order_id=order["id"],
+                                buyer_id=order["buyer_id"],
+                                rider_id=nearest_rider["id"],
+                                update_type="order_assigned",
+                                data={
+                                    "order_id": order["id"],
+                                    "buyer_name": order["buyer_name"],
+                                    "delivery_address": order["delivery_address"],
+                                    "store_location": order.get("store_location"),
+                                    "items_count": len(order.get("items", [])),
+                                    "timestamp": paid_at
+                                }
+                            )
+                            
+                            logging.info(f"Order {order['id']} auto-assigned to rider {nearest_rider['id']}")
+                        else:
+                            # No riders available, notify all riders via WebSocket
+                            await ws_manager.notify_new_order({
+                                "id": order["id"],
+                                "buyer_name": order["buyer_name"],
+                                "delivery_address": order["delivery_address"],
+                                "store_location": order.get("store_location"),
+                                "items_count": len(order.get("items", [])),
+                                "created_at": paid_at
+                            })
+                            logging.info(f"Order {order['id']} - no riders available, broadcasting to all")
+                    
                     send_email_notification(
                         "buyer@example.com",
                         "Pagamento Confirmado - BANKADA",
