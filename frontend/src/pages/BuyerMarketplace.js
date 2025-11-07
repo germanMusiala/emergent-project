@@ -619,17 +619,17 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <header className="bg-white shadow-md border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <img 
                 src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
                 alt="BANKADA" 
-                className="h-10 w-auto object-contain"
+                className="logo-image h-20 w-auto object-contain"
               />
               <div>
-                <h1 className="text-xl font-bold text-slate-800">{t.appName}</h1>
-                <p className="text-xs text-slate-600">
+                <h1 className="logo-large text-4xl font-black text-red-600">BANKADA</h1>
+                <p className="text-sm text-slate-600 font-medium">
                   {selectedCar ? (
-                    <span className="text-blue-600 font-medium">
+                    <span className="text-blue-600 font-semibold">
                       {selectedCar.car_name} • {selectedCategory ? CATEGORIES.find(c => c.id === selectedCategory)?.[language === "pt" ? "namePt" : "nameEn"] : "Todas categorias"}
                     </span>
                   ) : (
