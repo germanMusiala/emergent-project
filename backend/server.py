@@ -3649,6 +3649,100 @@ async def resolve_escrow(
     
     return {"message": message, "order_id": order_id, "action": action}
 
+# ============================================================================
+# GEOLOCATION UTILITIES
+# ============================================================================
+
+def calculate_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """
+    Calculate distance between two coordinates using Haversine formula
+    Returns distance in kilometers
+    """
+    R = 6371  # Earth's radius in kilometers
+    
+    lat1_rad = math.radians(lat1)
+    lat2_rad = math.radians(lat2)
+    delta_lat = math.radians(lat2 - lat1)
+    delta_lon = math.radians(lon2 - lon1)
+    
+    a = math.sin(delta_lat/2)**2 + math.cos(lat1_rad) * math.cos(lat2_rad) * math.sin(delta_lon/2)**2
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
+    
+    distance = R * c
+    return distance
+
+async def find_nearest_rider(store_lat: float, store_lon: float) -> Optional[dict]:
+    """
+    Find the nearest available rider based on current location
+    """
+    # Get all active riders with location data
+    riders = await db.riders.find({
+        "status": "active",
+        "current_latitude": {"$exists": True, "$ne": None},
+        "current_longitude": {"$exists": True, "$ne": None}
+    }, {"_id": 0}).to_list(length=None)
+    
+    if not riders:
+        return None
+    
+    # Calculate distance for each rider
+    nearest_rider = None
+    min_distance = float('inf')
+    
+    for rider in riders:
+        distance = calculate_distance(
+            store_lat, store_lon,
+            rider["current_latitude"], rider["current_longitude"]
+        )
+        
+        if distance < min_distance:
+            min_distance = distance
+            nearest_rider = rider
+    
+    return nearest_rider
+
+# ============================================================================
+# WEBSOCKET ENDPOINT
+# ============================================================================
+
+@app.websocket("/ws/{user_id}/{user_role}")
+async def websocket_endpoint(websocket: WebSocket, user_id: str, user_role: str):
+    """
+    WebSocket endpoint for real-time updates
+    Roles: buyer, store_owner, rider, admin
+    """
+    await ws_manager.connect(websocket, user_id, user_role)
+    try:
+        while True:
+            # Keep connection alive and handle incoming messages
+            data = await websocket.receive_text()
+            message = json.loads(data) if data else {}
+            
+            # Handle ping/pong for keep-alive
+            if message.get("type") == "ping":
+                await websocket.send_json({"type": "pong"})
+            
+            # Handle location updates from riders
+            elif message.get("type") == "location_update" and user_role == "rider":
+                lat = message.get("latitude")
+                lon = message.get("longitude")
+                if lat and lon:
+                    await db.riders.update_one(
+                        {"id": user_id},
+                        {"$set": {
+                            "current_latitude": lat,
+                            "current_longitude": lon,
+                            "last_location_update": datetime.now(timezone.utc).isoformat()
+                        }}
+                    )
+                    await websocket.send_json({"type": "location_updated", "status": "success"})
+                    
+    except WebSocketDisconnect:
+        ws_manager.disconnect(websocket, user_id, user_role)
+    except Exception as e:
+        logger.error(f"WebSocket error for {user_role} {user_id}: {e}")
+        ws_manager.disconnect(websocket, user_id, user_role)
+
 # Include the router
 app.include_router(api_router)
 
