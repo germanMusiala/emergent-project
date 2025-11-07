@@ -3345,12 +3345,21 @@ async def buyer_checkout(
     total = sum(item.get("price", 0) * item.get("quantity", 1) for item in items)
     payment_ref = generate_payment_reference()
     
+    # Default store location (Luanda center - would come from seller profile in production)
+    # For MVP, using a central location
+    store_location = "Avenida 4 de Fevereiro, Luanda, Angola"
+    store_latitude = -8.8138  # Luanda center
+    store_longitude = 13.2342
+    
     order = Order(
         buyer_id=current_user["id"],
         buyer_name=current_user["name"],
         items=items,
         total_amount=total,
         delivery_address=delivery_address,
+        store_location=store_location,
+        store_latitude=store_latitude,
+        store_longitude=store_longitude,
         status="pending",
         payment_status="unpaid",
         payment_reference=payment_ref,
