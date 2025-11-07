@@ -167,15 +167,15 @@ function RiderDashboard({ rider, token, onLogout, language = "pt", toggleLanguag
       <header className="bg-green-600 text-white p-4 shadow-lg">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold">🛵 BANKADA Entregador</h1>
-            <p className="text-green-100 text-sm">Olá, {rider?.name}</p>
+            <h1 className="text-2xl font-bold">🛵 BANKADA {t.riderDashboard}</h1>
+            <p className="text-green-100 text-sm">{language === "pt" ? "Olá" : "Hello"}, {rider?.name}</p>
           </div>
           <div className="flex items-center gap-4">
             {/* Location Status */}
             <div className="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg">
               <div className={`w-3 h-3 rounded-full ${locationPermission ? 'bg-green-300 animate-pulse' : 'bg-red-300'}`}></div>
               <span className="text-sm">
-                {locationPermission ? '📍 GPS Ativo' : '📍 GPS Inativo'}
+                {locationPermission ? `📍 ${t.gpsActive}` : `📍 ${t.gpsInactive}`}
               </span>
             </div>
             
@@ -183,15 +183,24 @@ function RiderDashboard({ rider, token, onLogout, language = "pt", toggleLanguag
             <div className="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg">
               <div className={`w-3 h-3 rounded-full ${connected ? 'bg-green-300 animate-pulse' : 'bg-yellow-300'}`}></div>
               <span className="text-sm">
-                {connected ? '🔗 Conectado' : '🔗 Reconectando...'}
+                {connected ? `🔗 ${t.connected}` : `🔗 ${t.reconnecting}`}
               </span>
             </div>
+            
+            {/* Language Toggle */}
+            <Button 
+              onClick={toggleLanguage}
+              variant="outline"
+              className="bg-white/20 hover:bg-white/30 text-white border-white/30"
+            >
+              {language === "en" ? "🇵🇹 PT" : "🇬🇧 EN"}
+            </Button>
             
             <Button 
               onClick={handleLogout}
               className="bg-white text-green-600 hover:bg-green-50"
             >
-              Sair
+              {t.logout}
             </Button>
           </div>
         </div>
