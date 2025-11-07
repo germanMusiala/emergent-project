@@ -2029,13 +2029,8 @@ class BankadaAPITester:
             success4, offer_response = self.run_test(
                 "Workflow: Seller Submits Offer",
                 "POST",
-                f"part-requests/{workflow_request_id}/respond",
+                f"part-requests/{workflow_request_id}/respond?offered_price=25000.0&description=Peça de alta qualidade, entrega imediata&availability=immediate",
                 200,
-                data={
-                    "offered_price": 25000.0,
-                    "description": "Peça de alta qualidade, entrega imediata",
-                    "availability": "immediate"
-                },
                 token=workflow_seller_token
             )
             
