@@ -2986,6 +2986,108 @@ async def generate_bulk_upload_pdf(data: dict, send_email: bool = False, custome
 # PART REQUEST ENDPOINTS (For Sellers to Respond to Unmatched Parts)
 # ============================================================================
 
+@api_router.post("/voice-request")
+async def create_voice_request(
+    description: str,
+    source: str = "voice",
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Create a part request from voice input
+    Uses AI to extract car brand, model, quality, and part name
+    """
+    if current_user["role"] != "buyer":
+        raise HTTPException(status_code=403, detail="Only buyers can create requests")
+    
+    # Use AI to parse the voice description
+    try:
+        llm = LlmChat()
+        analysis_prompt = f"""
+Analise esta solicitação de peça de carro e extraia as seguintes informações em formato JSON:
+- car_brand: marca do carro (ex: Toyota, Honda, VW)
+- car_model: modelo do carro (ex: Corolla, Civic, Golf)
+- quality: qualidade (Genuína/Primeira Linha/Segunda Linha/Ocasião) - inferir se não especificado
+- part_name: nome da peça (ex: pastilhas de travão, filtro de óleo)
+
+Solicitação: "{description}"
+
+Responda APENAS com JSON válido, sem texto adicional.
+"""
+        
+        response = await llm.run_async([UserMessage(content=analysis_prompt)])
+        
+        # Parse AI response
+        import re
+        json_match = re.search(r'\{[^{}]*\}', response.content)
+        if json_match:
+            parsed_data = json.loads(json_match.group())
+        else:
+            parsed_data = {
+                "car_brand": "Não especificado",
+                "car_model": "Não especificado",
+                "quality": "Primeira Linha",
+                "part_name": description[:100]
+            }
+        
+        # Create part request
+        part_request = PartRequest(
+            buyer_id=current_user["id"],
+            buyer_name=current_user.get("name", ""),
+            buyer_email=current_user.get("email"),
+            buyer_phone=current_user.get("phone"),
+            part_name=parsed_data.get("part_name", description[:100]),
+            car_brand=parsed_data.get("car_brand", "Não especificado"),
+            car_model=parsed_data.get("car_model", "Não especificado"),
+            quality=parsed_data.get("quality", "Primeira Linha"),
+            description=f"Criado por voz: {description}",
+            status="open"
+        )
+        
+        await db.part_requests.insert_one(part_request.model_dump())
+        
+        # Notify all sellers via WebSocket
+        await ws_manager.broadcast_to_sellers({
+            "type": "new_part_request",
+            "request_id": part_request.id,
+            "part_name": part_request.part_name,
+            "car_brand": part_request.car_brand,
+            "car_model": part_request.car_model,
+            "created_at": part_request.created_at
+        })
+        
+        # Send email notifications to sellers
+        sellers = await db.users.find({"role": "store_owner"}, {"_id": 0, "email": 1, "name": 1}).to_list(length=None)
+        for seller in sellers:
+            if seller.get("email"):
+                send_email_notification(
+                    to_email=seller["email"],
+                    subject=f"Novo Pedido - {part_request.part_name}",
+                    body=f"Um cliente procura: {part_request.part_name} para {part_request.car_brand} {part_request.car_model}. Entre na sua conta para responder.",
+                    html=f"""
+                    <h2>Novo Pedido de Peça</h2>
+                    <p>Olá {seller.get('name', 'Vendedor')},</p>
+                    <p>Um cliente está à procura de:</p>
+                    <ul>
+                        <li><strong>Peça:</strong> {part_request.part_name}</li>
+                        <li><strong>Veículo:</strong> {part_request.car_brand} {part_request.car_model}</li>
+                        <li><strong>Qualidade:</strong> {part_request.quality}</li>
+                    </ul>
+                    <p>Entre na sua conta BANKADA para submeter uma proposta.</p>
+                    <p>Atenciosamente,<br/>Equipa BANKADA</p>
+                    """
+                )
+        
+        return {
+            "success": True,
+            "request_id": part_request.id,
+            "message": "Pedido criado com sucesso",
+            "parsed_data": parsed_data
+        }
+        
+    except Exception as e:
+        logger.error(f"Error creating voice request: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Erro ao processar pedido: {str(e)}")
+
 @api_router.get("/part-requests")
 async def get_part_requests(
     status: str = "open",
