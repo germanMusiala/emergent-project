@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "sonner";
 import axios from "axios";
 import { API, translations } from "@/App";
+import PartRequestsModal from "@/components/PartRequestsModal";
 
 const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }) => {
   const [myParts, setMyParts] = useState([]);
@@ -15,6 +16,7 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingPart, setEditingPart] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showPartRequests, setShowPartRequests] = useState(false);
   const [formData, setFormData] = useState({
     car_brand: "",
     car_model: "",
