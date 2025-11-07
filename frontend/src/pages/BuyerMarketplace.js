@@ -380,45 +380,86 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
     
-    recognition.lang = language === "pt" ? "pt-PT" : "en-US";
+    recognition.lang = "pt-PT"; // Portuguese recognition
     recognition.continuous = false;
     recognition.interimResults = false;
 
     recognition.onstart = () => {
       setIsListening(true);
-      toast.info("🎤 Diga qual peça você precisa... (ex: pastilhas de travão para Toyota Corolla Genuína)");
+      toast.info("🎤 Diga qual peça você precisa... (ex: pastilhas de travão para Toyota Corolla)");
     };
 
     recognition.onresult = async (event) => {
       const transcript = event.results[0][0].transcript;
+      setIsListening(false);
+      
+      // Display what was heard
       toast.success(`Ouvi: "${transcript}"`);
       
-      // Create part request from voice
+      // NEW: Create text suggestions based on voice input
       try {
-        const response = await axios.post(
-          `${API}/voice-request`,
-          {
-            description: transcript,
-            source: "voice"
-          },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        // First, try to search for matching parts
+        const searchResponse = await axios.get(`${API}/car-parts?status=approved&search=${encodeURIComponent(transcript)}`);
         
-        if (response.data.success) {
-          toast.success("✓ Pedido criado! Vendedores serão notificados.");
-          // Optionally open the part requests modal
-          setTimeout(() => {
-            setShowPartRequests(true);
-          }, 1500);
+        if (searchResponse.data && searchResponse.data.length > 0) {
+          // Found matching parts - display them
+          setParts(searchResponse.data);
+          setFilteredParts(searchResponse.data);
+          
+          // Create written suggestions
+          const suggestions = searchResponse.data.slice(0, 3).map(part => 
+            `${part.title} - ${part.car_brand} ${part.car_model} (${part.price} Kzs)`
+          ).join('\n');
+          
+          toast(<div className="space-y-2">
+            <p className="font-bold">✅ Peças Encontradas:</p>
+            <p className="text-sm whitespace-pre-line">{suggestions}</p>
+          </div>, { duration: 8000 });
+          
+          window.scrollTo({ top: 800, behavior: 'smooth' });
+        } else {
+          // No parts found - create request and suggest mechanic
+          const response = await axios.post(
+            `${API}/voice-request`,
+            {
+              description: transcript,
+              source: "voice"
+            },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          
+          if (response.data.success) {
+            // Show suggestions with mechanic recommendation
+            toast(<div className="space-y-3 p-2">
+              <p className="font-bold text-green-700">✓ Pedido Criado com Sucesso!</p>
+              <p className="text-sm">Vendedores foram notificados sobre:</p>
+              <p className="text-sm font-semibold bg-blue-50 p-2 rounded">
+                {response.data.parsed_data?.part_name || transcript}
+              </p>
+              <div className="border-t pt-2 mt-2">
+                <p className="text-sm font-semibold text-purple-700">💡 Sugestão:</p>
+                <p className="text-xs text-gray-700">
+                  Para diagnóstico profissional, visite um mecânico especializado.
+                  Recomendamos agendar uma avaliação completa do veículo.
+                </p>
+              </div>
+              <button 
+                onClick={() => setShowPartRequests(true)}
+                className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 w-full"
+              >
+                Ver Meus Pedidos →
+              </button>
+            </div>, { duration: 12000 });
+          }
         }
       } catch (error) {
-        toast.error("Erro ao criar pedido: " + (error.response?.data?.detail || error.message));
+        toast.error("Erro ao processar pedido: " + (error.response?.data?.detail || error.message));
       }
     };
 
     recognition.onerror = (event) => {
       setIsListening(false);
-      toast.error("Erro no reconhecimento de voz");
+      toast.error("Erro no reconhecimento de voz: " + event.error);
     };
 
     recognition.onend = () => {
