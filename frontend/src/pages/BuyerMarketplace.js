@@ -88,6 +88,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [aiSuggestions, setAiSuggestions] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   
+  // Part Requests
+  const [showPartRequests, setShowPartRequests] = useState(false);
+  
   // Voice Search
   const [isListening, setIsListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
