@@ -141,6 +141,12 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <Button 
+              onClick={() => setShowPartRequests(true)}
+              className="bg-purple-600 hover:bg-purple-700"
+            >
+              📋 Pedidos de Peças
+            </Button>
             <Button onClick={toggleLanguage} variant="outline" data-testid="language-toggle-btn">
               {language === "en" ? "🇵🇹 PT" : "🇬🇧 EN"}
             </Button>
