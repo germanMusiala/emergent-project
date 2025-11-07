@@ -1921,13 +1921,8 @@ class BankadaAPITester:
             success2, response2 = self.run_test(
                 "Buyer Cannot Respond to Requests",
                 "POST",
-                f"part-requests/{self.test_part_request_id}/respond",
+                f"part-requests/{self.test_part_request_id}/respond?offered_price=10000.0&description=Test&availability=immediate",
                 403,  # Should fail with 403 Forbidden
-                data={
-                    "offered_price": 10000.0,
-                    "description": "Test",
-                    "availability": "immediate"
-                },
                 token=self.part_request_buyer_token
             )
         else:
