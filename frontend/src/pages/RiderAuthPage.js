@@ -69,7 +69,7 @@ function RiderAuthPage({ onLoginSuccess }) {
     <div className="min-h-screen bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center p-4">
       <Card className="w-full max-w-md p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-green-800">🛵 BANKADA</h1>
+          <h1 className="logo-mega text-green-800 tracking-tight mb-2">🛵 BANKADA</h1>
           <p className="text-slate-600 mt-2">Portal do Entregador</p>
         </div>
 
