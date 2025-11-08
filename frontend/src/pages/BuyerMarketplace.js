@@ -1431,25 +1431,25 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <Dialog open={show4StepSearch} onOpenChange={(open) => { setShow4StepSearch(open); if (!open) reset4StepSearch(); }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl">🔍 Busca Estruturada em 4 Passos</DialogTitle>
+            <DialogTitle className="text-2xl">🔍 Busca Simplificada em 2 Passos</DialogTitle>
             <p className="text-sm text-slate-600 mt-2">
-              Encontre a peça perfeita respondendo algumas perguntas simples
+              Encontre a peça perfeita de forma rápida e intuitiva
             </p>
           </DialogHeader>
 
           {/* Progress Indicator */}
           <div className="flex items-center justify-between mb-8">
-            {[1, 2, 3, 4].map((step) => (
+            {[1, 2].map((step) => (
               <div key={step} className="flex-1 flex items-center">
-                <div className={`flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg ${
+                <div className={`flex items-center justify-center w-16 h-16 rounded-full font-bold text-xl ${
                   searchStep === step ? 'bg-green-600 text-white' : 
                   searchStep > step ? 'bg-green-200 text-green-800' : 
                   'bg-slate-200 text-slate-500'
                 }`}>
                   {step}
                 </div>
-                {step < 4 && (
-                  <div className={`flex-1 h-2 mx-2 ${
+                {step < 2 && (
+                  <div className={`flex-1 h-2 mx-4 ${
                     searchStep > step ? 'bg-green-200' : 'bg-slate-200'
                   }`} />
                 )}
