@@ -695,6 +695,7 @@ metadata:
 
 test_plan:
   current_focus:
+    - "Bankada Logo 2x Bigger and Bolder on All Interfaces"
     - "4-Step Search Flow for Buyers"
     - "AdminDashboard - Tabs functionality"
   stuck_tasks: []
