@@ -71,18 +71,18 @@ code {
 /* Responsive logo sizing */
 @media (max-width: 1024px) {
   .logo-image-2x {
-    height: 144px !important;        /* Scaled for tablet */
+    height: 288px !important;        /* Scaled for tablet */
   }
   .logo-image-header {
-    height: 60px !important;
+    height: 120px !important;
   }
 }
 
 @media (max-width: 768px) {
   .logo-image-2x {
-    height: 96px !important;         /* Scaled for mobile */
+    height: 192px !important;        /* Scaled for mobile */
   }
   .logo-image-header {
-    height: 40px !important;
+    height: 80px !important;
   }
 }
