@@ -442,13 +442,13 @@ backend:
         comment: "Garage endpoints working: POST/GET/DELETE /garage/cars"
 
 frontend:
-  - task: "Bankada Logo 2x Bigger and Bolder on All Interfaces"
+  - task: "Bankada Logo IMAGE 2x Bigger on All Interfaces"
     implemented: true
-    working: true
+    working: "NA"
     file: "/app/frontend/src/App.css + All page files"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
