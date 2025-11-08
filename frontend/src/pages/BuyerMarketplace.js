@@ -1457,13 +1457,13 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             ))}
           </div>
 
-          {/* Step 1: Select Car Brand & Model */}
+          {/* Step 1: Car Details & Search Query Combined */}
           {searchStep === 1 && (
             <div className="space-y-6">
-              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
-                <h3 className="font-bold text-green-900 text-xl mb-4">🚗 Passo 1: Selecione a Marca e Modelo do Seu Carro</h3>
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-8 rounded-xl border-2 border-green-300">
+                <h3 className="font-bold text-green-900 text-2xl mb-6 text-center">🚗 Passo 1: Informações do Carro e Busca</h3>
                 
-                <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
                     <label className="font-medium text-lg mb-2 block">Marca do Carro</label>
                     <select
@@ -1481,21 +1481,34 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                     </select>
                   </div>
 
-                  {selectedBrand && (
-                    <div>
-                      <label className="font-medium text-lg mb-2 block">Modelo do Carro</label>
-                      <select
-                        value={selectedModel}
-                        onChange={(e) => setSelectedModel(e.target.value)}
-                        className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
-                      >
-                        <option value="">Selecione o modelo...</option>
-                        {CAR_MODELS[selectedBrand]?.map((model) => (
-                          <option key={model} value={model}>{model}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
+                  <div>
+                    <label className="font-medium text-lg mb-2 block">Modelo do Carro</label>
+                    <select
+                      value={selectedModel}
+                      onChange={(e) => setSelectedModel(e.target.value)}
+                      className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
+                      disabled={!selectedBrand}
+                    >
+                      <option value="">Selecione o modelo...</option>
+                      {CAR_MODELS[selectedBrand]?.map((model) => (
+                        <option key={model} value={model}>{model}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="font-medium text-lg mb-2 block">🔍 Busca Inteligente (opcional)</label>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Ex: Pastilhas de freio, Radiador, Filtro de ar..."
+                      className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
+                    />
+                    <p className="text-sm text-slate-500 mt-2">💡 Digite palavras-chave para encontrar peças específicas</p>
+                  </div>
                 </div>
               </div>
 
@@ -1503,9 +1516,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 <Button
                   onClick={handle4StepNext}
                   disabled={!selectedBrand || !selectedModel}
-                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+                  className="bg-green-600 hover:bg-green-700 text-white px-10 py-4 text-xl font-bold"
                 >
-                  Próximo →
+                  Continuar →
                 </Button>
               </div>
             </div>
