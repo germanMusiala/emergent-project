@@ -19,7 +19,10 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
   
   const [purchaseForm, setPurchaseForm] = useState({
     duration_days: 7,
-    ad_url: ""
+    ad_url: "",
+    budget: 0,
+    target_regions: [],
+    target_car_models: []
   });
   
   const [uploadFile, setUploadFile] = useState(null);
