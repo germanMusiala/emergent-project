@@ -458,7 +458,7 @@ frontend:
           Implemented 2x bigger logo IMAGE across all interfaces:
           
           Updated files:
-          1. App.css: Added logo-mega (9rem/900fw) and logo-image-mega (256px) classes
+          1. App.css: Added logo-image-2x (192px - 2x of original 96px) and logo-image-header (80px - 2x of original 40px) classes
           2. RiderAuthPage.js: Applied logo-mega
           3. RiderDashboard.js: Applied logo-mega to header
           4. NewAdminDashboard.js: Enhanced admin panel logo
