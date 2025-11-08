@@ -123,11 +123,11 @@ const AdminDashboard = ({ user, onLogout, language, toggleLanguage, token }) => 
             <img 
               src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
               alt="BANKADA" 
-              className="logo-image-mega"
+              className="logo-image-header"
             />
             <div>
-              <h1 className="logo-mega text-slate-800 tracking-tight">BANKADA</h1>
-              <p className="text-sm text-slate-600 font-semibold">{t.admin} {t.dashboard} - {user.name}</p>
+              <h1 className="text-xl font-bold text-slate-800">{t.admin} {t.dashboard}</h1>
+              <p className="text-xs text-slate-600">{user.name}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
