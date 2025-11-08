@@ -14,17 +14,17 @@ code {
     monospace;
 }
 
-/* Logo Image Styling - 2x bigger than original */
+/* Logo Image Styling - 4x bigger than original (2x current) */
 .logo-image-2x {
-  height: 192px !important;          /* 2x of h-24 (96px) = 192px */
+  height: 384px !important;          /* 4x of original (96px) = 384px, 2x of previous 192px */
   width: auto !important;
-  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
 }
 
 .logo-image-header {
-  height: 80px !important;           /* 2x of h-10 (40px) = 80px */
+  height: 160px !important;          /* 4x of original (40px) = 160px, 2x of previous 80px */
   width: auto !important;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
 }
 
 /* Product Card Styling - Make listings smaller and more compact */
