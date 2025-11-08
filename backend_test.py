@@ -4193,19 +4193,44 @@ class BankadaAPITester:
         return all_success
 
 def main():
+    import sys
+    
+    # Check if specific test requested
+    if len(sys.argv) > 1 and sys.argv[1] == "targeting":
+        print("🎯 RUNNING ADVERTISER TARGETING & BUDGET TESTS ONLY")
+        print("=" * 60)
+        
+        tester = BankadaAPITester()
+        success = tester.test_advertiser_targeting_budget_features()
+        
+        # Print results
+        print("\n" + "=" * 60)
+        print(f"📊 TARGETING TESTS RESULTS")
+        print(f"Tests passed: {tester.tests_passed}/{tester.tests_run}")
+        print(f"Success rate: {(tester.tests_passed/tester.tests_run*100):.1f}%")
+        
+        if tester.failed_tests:
+            print(f"\n❌ Failed Tests:")
+            for failure in tester.failed_tests:
+                print(f"  - {failure}")
+        else:
+            print(f"\n✅ ALL TARGETING TESTS PASSED!")
+        
+        return 0 if success else 1
+    
     print("🚀 Starting BANKADA PRIORITY TESTING...")
-    print("🎯 FOCUS: Part Request System for Sellers to Respond to Unmatched Parts")
-    print("📋 Testing: Bulk Upload → Create Requests → Seller Responds → Buyer Accepts → Complete Workflow")
+    print("🎯 FOCUS: Advertiser Targeting & Budget Features")
+    print("📋 Testing: Campaign Creation → Targeting Fields → Retrieval → Optional Fields → No Breaking Changes")
     print("=" * 80)
     
     tester = BankadaAPITester()
     
-    # Test sequence - focusing on Part Request System from review request
+    # Test sequence - focusing on Advertiser Targeting from review request
     tests = [
         ("Root Endpoint", tester.test_root_endpoint),
         
-        # PRIORITY: Part Request System Tests
-        ("🎯 PART REQUEST SYSTEM - COMPLETE TESTING", tester.test_part_request_system_complete),
+        # PRIORITY: Advertiser Targeting & Budget Tests
+        ("🎯 ADVERTISER TARGETING & BUDGET FEATURES - COMPLETE TESTING", tester.test_advertiser_targeting_budget_features),
     ]
     
     for test_name, test_func in tests:
