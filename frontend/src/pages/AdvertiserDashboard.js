@@ -488,6 +488,40 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
                 />
               </div>
 
+              <div>
+                <Label>Orçamento Diário (Kzs)</Label>
+                <Input
+                  type="number"
+                  value={purchaseForm.budget}
+                  onChange={(e) => setPurchaseForm({ ...purchaseForm, budget: parseInt(e.target.value) })}
+                  placeholder="10000"
+                  className="mt-2"
+                />
+                <p className="text-xs text-slate-500 mt-1">Defina quanto deseja gastar por dia</p>
+              </div>
+
+              <div>
+                <Label>Regiões-Alvo (opcional)</Label>
+                <Input
+                  value={purchaseForm.target_regions.join(', ')}
+                  onChange={(e) => setPurchaseForm({ ...purchaseForm, target_regions: e.target.value.split(',').map(r => r.trim()) })}
+                  placeholder="Luanda, Benguela, Huambo"
+                  className="mt-2"
+                />
+                <p className="text-xs text-slate-500 mt-1">Separe regiões por vírgula</p>
+              </div>
+
+              <div>
+                <Label>Modelos de Carros-Alvo (opcional)</Label>
+                <Input
+                  value={purchaseForm.target_car_models.join(', ')}
+                  onChange={(e) => setPurchaseForm({ ...purchaseForm, target_car_models: e.target.value.split(',').map(m => m.trim()) })}
+                  placeholder="Toyota Corolla, Honda Civic, BMW X5"
+                  className="mt-2"
+                />
+                <p className="text-xs text-slate-500 mt-1">Separe modelos por vírgula</p>
+              </div>
+
               <div className="p-4 bg-green-50 rounded-lg border border-green-200">
                 <div className="flex justify-between items-center">
                   <span className="font-semibold">Total a Pagar:</span>
