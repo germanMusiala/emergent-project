@@ -584,7 +584,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
               </svg>
             </div>
             <div>
-              <h1 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>🛡️ Painel de Administração - BANKADA</h1>
+              <h1 className={`logo-mega ${darkMode ? 'text-white' : 'text-slate-800'}`}>🛡️ BANKADA</h1>
+              <p className={`text-sm ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Painel de Administração</p>
               <p className={`text-xs ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Olá, {user?.email}</p>
             </div>
           </div>
