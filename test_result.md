@@ -896,6 +896,7 @@ test_plan:
     - "Campaign Renewal Endpoint"
     - "Escrow 48-Hour Timeout Verification"
     - "Bankada Logo 2x Bigger and Bolder on All Interfaces"
+    - "Advertiser Targeting & Budget Features"
 
 agent_communication:
   - agent: "main"
