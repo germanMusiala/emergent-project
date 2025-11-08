@@ -14,32 +14,17 @@ code {
     monospace;
 }
 
-/* Logo Styling - EXTRA LARGE AND BOLD */
-.logo-mega {
-  font-size: 9rem !important;        /* 144px - 2x larger */
-  font-weight: 900 !important;
-  letter-spacing: -0.04em;
-  text-shadow: 3px 3px 8px rgba(0,0,0,0.2);
-  line-height: 1;
-}
-
-.logo-large {
-  font-size: 7rem !important;        /* 112px for medium screens */
-  font-weight: 900 !important;
-  letter-spacing: -0.04em;
-  text-shadow: 3px 3px 8px rgba(0,0,0,0.2);
-}
-
-.logo-image-mega {
-  height: 256px !important;          /* 2x larger - 256px */
-  width: auto !important;
-  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
-}
-
-.logo-image {
-  height: 180px !important;          /* Large fallback */
+/* Logo Image Styling - 2x bigger than original */
+.logo-image-2x {
+  height: 192px !important;          /* 2x of h-24 (96px) = 192px */
   width: auto !important;
   filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+}
+
+.logo-image-header {
+  height: 80px !important;           /* 2x of h-10 (40px) = 80px */
+  width: auto !important;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
 }
 
 /* Product Card Styling - Make listings smaller and more compact */
