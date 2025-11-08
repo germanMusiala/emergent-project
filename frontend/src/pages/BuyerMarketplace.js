@@ -623,10 +623,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               <img 
                 src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
                 alt="BANKADA" 
-                className="logo-image-mega"
+                className="logo-image-2x"
               />
               <div>
-                <h1 className="logo-mega text-red-600 tracking-tight">BANKADA</h1>
+                <h1 className="text-4xl font-bold text-red-600 tracking-tight">BANKADA</h1>
                 <p className="text-2xl text-slate-700 font-bold mt-2">
                   {selectedCar ? (
                     <span className="text-blue-600">
