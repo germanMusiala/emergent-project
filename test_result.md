@@ -768,7 +768,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Bankada Logo 2x Bigger and Bolder on All Interfaces"
     - "4-Step Search Flow for Buyers"
     - "AdminDashboard - Tabs functionality"
   stuck_tasks: []
@@ -781,6 +780,7 @@ test_plan:
     - "Advertiser Analytics Endpoint"
     - "Campaign Renewal Endpoint"
     - "Escrow 48-Hour Timeout Verification"
+    - "Bankada Logo 2x Bigger and Bolder on All Interfaces"
 
 agent_communication:
   - agent: "main"
