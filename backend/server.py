@@ -782,6 +782,7 @@ async def create_car_part(
     car_model: str = Form(...),
     part_type: str = Form(...),
     category: str = Form(...),
+    quality: str = Form("Primeira Linha"),  # NEW: Quality parameter
     title: str = Form(...),
     description: str = Form(...),
     price: float = Form(...),
@@ -835,6 +836,7 @@ async def create_car_part(
         price=price,
         images=adjusted_images,  # Use auto-adjusted images
         category=category,
+        quality=quality,  # NEW: Store the quality type
         quality_score=avg_quality,
         status="approved" if avg_quality >= 0.75 else "pending"  # Auto-approve high quality images
     )
