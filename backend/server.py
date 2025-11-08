@@ -87,8 +87,9 @@ class CarPart(BaseModel):
     price: float
     images: List[str] = []
     category: str = "Other"  # Cooling, Engine, Brakes, Tires, Electrical, Body, Maintenance, Other
+    quality: str = "Primeira Linha"  # Genuína, Primeira Linha, Segunda Linha, Ocasião
     status: str = "pending"  # pending, approved, rejected
-    quality_score: float = 0.0
+    quality_score: float = 0.0  # Image quality score
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class CarPartCreate(BaseModel):
