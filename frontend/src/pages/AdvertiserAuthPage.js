@@ -83,8 +83,8 @@ const AdvertiserAuthPage = ({ onLoginSuccess }) => {
           <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-600 rounded-full mb-4">
             <span className="text-4xl">📢</span>
           </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Portal de Anunciantes</h1>
-          <p className="text-slate-600">BANKADA - Mercado Digital</p>
+          <h1 className="logo-mega text-slate-800 tracking-tight mb-2">BANKADA</h1>
+          <p className="text-slate-600 text-lg font-semibold">Portal de Anunciantes - Mercado Digital</p>
         </div>
 
         {/* Toggle Tabs */}
