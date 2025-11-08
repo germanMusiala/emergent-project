@@ -519,7 +519,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  // 4-Step Search Functions
+  // 2-Step Search Functions
   const start4StepSearch = () => {
     setShow4StepSearch(true);
     setSearchStep(1);
