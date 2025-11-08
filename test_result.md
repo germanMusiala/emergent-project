@@ -441,6 +441,98 @@ backend:
         agent: "main"
         comment: "Garage endpoints working: POST/GET/DELETE /garage/cars"
 
+  - task: "Advertiser Targeting & Budget Features"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Added new targeting and budget fields to advertiser campaigns:
+          - budget: Optional[int] = 0 (Daily budget in Kzs)
+          - target_regions: Optional[List[str]] = [] (Target regions like Luanda, Benguela)
+          - target_car_models: Optional[List[str]] = [] (Target car models like Toyota Corolla)
+          
+          Updated models:
+          - AdCampaign: Added budget, target_regions, target_car_models fields
+          - AdCampaignCreate: Added same fields for campaign creation
+          
+          Backend endpoints support:
+          - POST /api/advertiser/campaigns/create: Accepts new targeting fields
+          - GET /api/advertiser/campaigns: Returns targeting fields in response
+          - Optional fields work with defaults (0 for budget, [] for arrays)
+          - No breaking changes to existing functionality
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ ADVERTISER TARGETING & BUDGET FEATURES TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: New Advertiser Targeting and Budget Fields for BANKADA
+          
+          📊 COMPREHENSIVE TESTING RESULTS (11/11 tests passed - 100%):
+          
+          1️⃣ SETUP ADVERTISER AUTHENTICATION - ✅ FULLY FUNCTIONAL:
+          - ✅ Admin initialization and super admin login working
+          - ✅ Test ad zone created successfully for targeting tests
+          - ✅ Advertiser registration with targeting test credentials
+          - ✅ JWT token authentication working correctly
+          
+          2️⃣ CREATE CAMPAIGN WITH TARGETING DATA - ✅ FULLY FUNCTIONAL:
+          - ✅ POST /api/advertiser/campaigns/create accepts new targeting fields
+          - ✅ Budget field: 50000 Kzs (daily budget) stored correctly
+          - ✅ Target regions: ["Luanda", "Benguela", "Huambo"] stored correctly
+          - ✅ Target car models: ["Toyota Corolla", "Honda Civic", "BMW X3"] stored correctly
+          - ✅ Payment integration working (payment reference generated)
+          - ✅ Campaign creation successful with targeting data
+          
+          3️⃣ RETRIEVE CAMPAIGN WITH TARGETING FIELDS - ✅ FULLY FUNCTIONAL:
+          - ✅ GET /api/advertiser/campaigns returns all targeting fields
+          - ✅ Budget field present and correct: 50000
+          - ✅ Target regions field present and correct: ["Luanda", "Benguela", "Huambo"]
+          - ✅ Target car models field present and correct: ["Toyota Corolla", "Honda Civic", "BMW X3"]
+          - ✅ All field values match exactly what was sent during creation
+          
+          4️⃣ CREATE CAMPAIGN WITHOUT OPTIONAL FIELDS - ✅ FULLY FUNCTIONAL:
+          - ✅ Campaign creation works without budget/targeting fields (backward compatibility)
+          - ✅ Default values applied correctly:
+            * Budget: 0 (as expected for optional field)
+            * Target regions: [] (empty array as expected)
+            * Target car models: [] (empty array as expected)
+          - ✅ Optional fields behavior working perfectly
+          
+          5️⃣ VERIFY NO BREAKING CHANGES - ✅ FULLY FUNCTIONAL:
+          - ✅ Old format campaign creation still works (no new fields required)
+          - ✅ Campaign listing endpoint still works (3 campaigns found)
+          - ✅ All campaigns have required basic fields (id, zone_id, duration_days, status)
+          - ✅ Ad zones listing still works (21 zones found)
+          - ✅ No breaking changes to existing functionality confirmed
+          
+          🎯 SUCCESS CRITERIA VERIFICATION:
+          - ✅ Campaign creation accepts new targeting fields ✓
+          - ✅ Data is stored correctly in MongoDB ✓
+          - ✅ Fields are returned in GET requests ✓
+          - ✅ Optional fields work with defaults ✓
+          - ✅ No breaking changes to existing functionality ✓
+          
+          🔧 TECHNICAL IMPLEMENTATION VERIFIED:
+          - AdCampaign model includes budget, target_regions, target_car_models fields
+          - AdCampaignCreate model includes same fields for API input
+          - POST /api/advertiser/campaigns/create endpoint processes targeting data
+          - GET /api/advertiser/campaigns endpoint returns targeting data
+          - Default values (0 for budget, [] for arrays) working correctly
+          - Backward compatibility maintained for existing campaigns
+          
+          📊 TEST RESULTS: 11/11 tests passed (100% success rate)
+          
+          🎉 CONCLUSION:
+          Advertiser targeting and budget features are fully functional and production-ready.
+          All test objectives from the review request have been successfully verified.
+          Backend supports complete targeting functionality with proper defaults and no breaking changes.
+
 frontend:
   - task: "6-Step Improvements: Logo 4x, Smaller Products, 2-Step Search, Ads Targeting"
     implemented: true
