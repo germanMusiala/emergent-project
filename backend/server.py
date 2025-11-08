@@ -270,6 +270,9 @@ class AdCampaign(BaseModel):
     payment_reference: str
     ad_image: Optional[str] = None
     ad_url: Optional[str] = None
+    budget: Optional[int] = 0  # Daily budget in Kzs
+    target_regions: Optional[List[str]] = []
+    target_car_models: Optional[List[str]] = []
     status: str = "pendente"  # pendente, aprovado, rejeitado, ativo, expirado
     rejection_reason: Optional[str] = None
     impressions: int = 0
