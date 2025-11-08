@@ -1415,7 +1415,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </DialogContent>
       </Dialog>
 
-      {/* 4-Step Search Modal */}
+      {/* 2-Step Search Modal */}
       <Dialog open={show4StepSearch} onOpenChange={(open) => { setShow4StepSearch(open); if (!open) reset4StepSearch(); }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
