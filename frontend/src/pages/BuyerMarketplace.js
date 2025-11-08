@@ -727,7 +727,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </div>
 
-      {/* 4-Step Search Promotion Section */}
+      {/* 2-Step Search Promotion Section */}
       <div className="bg-gradient-to-br from-green-50 to-emerald-100 py-12 border-b-4 border-green-300">
         <div className="max-w-5xl mx-auto px-6">
           <div className="text-center mb-8">
