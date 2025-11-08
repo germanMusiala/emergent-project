@@ -470,10 +470,14 @@ frontend:
           10. AdminDashboard.js: Applied logo-image-mega
           11. BuyerMarketplace.js: Already had correct classes (verified)
           
-          All pages now display BANKADA logo 2x bigger and bolder as requested.
+          All pages now display BANKADA logo IMAGE 2x bigger as requested:
+          - Auth pages: 192px (2x of original 96px)
+          - Dashboard headers: 80px (2x of original 40px)
+          - Text "BANKADA" kept at reasonable sizes (not enlarged)
+          
           Responsive design included for mobile and tablet screens.
           
-          Needs frontend testing to verify visual appearance on all pages.
+          Needs frontend testing to verify logo image sizes on all pages.
       - working: true
         agent: "testing"
         comment: |
