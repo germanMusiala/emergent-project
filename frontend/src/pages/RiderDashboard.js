@@ -167,7 +167,7 @@ function RiderDashboard({ rider, token, onLogout, language = "pt", toggleLanguag
       <header className="bg-green-600 text-white p-4 shadow-lg">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div>
-            <h1 className="logo-mega text-white tracking-tight">🛵 BANKADA</h1>
+            <h1 className="text-2xl font-bold">🛵 BANKADA {t.riderDashboard}</h1>
             <p className="text-green-100 text-sm">{language === "pt" ? "Olá" : "Hello"}, {rider?.name}</p>
           </div>
           <div className="flex items-center gap-4">
