@@ -67,7 +67,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Bulk Upload State
   const [showBulkUpload, setShowBulkUpload] = useState(false);
   
-  // 4-Step Search Flow States
+  // 2-Step Search Flow States
   const [searchStep, setSearchStep] = useState(1);
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedModel, setSelectedModel] = useState("");
