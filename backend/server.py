@@ -283,6 +283,9 @@ class AdCampaignCreate(BaseModel):
     zone_id: str
     duration_days: int  # 7, 14, or 30
     ad_url: Optional[str] = None
+    budget: Optional[int] = 0  # Daily budget in Kzs
+    target_regions: Optional[List[str]] = []
+    target_car_models: Optional[List[str]] = []
 
 class AdCampaignApproval(BaseModel):
     campaign_id: str
