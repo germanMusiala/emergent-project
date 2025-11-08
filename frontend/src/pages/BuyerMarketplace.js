@@ -1527,19 +1527,66 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           {/* Step 2: Quality & Category with Results */}
           {searchStep === 2 && (
             <div className="space-y-6">
-              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
-                <h3 className="font-bold text-green-900 text-xl mb-4">✅ Resumo da Sua Busca</h3>
+              <div className="bg-gradient-to-br from-blue-50 to-purple-50 p-8 rounded-xl border-2 border-blue-300">
+                <h3 className="font-bold text-blue-900 text-2xl mb-6 text-center">⭐ Passo 2: Filtros e Resultados</h3>
                 
-                <div className="space-y-3 text-lg">
-                  <p><strong>🚗 Carro:</strong> {selectedBrand} {selectedModel}</p>
-                  <p><strong>⭐ Qualidade:</strong> {QUALITIES.find(q => q.id === selectedQuality)?.name}</p>
-                  <p><strong>🔧 Categoria:</strong> {CATEGORIES.find(c => c.id === selectedSearchCategory)?.name}</p>
+                {/* Quality Filter */}
+                <div className="mb-6">
+                  <label className="font-medium text-lg mb-3 block">Qualidade da Peça (opcional)</label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {QUALITIES.map((quality) => (
+                      <button
+                        key={quality.id}
+                        onClick={() => setSelectedQuality(selectedQuality === quality.id ? "" : quality.id)}
+                        className={`p-4 rounded-lg border-2 transition-all duration-200 ${
+                          selectedQuality === quality.id
+                            ? 'border-blue-600 bg-blue-100 shadow-lg scale-105'
+                            : 'border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        <div className="text-3xl mb-2">
+                          {quality.id === "Genuina" ? "💎" : 
+                           quality.id === "Primeira" ? "⭐" : 
+                           quality.id === "Segunda" ? "🔧" : "♻️"}
+                        </div>
+                        <p className="text-sm font-bold">{quality.name}</p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                
-                <div className="mt-6 p-4 bg-white rounded-lg">
-                  <p className="text-center text-slate-700 font-medium">
-                    {loading ? "A carregar peças..." : `${filteredParts.length} peças encontradas!`}
-                  </p>
+
+                {/* Category Filter (optional) */}
+                <div className="mb-6">
+                  <label className="font-medium text-lg mb-3 block">Categoria da Peça (opcional)</label>
+                  <select
+                    value={selectedSearchCategory}
+                    onChange={(e) => setSelectedSearchCategory(e.target.value)}
+                    className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="">Todas as Categorias</option>
+                    {CATEGORIES.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.icon} {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Search Summary */}
+                <div className="bg-white p-6 rounded-xl border-2 border-green-300">
+                  <h4 className="font-bold text-green-900 text-lg mb-3">✅ Resumo da Busca</h4>
+                  <div className="space-y-2 text-base">
+                    <p><strong>🚗 Carro:</strong> {selectedBrand} {selectedModel}</p>
+                    {searchQuery && <p><strong>🔍 Busca:</strong> {searchQuery}</p>}
+                    {selectedQuality && <p><strong>⭐ Qualidade:</strong> {QUALITIES.find(q => q.id === selectedQuality)?.name}</p>}
+                    {selectedSearchCategory && <p><strong>🔧 Categoria:</strong> {CATEGORIES.find(c => c.id === selectedSearchCategory)?.name}</p>}
+                  </div>
+                  
+                  <div className="mt-4 p-3 bg-green-100 rounded-lg text-center">
+                    <p className="text-green-900 font-bold text-xl">
+                      {loading ? "🔄 A carregar peças..." : `✅ ${filteredParts.length} peças encontradas!`}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -1547,15 +1594,15 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 <Button
                   onClick={handle4StepBack}
                   variant="outline"
-                  className="px-8 py-3 text-lg"
+                  className="px-8 py-4 text-lg"
                 >
                   ← Voltar
                 </Button>
                 <Button
                   onClick={() => setShow4StepSearch(false)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-10 py-4 text-xl font-bold"
                 >
-                  Ver Resultados
+                  Ver Resultados 🎯
                 </Button>
               </div>
             </div>
