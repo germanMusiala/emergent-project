@@ -2030,6 +2030,9 @@ async def create_ad_campaign(
             amount_paid=price,
             payment_reference=payment_ref,
             ad_url=campaign_data.ad_url,
+            budget=campaign_data.budget,
+            target_regions=campaign_data.target_regions,
+            target_car_models=campaign_data.target_car_models,
             status="aguardando_pagamento"
         )
         
