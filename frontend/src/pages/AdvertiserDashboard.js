@@ -256,8 +256,8 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
       <header className="bg-white shadow-md border-b">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div>
-            <h1 className="logo-mega text-slate-800 tracking-tight">BANKADA</h1>
-            <p className="text-slate-600 text-lg font-semibold">Portal de Anunciantes - {user.company_name}</p>
+            <h1 className="text-2xl font-bold text-slate-800">Portal de Anunciantes</h1>
+            <p className="text-sm text-slate-600">{user.company_name}</p>
           </div>
           <Button onClick={onLogout} variant="outline" className="text-red-600">
             Sair
