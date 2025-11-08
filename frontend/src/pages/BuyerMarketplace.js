@@ -921,6 +921,19 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                     <p className="flex items-center gap-1 truncate">
                       <span>📋</span> {part.car_model}
                     </p>
+                    {/* Quality Badge */}
+                    {part.quality && (
+                      <div className="mt-1">
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          part.quality === 'Genuína' ? 'bg-green-100 text-green-700' :
+                          part.quality === 'Primeira Linha' ? 'bg-blue-100 text-blue-700' :
+                          part.quality === 'Segunda Linha' ? 'bg-yellow-100 text-yellow-700' :
+                          'bg-gray-100 text-gray-700'
+                        }`}>
+                          {part.quality}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <Button
                     onClick={() => addToCart(part)}
