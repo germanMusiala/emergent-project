@@ -1508,6 +1508,340 @@ class BankadaAPITester:
         return self.test_ai_ad_zone_spec_generation()
 
     # ============================================================================
+    # ADVERTISER TARGETING & BUDGET FEATURES TESTS
+    # ============================================================================
+
+    def test_advertiser_targeting_budget_features(self):
+        """Test new advertiser targeting and budget fields functionality"""
+        print("\n🎯 TESTING ADVERTISER TARGETING & BUDGET FEATURES")
+        print("=" * 60)
+        
+        test_steps = [
+            ("1️⃣ Setup Advertiser Authentication", self.test_setup_advertiser_for_targeting),
+            ("2️⃣ Create Campaign with Targeting Data", self.test_create_campaign_with_targeting),
+            ("3️⃣ Retrieve Campaign with Targeting Fields", self.test_retrieve_campaign_with_targeting),
+            ("4️⃣ Create Campaign without Optional Fields", self.test_create_campaign_optional_fields),
+            ("5️⃣ Verify No Breaking Changes", self.test_verify_no_breaking_changes),
+        ]
+        
+        all_success = True
+        for test_name, test_func in test_steps:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                import traceback
+                traceback.print_exc()
+                all_success = False
+        
+        return all_success
+
+    def test_setup_advertiser_for_targeting(self):
+        """Setup advertiser authentication for targeting tests"""
+        # Initialize admin first
+        if not self.test_admin_init():
+            return False
+        
+        # Create ad zone if needed
+        if not self.super_admin_token:
+            if not self.test_super_admin_login():
+                return False
+        
+        # Create a test ad zone
+        success, response = self.run_test(
+            "Create Test Ad Zone for Targeting",
+            "POST",
+            "admin/ad-zones",
+            200,
+            data={
+                "zone_name": "Test Targeting Zone",
+                "zone_position": "homepage_center",
+                "price_per_week": 7500.0
+            },
+            token=self.super_admin_token
+        )
+        
+        if success and 'id' in response:
+            self.targeting_test_zone_id = response['id']
+            print(f"✅ Test zone created: {self.targeting_test_zone_id}")
+        
+        # Register advertiser for targeting tests
+        import uuid
+        test_nif = "987654321"  # Valid 9-digit NIF
+        test_email = f"targeting.test.{str(uuid.uuid4())[:8]}@bankada.ao"
+        
+        success2, response2 = self.run_test(
+            "Register Advertiser for Targeting Tests",
+            "POST",
+            "advertiser/register",
+            200,
+            data={
+                "email": test_email,
+                "company_name": "Targeting Test Company Lda",
+                "nif": test_nif,
+                "phone": "+244 923 456 789",
+                "password": "targeting123"
+            }
+        )
+        
+        if success2 and 'token' in response2:
+            self.targeting_advertiser_token = response2['token']
+            print(f"✅ Targeting test advertiser registered")
+            return success and success2
+        
+        return False
+
+    def test_create_campaign_with_targeting(self):
+        """Test creating campaign with new targeting and budget fields"""
+        if not hasattr(self, 'targeting_advertiser_token') or not hasattr(self, 'targeting_test_zone_id'):
+            print("❌ Advertiser token or zone ID not available")
+            return False
+        
+        # Test campaign creation with all new targeting fields
+        campaign_data = {
+            "zone_id": self.targeting_test_zone_id,
+            "duration_days": 7,
+            "ad_url": "https://example.com/targeting-test",
+            "budget": 50000,  # Daily budget in Kzs
+            "target_regions": ["Luanda", "Benguela", "Huambo"],
+            "target_car_models": ["Toyota Corolla", "Honda Civic", "BMW X3"]
+        }
+        
+        success, response = self.run_test(
+            "Create Campaign with Targeting Data",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data=campaign_data,
+            token=self.targeting_advertiser_token
+        )
+        
+        if success and 'campaign_id' in response:
+            self.targeting_campaign_id = response['campaign_id']
+            print(f"✅ Campaign created with targeting data: {self.targeting_campaign_id}")
+            print(f"   - Budget: {campaign_data['budget']} Kzs")
+            print(f"   - Target Regions: {campaign_data['target_regions']}")
+            print(f"   - Target Car Models: {campaign_data['target_car_models']}")
+            
+            # Verify response contains expected fields
+            if 'payment_link' in response and 'payment_reference' in response:
+                print(f"✅ Payment integration working")
+                print(f"   - Payment Reference: {response['payment_reference']}")
+                return True
+            else:
+                print(f"⚠️ Payment fields missing in response")
+                return False
+        
+        return False
+
+    def test_retrieve_campaign_with_targeting(self):
+        """Test retrieving campaign and verify targeting fields are returned"""
+        if not hasattr(self, 'targeting_advertiser_token'):
+            print("❌ Advertiser token not available")
+            return False
+        
+        success, response = self.run_test(
+            "Retrieve Campaigns with Targeting Fields",
+            "GET",
+            "advertiser/campaigns",
+            200,
+            token=self.targeting_advertiser_token
+        )
+        
+        if success and len(response) > 0:
+            # Find our targeting test campaign
+            targeting_campaign = None
+            for campaign in response:
+                if hasattr(self, 'targeting_campaign_id') and campaign.get('id') == self.targeting_campaign_id:
+                    targeting_campaign = campaign
+                    break
+            
+            if targeting_campaign:
+                print(f"✅ Campaign retrieved successfully")
+                
+                # Verify all targeting fields are present
+                required_fields = ['budget', 'target_regions', 'target_car_models']
+                all_fields_present = True
+                
+                for field in required_fields:
+                    if field in targeting_campaign:
+                        print(f"✅ Field '{field}' present: {targeting_campaign[field]}")
+                    else:
+                        print(f"❌ Field '{field}' missing from response")
+                        all_fields_present = False
+                
+                # Verify field values match what we sent
+                if targeting_campaign.get('budget') == 50000:
+                    print(f"✅ Budget value correct: {targeting_campaign['budget']}")
+                else:
+                    print(f"❌ Budget value incorrect: expected 50000, got {targeting_campaign.get('budget')}")
+                    all_fields_present = False
+                
+                expected_regions = ["Luanda", "Benguela", "Huambo"]
+                if targeting_campaign.get('target_regions') == expected_regions:
+                    print(f"✅ Target regions correct: {targeting_campaign['target_regions']}")
+                else:
+                    print(f"❌ Target regions incorrect: expected {expected_regions}, got {targeting_campaign.get('target_regions')}")
+                    all_fields_present = False
+                
+                expected_models = ["Toyota Corolla", "Honda Civic", "BMW X3"]
+                if targeting_campaign.get('target_car_models') == expected_models:
+                    print(f"✅ Target car models correct: {targeting_campaign['target_car_models']}")
+                else:
+                    print(f"❌ Target car models incorrect: expected {expected_models}, got {targeting_campaign.get('target_car_models')}")
+                    all_fields_present = False
+                
+                return all_fields_present
+            else:
+                print(f"❌ Targeting campaign not found in response")
+                return False
+        
+        return False
+
+    def test_create_campaign_optional_fields(self):
+        """Test creating campaign without budget/targeting (should use defaults)"""
+        if not hasattr(self, 'targeting_advertiser_token') or not hasattr(self, 'targeting_test_zone_id'):
+            print("❌ Advertiser token or zone ID not available")
+            return False
+        
+        # Test campaign creation without optional targeting fields
+        campaign_data = {
+            "zone_id": self.targeting_test_zone_id,
+            "duration_days": 14,
+            "ad_url": "https://example.com/no-targeting"
+            # No budget, target_regions, or target_car_models
+        }
+        
+        success, response = self.run_test(
+            "Create Campaign without Optional Fields",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data=campaign_data,
+            token=self.targeting_advertiser_token
+        )
+        
+        if success and 'campaign_id' in response:
+            self.optional_campaign_id = response['campaign_id']
+            print(f"✅ Campaign created without optional fields: {self.optional_campaign_id}")
+            
+            # Now retrieve this campaign to verify defaults
+            success2, campaigns = self.run_test(
+                "Retrieve Campaign to Check Defaults",
+                "GET",
+                "advertiser/campaigns",
+                200,
+                token=self.targeting_advertiser_token
+            )
+            
+            if success2:
+                # Find the campaign we just created
+                optional_campaign = None
+                for campaign in campaigns:
+                    if campaign.get('id') == self.optional_campaign_id:
+                        optional_campaign = campaign
+                        break
+                
+                if optional_campaign:
+                    # Verify default values
+                    budget = optional_campaign.get('budget', None)
+                    target_regions = optional_campaign.get('target_regions', None)
+                    target_car_models = optional_campaign.get('target_car_models', None)
+                    
+                    print(f"✅ Campaign defaults verified:")
+                    print(f"   - Budget: {budget} (should be 0 or None)")
+                    print(f"   - Target Regions: {target_regions} (should be [] or None)")
+                    print(f"   - Target Car Models: {target_car_models} (should be [] or None)")
+                    
+                    # Check if defaults are as expected
+                    budget_ok = budget == 0 or budget is None
+                    regions_ok = target_regions == [] or target_regions is None
+                    models_ok = target_car_models == [] or target_car_models is None
+                    
+                    if budget_ok and regions_ok and models_ok:
+                        print(f"✅ All default values are correct")
+                        return True
+                    else:
+                        print(f"❌ Some default values are incorrect")
+                        return False
+                else:
+                    print(f"❌ Optional campaign not found in response")
+                    return False
+            
+            return success2
+        
+        return False
+
+    def test_verify_no_breaking_changes(self):
+        """Test that existing functionality still works (no breaking changes)"""
+        if not hasattr(self, 'targeting_advertiser_token') or not hasattr(self, 'targeting_test_zone_id'):
+            print("❌ Advertiser token or zone ID not available")
+            return False
+        
+        # Test 1: Create campaign with old format (no new fields)
+        old_format_data = {
+            "zone_id": self.targeting_test_zone_id,
+            "duration_days": 30,
+            "ad_url": "https://example.com/old-format"
+        }
+        
+        success1, response1 = self.run_test(
+            "Create Campaign (Old Format - No Breaking Changes)",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data=old_format_data,
+            token=self.targeting_advertiser_token
+        )
+        
+        if success1:
+            print(f"✅ Old format campaign creation still works")
+        
+        # Test 2: Verify campaign listing still works
+        success2, campaigns = self.run_test(
+            "List Campaigns (Verify No Breaking Changes)",
+            "GET",
+            "advertiser/campaigns",
+            200,
+            token=self.targeting_advertiser_token
+        )
+        
+        if success2:
+            print(f"✅ Campaign listing still works: {len(campaigns)} campaigns found")
+            
+            # Verify all campaigns have the basic required fields
+            for campaign in campaigns:
+                required_basic_fields = ['id', 'zone_id', 'duration_days', 'status']
+                missing_fields = [field for field in required_basic_fields if field not in campaign]
+                
+                if missing_fields:
+                    print(f"❌ Campaign missing basic fields: {missing_fields}")
+                    return False
+            
+            print(f"✅ All campaigns have required basic fields")
+        
+        # Test 3: Verify ad zones listing still works
+        success3, zones = self.run_test(
+            "List Ad Zones (Verify No Breaking Changes)",
+            "GET",
+            "advertiser/ad-zones",
+            200,
+            token=self.targeting_advertiser_token
+        )
+        
+        if success3:
+            print(f"✅ Ad zones listing still works: {len(zones)} zones found")
+        
+        return success1 and success2 and success3
+
+    # ============================================================================
     # PART REQUEST SYSTEM TESTS (FOR SELLERS TO RESPOND TO UNMATCHED PARTS)
     # ============================================================================
 
