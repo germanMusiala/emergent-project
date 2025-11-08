@@ -1195,6 +1195,57 @@ agent_communication:
       All major test objectives from the review request have been successfully verified.
       The system handles ad display, responsive design, and performance requirements correctly.
       Minor issues identified are non-critical and don't impact core functionality.
+  - agent: "testing"
+    message: |
+      ✅ ADVERTISER TARGETING & BUDGET FEATURES TESTING COMPLETED SUCCESSFULLY
+      
+      🎯 TESTING FOCUS: New Advertiser Targeting and Budget Fields Backend Testing
+      
+      📊 COMPREHENSIVE TESTING RESULTS (11/11 tests passed - 100%):
+      
+      🔧 BACKEND IMPLEMENTATION VERIFIED:
+      - ✅ AdCampaign model updated with budget, target_regions, target_car_models fields
+      - ✅ AdCampaignCreate model updated with same targeting fields
+      - ✅ POST /api/advertiser/campaigns/create accepts and processes targeting data
+      - ✅ GET /api/advertiser/campaigns returns targeting fields in response
+      - ✅ MongoDB storage working correctly for all new fields
+      
+      🎯 TEST CASES COMPLETED:
+      
+      1️⃣ CREATE CAMPAIGN WITH TARGETING DATA - ✅ PASSED:
+      - ✅ Budget: 50000 Kzs (daily budget) stored and retrieved correctly
+      - ✅ Target Regions: ["Luanda", "Benguela", "Huambo"] stored and retrieved correctly
+      - ✅ Target Car Models: ["Toyota Corolla", "Honda Civic", "BMW X3"] stored and retrieved correctly
+      - ✅ Payment integration working (payment reference: PAY-20251108-1C2134D9)
+      - ✅ Campaign creation successful with all targeting data
+      
+      2️⃣ RETRIEVE CAMPAIGN WITH TARGETING - ✅ PASSED:
+      - ✅ All targeting fields present in GET response
+      - ✅ Field values match exactly what was sent during creation
+      - ✅ Data integrity maintained through storage and retrieval
+      
+      3️⃣ OPTIONAL FIELDS TEST - ✅ PASSED:
+      - ✅ Campaign creation works without targeting fields (backward compatibility)
+      - ✅ Default values applied correctly: budget=0, target_regions=[], target_car_models=[]
+      - ✅ No errors when optional fields are omitted
+      
+      4️⃣ NO BREAKING CHANGES - ✅ PASSED:
+      - ✅ Existing campaign creation still works (old format)
+      - ✅ Campaign listing endpoint unchanged (3 campaigns found)
+      - ✅ All existing functionality preserved
+      - ✅ Ad zones listing still works (21 zones available)
+      
+      🎯 SUCCESS CRITERIA MET:
+      - ✅ Campaign creation accepts new targeting fields ✓
+      - ✅ Data is stored correctly in MongoDB ✓
+      - ✅ Fields are returned in GET requests ✓
+      - ✅ Optional fields work with defaults ✓
+      - ✅ No breaking changes to existing functionality ✓
+      
+      🎉 CONCLUSION:
+      All advertiser targeting and budget features are working perfectly.
+      Backend implementation is production-ready with proper defaults and backward compatibility.
+      Ready for frontend integration and user testing.
       
   - agent: "main"
     message: |
