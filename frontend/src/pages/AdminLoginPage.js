@@ -48,8 +48,8 @@ const AdminLoginPage = ({ onLoginSuccess }) => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Painel de Administração</h1>
-          <p className="text-slate-600">BANKADA - Acesso Seguro</p>
+          <h1 className="logo-mega text-slate-800 tracking-tight mb-2">BANKADA</h1>
+          <p className="text-slate-600 text-lg font-semibold">Painel de Administração - Acesso Seguro</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-6">
