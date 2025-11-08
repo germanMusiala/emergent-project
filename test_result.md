@@ -442,6 +442,37 @@ backend:
         comment: "Garage endpoints working: POST/GET/DELETE /garage/cars"
 
 frontend:
+  - task: "Bankada Logo 2x Bigger and Bolder on All Interfaces"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.css + All page files"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Implemented 2x bigger and bolder logo across all interfaces:
+          
+          Updated files:
+          1. App.css: Added logo-mega (9rem/900fw) and logo-image-mega (256px) classes
+          2. RiderAuthPage.js: Applied logo-mega
+          3. RiderDashboard.js: Applied logo-mega to header
+          4. NewAdminDashboard.js: Enhanced admin panel logo
+          5. AdminLoginPage.js: Increased login page logo
+          6. AdvertiserAuthPage.js: Enhanced advertiser portal logo
+          7. AdvertiserDashboard.js: Bigger dashboard header logo
+          8. StoreOwnerDashboard.js: Enhanced store owner header
+          9. AuthPage.js: Applied logo-image-mega and logo-mega
+          10. AdminDashboard.js: Applied logo-image-mega
+          11. BuyerMarketplace.js: Already had correct classes (verified)
+          
+          All pages now display BANKADA logo 2x bigger and bolder as requested.
+          Responsive design included for mobile and tablet screens.
+          
+          Needs frontend testing to verify visual appearance on all pages.
+
   - task: "4-Step Search Flow for Buyers"
     implemented: true
     working: "NA"
