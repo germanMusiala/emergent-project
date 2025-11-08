@@ -106,8 +106,8 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-3xl font-bold">{t.storeOwnerDashboard}</h1>
-              <p className="text-red-100 mt-1">Welcome, {user?.name}</p>
+              <h1 className="logo-mega text-white tracking-tight">BANKADA</h1>
+              <p className="text-red-100 mt-1 text-lg font-semibold">{t.storeOwnerDashboard} - Welcome, {user?.name}</p>
             </div>
             <div className="flex items-center gap-3">
               <Button 
