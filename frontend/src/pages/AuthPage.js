@@ -54,10 +54,10 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
             <img 
               src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
               alt="BANKADA Logo" 
-              className="logo-image-mega"
+              className="logo-image-2x"
             />
           </div>
-          <h1 className="logo-mega text-slate-800 tracking-tight mb-2">{t.appName}</h1>
+          <h1 className="text-3xl font-bold text-slate-800 mb-2">{t.appName}</h1>
           <p className="text-slate-600 text-sm">Mercado Digital de Peças Auto</p>
         </div>
 
