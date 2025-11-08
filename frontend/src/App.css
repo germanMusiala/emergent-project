@@ -70,19 +70,19 @@ code {
 
 /* Responsive logo sizing */
 @media (max-width: 1024px) {
-  .logo-mega {
-    font-size: 6rem !important;
+  .logo-image-2x {
+    height: 144px !important;        /* Scaled for tablet */
   }
-  .logo-image-mega {
-    height: 180px !important;
+  .logo-image-header {
+    height: 60px !important;
   }
 }
 
 @media (max-width: 768px) {
-  .logo-mega {
-    font-size: 4rem !important;
+  .logo-image-2x {
+    height: 96px !important;         /* Scaled for mobile */
   }
-  .logo-image-mega {
-    height: 120px !important;
+  .logo-image-header {
+    height: 40px !important;
   }
 }
