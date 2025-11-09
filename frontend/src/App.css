@@ -14,52 +14,64 @@ code {
     monospace;
 }
 
-/* Global Logo + Tagline Layout - BOLD AND PROMINENT */
+/* Global Logo + Tagline Layout - NO WHITE BACKGROUND, BOLD TAGLINE */
 .bankada-logo-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px; /* Increased spacing between logo and tagline */
+  gap: 20px; /* Spacing between logo and tagline */
+  background: transparent !important;
 }
 
 .bankada-logo-image {
-  height: 380px !important;          /* SIGNIFICANTLY LARGER - matches navigation button visual weight */
+  height: 380px !important;
   width: auto !important;
-  filter: drop-shadow(0 12px 24px rgba(0,0,0,0.3));
+  /* Remove white background using mix-blend-mode and filter */
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,0.3)) contrast(1.1) brightness(1.05);
   object-fit: contain;
-  transform: scale(1);
-  transition: transform 0.3s ease;
+  background: transparent !important;
+  border-radius: 0;
+  padding: 0;
 }
 
 .bankada-logo-image-compact {
-  height: 180px !important;          /* LARGER for headers - matches nav buttons */
+  height: 180px !important;
   width: auto !important;
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+  /* Remove white background using mix-blend-mode and filter */
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25)) contrast(1.1) brightness(1.05);
   object-fit: contain;
-  font-weight: 700;
+  background: transparent !important;
 }
 
+/* BOLD, CLEAR, READABLE TAGLINE - Single instance only */
 .bankada-tagline {
-  font-size: 2rem;                   /* LARGER - 70% of logo width visually */
-  font-weight: 600;                  /* Bolder */
-  color: #3A3F47;
+  font-size: 2.5rem !important;      /* EXTRA LARGE for readability */
+  font-weight: 800 !important;       /* EXTRA BOLD - very strong */
+  color: #2C3238 !important;         /* Darker for better readability */
   text-align: center;
-  letter-spacing: 0.03em;
-  line-height: 1.4;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
   margin: 0;
+  padding: 0;
+  text-transform: uppercase;         /* Makes it more prominent */
   font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  background: transparent;
 }
 
 .bankada-tagline-compact {
-  font-size: 1.15rem;                /* LARGER for headers */
-  font-weight: 600;                  /* Bolder */
-  color: #3A3F47;
+  font-size: 1.35rem !important;     /* LARGER for headers */
+  font-weight: 800 !important;       /* EXTRA BOLD */
+  color: #2C3238 !important;
   text-align: center;
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  background: transparent;
 }
 
 /* Product Card Styling - Make listings smaller and more compact (30% reduction) */
