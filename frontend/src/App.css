@@ -14,47 +14,52 @@ code {
     monospace;
 }
 
-/* Global Logo + Tagline Layout */
+/* Global Logo + Tagline Layout - BOLD AND PROMINENT */
 .bankada-logo-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px; /* Spacing between logo and tagline */
+  gap: 18px; /* Increased spacing between logo and tagline */
 }
 
 .bankada-logo-image {
-  height: 240px !important;          /* 2.5x of original 96px */
+  height: 380px !important;          /* SIGNIFICANTLY LARGER - matches navigation button visual weight */
   width: auto !important;
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,0.3));
   object-fit: contain;
+  transform: scale(1);
+  transition: transform 0.3s ease;
 }
 
 .bankada-logo-image-compact {
-  height: 120px !important;          /* Smaller for headers/dashboards */
+  height: 180px !important;          /* LARGER for headers - matches nav buttons */
   width: auto !important;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
   object-fit: contain;
+  font-weight: 700;
 }
 
 .bankada-tagline {
-  font-size: 1.4rem;                 /* ~70% of logo width visually */
-  font-weight: 500;
+  font-size: 2rem;                   /* LARGER - 70% of logo width visually */
+  font-weight: 600;                  /* Bolder */
+  color: #3A3F47;
+  text-align: center;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  margin: 0;
+  font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.bankada-tagline-compact {
+  font-size: 1.15rem;                /* LARGER for headers */
+  font-weight: 600;                  /* Bolder */
   color: #3A3F47;
   text-align: center;
   letter-spacing: 0.02em;
   line-height: 1.3;
-  margin: 0;
-  font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
-.bankada-tagline-compact {
-  font-size: 0.9rem;                 /* Smaller for headers */
-  font-weight: 500;
-  color: #3A3F47;
-  text-align: center;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
 /* Product Card Styling - Make listings smaller and more compact (30% reduction) */
