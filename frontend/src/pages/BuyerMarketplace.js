@@ -524,7 +524,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       setIsListening(false);
     };
 
-    recognition.start();
+    try {
+      recognition.start();
+    } catch (error) {
+      setIsListening(false);
+      toast.error("Erro ao iniciar reconhecimento de voz. Verifique se o microfone está disponível.");
+    }
   };
 
   const handleAISearch = async (e) => {
