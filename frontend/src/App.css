@@ -14,17 +14,47 @@ code {
     monospace;
 }
 
-/* Logo Image Styling - 4x bigger than original (2x current) */
-.logo-image-2x {
-  height: 384px !important;          /* 4x of original (96px) = 384px, 2x of previous 192px */
-  width: auto !important;
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+/* Global Logo + Tagline Layout */
+.bankada-logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px; /* Spacing between logo and tagline */
 }
 
-.logo-image-header {
-  height: 160px !important;          /* 4x of original (40px) = 160px, 2x of previous 80px */
+.bankada-logo-image {
+  height: 240px !important;          /* 2.5x of original 96px */
   width: auto !important;
-  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+  object-fit: contain;
+}
+
+.bankada-logo-image-compact {
+  height: 120px !important;          /* Smaller for headers/dashboards */
+  width: auto !important;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  object-fit: contain;
+}
+
+.bankada-tagline {
+  font-size: 1.4rem;                 /* ~70% of logo width visually */
+  font-weight: 500;
+  color: #3A3F47;
+  text-align: center;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin: 0;
+  font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.bankada-tagline-compact {
+  font-size: 0.9rem;                 /* Smaller for headers */
+  font-weight: 500;
+  color: #3A3F47;
+  text-align: center;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 /* Product Card Styling - Make listings smaller and more compact (30% reduction) */
