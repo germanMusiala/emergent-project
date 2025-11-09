@@ -1158,6 +1158,40 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
+      ✅ BOLD PROMINENT LOGO - ENHANCED FOR VISUAL BALANCE
+      
+      **INCREASED LOGO SIZES FOR PROMINENCE:**
+      - Auth pages: 380px (from 240px) - BOLD and instantly recognizable
+      - Dashboard headers: 180px (from 120px) - Equal visual weight to nav buttons
+      - Tagline: 2rem (from 1.4rem) - Bolder (600 weight)
+      - Drop shadows enhanced for depth
+      
+      **MARKETPLACE HEADER IMPROVEMENTS:**
+      - Logo prominently displayed at 180px
+      - Tagline "Mercado Digital de Peças Auto" in bold (600 weight)
+      - Navigation buttons enhanced with shadows and padding
+      - Perfect visual balance between logo and colorful nav buttons
+      - Header spacing optimized for cohesive professional look
+      
+      **RESPONSIVE ENHANCEMENTS:**
+      - Desktop (1920px): 380px logo, 2rem tagline
+      - Tablet (1024px): 280px logo, 1.6rem tagline
+      - Mobile (768px): 220px logo, 1.3rem tagline
+      - Logo remains prominent across all devices
+      - Tagline maintains readability and visual balance
+      
+      **VISUAL IMPROVEMENTS:**
+      - Stronger drop shadows (12px blur, 30% opacity)
+      - Bolder tagline font weight (600)
+      - Text shadows on tagline for depth
+      - Enhanced button styling for balance
+      - 18px spacing between logo and tagline
+      
+      Logo is now instantly recognizable, bold, and visually equal to navigation buttons! 
+      
+      🔍 NEEDS COMPREHENSIVE TESTING
+  - agent: "main"
+    message: |
       ✅ GLOBAL LOGO + TAGLINE LAYOUT IMPLEMENTED
       
       **NEW GLOBAL HEADER LAYOUT:**
