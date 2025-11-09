@@ -181,7 +181,10 @@ const BuyerMarketplace4Steps = ({ user, onLogout, language, toggleLanguage, toke
       <header className="bg-white shadow-md border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <img src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" alt="BANKADA" className="logo-image-header" />
+            <div className="bankada-logo-container">
+              <img src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" alt="BANKADA" className="bankada-logo-image-compact" />
+              <p className="bankada-tagline-compact">Mercado Digital de Peças Auto</p>
+            </div>
             <div>
               <h1 className="text-xl font-bold">BANKADA</h1>
               <p className="text-xs text-slate-600">Mercado Digital de Peças Auto</p>
