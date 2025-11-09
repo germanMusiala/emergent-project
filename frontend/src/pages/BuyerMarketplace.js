@@ -620,12 +620,15 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-8">
-              <img 
-                src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
-                alt="BANKADA" 
-                className="logo-image-2x"
-              />
-              <div>
+              <div className="bankada-logo-container">
+                <img 
+                  src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                  alt="BANKADA" 
+                  className="bankada-logo-image-compact"
+                />
+                <p className="bankada-tagline-compact">Mercado Digital de Peças Auto</p>
+              </div>
+              <div className="hidden">
                 <h1 className="text-4xl font-bold text-red-600 tracking-tight">BANKADA</h1>
                 <p className="text-2xl text-slate-700 font-bold mt-2">
                   {selectedCar ? (
