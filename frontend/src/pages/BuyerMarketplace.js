@@ -615,30 +615,19 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <LeftTopCornerAd />
       <LeftBottomCornerAd />
       
-      {/* Header - MEGA LOGO */}
-      <header className="bg-white shadow-lg border-b-4 border-red-600 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-8">
-              <div className="bankada-logo-container">
+      {/* Header - BOLD PROMINENT LOGO matching navigation buttons */}
+      <header className="bg-white shadow-xl border-b-4 border-red-600 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex justify-between items-center gap-6">
+            {/* Logo Section - Equal Visual Weight to Nav Buttons */}
+            <div className="flex items-center">
+              <div className="bankada-logo-container" style={{minWidth: '200px'}}>
                 <img 
                   src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
                   alt="BANKADA" 
                   className="bankada-logo-image-compact"
                 />
-                <p className="bankada-tagline-compact">Mercado Digital de Peças Auto</p>
-              </div>
-              <div className="hidden">
-                <h1 className="text-4xl font-bold text-red-600 tracking-tight">BANKADA</h1>
-                <p className="text-2xl text-slate-700 font-bold mt-2">
-                  {selectedCar ? (
-                    <span className="text-blue-600">
-                      {selectedCar.car_name} • {selectedCategory ? CATEGORIES.find(c => c.id === selectedCategory)?.[language === "pt" ? "namePt" : "nameEn"] : "Todas categorias"}
-                    </span>
-                  ) : (
-                    "Mercado Digital de Peças Auto"
-                  )}
-                </p>
+                <p className="bankada-tagline-compact font-bold">Mercado Digital de Peças Auto</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
