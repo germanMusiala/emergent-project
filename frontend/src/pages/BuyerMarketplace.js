@@ -104,6 +104,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Voice Search
   const [isListening, setIsListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const [showMicrophoneGuide, setShowMicrophoneGuide] = useState(false);
   
   // Image Gallery
   const [showImageGallery, setShowImageGallery] = useState(false);
