@@ -630,28 +630,29 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 <p className="bankada-tagline-compact font-bold">Mercado Digital de Peças Auto</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            {/* Navigation Buttons - Balanced with Logo */}
+            <div className="flex items-center gap-3 flex-wrap">
               <Button
                 onClick={start4StepSearch}
-                className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold"
+                className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
               >
                 🔍 Busca em 2 Passos
               </Button>
               <Button
                 onClick={() => setShowBulkUpload(true)}
-                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold"
+                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
               >
                 📋 Upload Lista
               </Button>
               <Button
                 onClick={() => setShowPartRequests(true)}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
               >
                 📝 Meus Pedidos
               </Button>
               <Button
                 onClick={() => setShowAISearch(true)}
-                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
+                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
               >
                 🤖 Busca Inteligente
               </Button>
