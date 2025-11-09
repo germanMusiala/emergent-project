@@ -1268,6 +1268,7 @@ test_plan:
     - "Bankada Logo 2x Bigger and Bolder on All Interfaces"
     - "Advertiser Targeting & Budget Features"
     - "Global Logo + Tagline Layout"
+    - "Bold Prominent Logo - Enhanced Visual Balance"
 
 agent_communication:
   - agent: "main"
