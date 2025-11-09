@@ -330,45 +330,80 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   const startVoiceSearch = () => {
     if (!voiceSupported) {
-      toast.error("Reconhecimento de voz não suportado neste navegador");
+      toast.error("Reconhecimento de voz não suportado neste navegador. Use Chrome, Safari ou Edge.");
       return;
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
     
-    // Set language based on current preference
-    recognition.lang = language === "pt" ? "pt-PT" : "en-US";
+    // Set language to Portuguese for Angola
+    recognition.lang = "pt-PT";
     recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.interimResults = true; // Show interim results
+    recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
       setIsListening(true);
-      toast.info("🎤 A ouvir... Fale agora!");
+      toast(
+        <div className="flex items-center gap-3">
+          <div className="animate-pulse text-3xl">🎤</div>
+          <div>
+            <p className="font-bold">A ouvir...</p>
+            <p className="text-xs">Diga o problema do seu carro</p>
+          </div>
+        </div>,
+        { duration: 10000 }
+      );
     };
 
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       setProblemDescription(transcript);
-      toast.success(`Ouvi: "${transcript}"`);
       
-      // Auto-search after voice input
-      setTimeout(() => {
-        const fakeEvent = { preventDefault: () => {} };
-        handleAISearch(fakeEvent);
-      }, 500);
+      // Only search on final result
+      if (event.results[0].isFinal) {
+        toast.success(
+          <div>
+            <p className="font-bold">✅ Ouvi:</p>
+            <p className="text-sm">"{transcript}"</p>
+          </div>,
+          { duration: 5000 }
+        );
+        
+        // Auto-search after voice input
+        setTimeout(() => {
+          const fakeEvent = { preventDefault: () => {} };
+          handleAISearch(fakeEvent);
+        }, 800);
+      }
     };
 
     recognition.onerror = (event) => {
       setIsListening(false);
-      toast.error("Erro no reconhecimento de voz");
+      let errorMsg = "Erro no reconhecimento de voz";
+      
+      if (event.error === 'no-speech') {
+        errorMsg = "Não ouvi nada. Tente novamente.";
+      } else if (event.error === 'audio-capture') {
+        errorMsg = "Microfone não encontrado. Verifique as permissões.";
+      } else if (event.error === 'not-allowed') {
+        errorMsg = "Permissão de microfone negada. Ative nas configurações do navegador.";
+      }
+      
+      toast.error(errorMsg, { duration: 5000 });
     };
 
     recognition.onend = () => {
       setIsListening(false);
     };
 
-    recognition.start();
+    try {
+      recognition.start();
+    } catch (error) {
+      setIsListening(false);
+      toast.error("Erro ao iniciar reconhecimento de voz. Tente novamente.");
+    }
   };
 
   const handleVoiceRequest = () => {
