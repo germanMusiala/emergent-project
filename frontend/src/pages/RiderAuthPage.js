@@ -69,8 +69,15 @@ function RiderAuthPage({ onLoginSuccess }) {
     <div className="min-h-screen bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center p-4">
       <Card className="w-full max-w-md p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-green-800">🛵 BANKADA</h1>
-          <p className="text-slate-600 mt-2">Portal do Entregador</p>
+          <div className="bankada-logo-container mb-4">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA Logo" 
+              className="bankada-logo-image"
+            />
+            <p className="bankada-tagline">Mercado Digital de Peças Auto</p>
+          </div>
+          <h2 className="text-2xl font-bold text-green-800">🛵 Portal do Entregador</h2>
         </div>
 
         {isLogin ? (
