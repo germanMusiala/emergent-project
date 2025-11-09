@@ -105,8 +105,19 @@ const StoreOwnerDashboard = ({ user, onLogout, language, toggleLanguage, token }
       <header className="bg-gradient-to-r from-red-600 to-red-700 text-white shadow-xl">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
+            <div className="bankada-logo-container">
+              <div className="flex items-center gap-3">
+                <img 
+                  src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                  alt="BANKADA" 
+                  className="bankada-logo-image-compact"
+                  style={{filter: 'drop-shadow(0 4px 8px rgba(255,255,255,0.3))'}}
+                />
+              </div>
+              <p className="bankada-tagline-compact text-red-50">Mercado Digital de Peças Auto</p>
+            </div>
             <div>
-              <h1 className="text-3xl font-bold">{t.storeOwnerDashboard}</h1>
+              <h1 className="text-2xl font-bold">{t.storeOwnerDashboard}</h1>
               <p className="text-red-100 mt-1">Welcome, {user?.name}</p>
             </div>
             <div className="flex items-center gap-3">
