@@ -584,7 +584,15 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
               </svg>
             </div>
             <div>
-              <h1 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>🛡️ Painel de Administração - BANKADA</h1>
+              <div className="bankada-logo-container">
+                <img 
+                  src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                  alt="BANKADA" 
+                  className="bankada-logo-image-compact"
+                />
+                <p className={`bankada-tagline-compact ${darkMode ? 'text-slate-200' : ''}`}>Mercado Digital de Peças Auto</p>
+              </div>
+              <h1 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>🛡️ Painel de Administração</h1>
               <p className={`text-xs ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Olá, {user?.email}</p>
             </div>
           </div>
