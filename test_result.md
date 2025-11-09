@@ -534,6 +534,41 @@ backend:
           Backend supports complete targeting functionality with proper defaults and no breaking changes.
 
 frontend:
+  - task: "Bold Prominent Logo - Enhanced Visual Balance"
+    implemented: true
+    working: "NA"
+    file: "App.css + All page components"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          ENHANCED logo sizes for prominence and visual balance:
+          
+          NEW SIZES:
+          - Auth pages: 380px logo (from 240px)
+          - Headers: 180px logo (from 120px)
+          - Tagline: 2rem (from 1.4rem), weight 600
+          
+          VISUAL ENHANCEMENTS:
+          - Stronger drop shadows (12px blur, 30% opacity)
+          - Bolder tagline (weight 600, text shadow)
+          - Enhanced button styling with shadows
+          - 18px spacing (from 14px)
+          
+          RESPONSIVE:
+          - Desktop: 380px, Tablet: 280px, Mobile: 220px
+          - Logo remains prominent on all devices
+          
+          MARKETPLACE HEADER:
+          - Logo visually balanced with colorful nav buttons
+          - Professional cohesive appearance
+          - Equal visual weight throughout layout
+          
+          Needs testing to verify prominence and balance.
+
   - task: "Global Logo + Tagline Layout"
     implemented: true
     working: true
