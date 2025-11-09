@@ -534,6 +534,42 @@ backend:
           Backend supports complete targeting functionality with proper defaults and no breaking changes.
 
 frontend:
+  - task: "Global Logo + Tagline Layout"
+    implemented: true
+    working: "NA"
+    file: "App.css + All page components"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Implemented global logo + tagline layout across all BANKADA pages:
+          
+          CSS Classes Created:
+          - .bankada-logo-container: Flex container with 14px gap
+          - .bankada-logo-image: 240px height for auth pages
+          - .bankada-logo-image-compact: 120px for headers
+          - .bankada-tagline: 1.4rem, #3A3F47 color
+          - .bankada-tagline-compact: 0.9rem for headers
+          
+          All 11 pages updated with consistent logo+tagline layout:
+          1. AuthPage
+          2. BuyerMarketplace
+          3. AdminDashboard
+          4. AdminLoginPage
+          5. NewAdminDashboard
+          6. StoreOwnerDashboard
+          7. AdvertiserAuthPage
+          8. AdvertiserDashboard
+          9. RiderAuthPage
+          10. RiderDashboard
+          11. BuyerMarketplace4Steps
+          
+          Responsive sizing: Desktop (240px), Tablet (180px), Mobile (140px)
+          Tagline: "Mercado Digital de Peças Auto" consistently displayed
+
   - task: "6-Step Improvements: Logo 4x, Smaller Products, 2-Step Search, Ads Targeting"
     implemented: true
     working: true
