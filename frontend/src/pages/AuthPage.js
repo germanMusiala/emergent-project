@@ -58,7 +58,6 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
             />
             <p className="bankada-tagline">Mercado Digital de Peças Auto</p>
           </div>
-          <p className="text-slate-600 text-sm">Mercado Digital de Peças Auto</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
