@@ -50,14 +50,14 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
 
       <Card className="w-full max-w-md p-8 shadow-2xl border-0 bg-white/90 backdrop-blur-sm">
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
+          <div className="bankada-logo-container mb-6">
             <img 
               src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
               alt="BANKADA Logo" 
-              className="logo-image-2x"
+              className="bankada-logo-image"
             />
+            <p className="bankada-tagline">Mercado Digital de Peças Auto</p>
           </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">{t.appName}</h1>
           <p className="text-slate-600 text-sm">Mercado Digital de Peças Auto</p>
         </div>
 
