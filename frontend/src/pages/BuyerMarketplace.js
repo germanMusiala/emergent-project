@@ -1671,6 +1671,125 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         token={token}
         userRole="buyer"
       />
+
+      {/* Microphone Permission Guide Modal */}
+      <Dialog open={showMicrophoneGuide} onOpenChange={setShowMicrophoneGuide}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl flex items-center gap-3">
+              <span className="text-4xl">🎤</span>
+              Como Ativar o Microfone
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Chrome Instructions */}
+            <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
+              <h3 className="font-bold text-lg mb-3 text-blue-900">🌐 Google Chrome / Edge</h3>
+              <ol className="space-y-2 text-sm">
+                <li className="flex gap-2">
+                  <span className="font-bold">1.</span>
+                  <span>Clique no ícone <strong>🔒 cadeado</strong> ou <strong>ℹ️</strong> na barra de endereço (ao lado de "bankada.ao")</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">2.</span>
+                  <span>Encontre <strong>"Microfone"</strong> na lista de permissões</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">3.</span>
+                  <span>Selecione <strong>"Permitir"</strong></span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">4.</span>
+                  <span>Recarregue a página (pressione F5)</span>
+                </li>
+              </ol>
+            </div>
+
+            {/* Safari Instructions */}
+            <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300">
+              <h3 className="font-bold text-lg mb-3 text-purple-900">🧭 Safari (Mac)</h3>
+              <ol className="space-y-2 text-sm">
+                <li className="flex gap-2">
+                  <span className="font-bold">1.</span>
+                  <span>Clique em <strong>Safari</strong> no menu superior → <strong>Preferências</strong></span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">2.</span>
+                  <span>Vá para aba <strong>Sites</strong> → <strong>Microfone</strong></span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">3.</span>
+                  <span>Encontre "bankada.ao" e selecione <strong>"Permitir"</strong></span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">4.</span>
+                  <span>Recarregue a página</span>
+                </li>
+              </ol>
+            </div>
+
+            {/* Firefox Instructions */}
+            <div className="bg-orange-50 p-6 rounded-lg border-2 border-orange-300">
+              <h3 className="font-bold text-lg mb-3 text-orange-900">🦊 Firefox</h3>
+              <ol className="space-y-2 text-sm">
+                <li className="flex gap-2">
+                  <span className="font-bold">1.</span>
+                  <span>Clique no ícone <strong>🔒</strong> na barra de endereço</span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">2.</span>
+                  <span>Clique em <strong>"Limpar permissões e tentar novamente"</strong></span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">3.</span>
+                  <span>Quando aparecer o popup, clique em <strong>"Permitir"</strong></span>
+                </li>
+              </ol>
+            </div>
+
+            {/* Mobile Instructions */}
+            <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
+              <h3 className="font-bold text-lg mb-3 text-green-900">📱 Mobile (Android/iPhone)</h3>
+              <ol className="space-y-2 text-sm">
+                <li className="flex gap-2">
+                  <span className="font-bold">Android:</span>
+                  <span>Configurações → Apps → Chrome/Navegador → Permissões → Microfone → <strong>Permitir</strong></span>
+                </li>
+                <li className="flex gap-2">
+                  <span className="font-bold">iPhone:</span>
+                  <span>Ajustes → Safari → Microfone → <strong>Permitir</strong></span>
+                </li>
+              </ol>
+            </div>
+
+            <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-300">
+              <p className="text-sm text-yellow-900">
+                <strong>💡 Dica:</strong> Depois de ativar, recarregue a página (F5 ou ↻) e tente novamente!
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <Button
+                onClick={() => {
+                  setShowMicrophoneGuide(false);
+                  window.location.reload();
+                }}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                ↻ Recarregar Página
+              </Button>
+              <Button
+                onClick={() => setShowMicrophoneGuide(false)}
+                variant="outline"
+                className="flex-1"
+              >
+                Fechar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
