@@ -83,8 +83,15 @@ const AdvertiserAuthPage = ({ onLoginSuccess }) => {
           <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-600 rounded-full mb-4">
             <span className="text-4xl">📢</span>
           </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Portal de Anunciantes</h1>
-          <p className="text-slate-600">BANKADA - Mercado Digital</p>
+          <div className="bankada-logo-container mb-4">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA Logo" 
+              className="bankada-logo-image"
+            />
+            <p className="bankada-tagline">Mercado Digital de Peças Auto</p>
+          </div>
+          <h2 className="text-2xl font-bold text-slate-800 mb-2">Portal de Anunciantes</h2>
         </div>
 
         {/* Toggle Tabs */}
