@@ -120,13 +120,16 @@ const AdminDashboard = ({ user, onLogout, language, toggleLanguage, token }) => 
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <img 
-              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
-              alt="BANKADA" 
-              className="logo-image-header"
-            />
+            <div className="bankada-logo-container">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                alt="BANKADA" 
+                className="bankada-logo-image-compact"
+              />
+              <p className="bankada-tagline-compact">Mercado Digital de Peças Auto</p>
+            </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-800">{t.admin} {t.dashboard}</h1>
+              <p className="text-sm font-semibold text-slate-700">{t.admin} {t.dashboard}</p>
               <p className="text-xs text-slate-600">{user.name}</p>
             </div>
           </div>
