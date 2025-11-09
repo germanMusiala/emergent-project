@@ -258,8 +258,16 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
       {/* Header */}
       <header className="bg-white shadow-md border-b">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="bankada-logo-container">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA" 
+              className="bankada-logo-image-compact"
+            />
+            <p className="bankada-tagline-compact">Mercado Digital de Peças Auto</p>
+          </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Portal de Anunciantes</h1>
+            <h2 className="text-lg font-bold text-slate-800">Portal de Anunciantes</h2>
             <p className="text-sm text-slate-600">{user.company_name}</p>
           </div>
           <Button onClick={onLogout} variant="outline" className="text-red-600">
