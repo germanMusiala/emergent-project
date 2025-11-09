@@ -389,7 +389,8 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       } else if (event.error === 'audio-capture') {
         errorMsg = "Microfone não encontrado. Verifique as permissões.";
       } else if (event.error === 'not-allowed') {
-        errorMsg = "Permissão de microfone negada. Ative nas configurações do navegador.";
+        errorMsg = "Permissão de microfone negada. Clique para ver como ativar.";
+        setShowMicrophoneGuide(true);
       }
       
       toast.error(errorMsg, { duration: 5000 });
@@ -513,7 +514,8 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       } else if (event.error === 'audio-capture') {
         errorMsg = "Microfone não encontrado. Verifique se está conectado.";
       } else if (event.error === 'not-allowed') {
-        errorMsg = "Permissão de microfone negada. Ative nas configurações do navegador.";
+        errorMsg = "Permissão de microfone negada. Clique para ver como ativar.";
+        setShowMicrophoneGuide(true);
       } else if (event.error === 'network') {
         errorMsg = "Erro de rede. Verifique sua conexão com a internet.";
       }
