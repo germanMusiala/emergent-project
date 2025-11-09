@@ -48,8 +48,16 @@ const AdminLoginPage = ({ onLoginSuccess }) => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Painel de Administração</h1>
-          <p className="text-slate-600">BANKADA - Acesso Seguro</p>
+          <div className="bankada-logo-container mb-4">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+              alt="BANKADA Logo" 
+              className="bankada-logo-image"
+            />
+            <p className="bankada-tagline">Mercado Digital de Peças Auto</p>
+          </div>
+          <h2 className="text-2xl font-bold text-slate-800 mb-2">Painel de Administração</h2>
+          <p className="text-slate-600">Acesso Seguro</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-6">
