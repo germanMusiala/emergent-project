@@ -1037,6 +1037,39 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
+      ✅ GLOBAL LOGO + TAGLINE LAYOUT IMPLEMENTED
+      
+      **NEW GLOBAL HEADER LAYOUT:**
+      - Logo size: 240px (2.5x original 96px) for auth pages
+      - Compact: 120px for dashboard headers
+      - Tagline: "Mercado Digital de Peças Auto"
+      - Font size: 1.4rem (70% of logo visual width)
+      - Color: #3A3F47
+      - Spacing: 14px between logo and tagline
+      - Font: Inter/Open Sans sans-serif
+      
+      **APPLIED GLOBALLY TO:**
+      - AuthPage
+      - BuyerMarketplace header
+      - AdminDashboard
+      - AdminLoginPage
+      - NewAdminDashboard
+      - StoreOwnerDashboard
+      - AdvertiserAuthPage
+      - AdvertiserDashboard
+      - RiderAuthPage
+      - RiderDashboard
+      - BuyerMarketplace4Steps
+      
+      **RESPONSIVE DESIGN:**
+      - Desktop (1920px): 240px logo, 1.4rem tagline
+      - Tablet (1024px): 180px logo, 1.1rem tagline
+      - Mobile (768px): 140px logo, 0.95rem tagline
+      - Proper stacking and centering on all devices
+      
+      🔍 NEEDS COMPREHENSIVE TESTING
+  - agent: "main"
+    message: |
       ✅ COMPLETED ALL 6-STEP IMPROVEMENTS FOR BANKADA
       
       **STEP 5: Logo Made 2x Current Size (192px → 384px)** ✅
