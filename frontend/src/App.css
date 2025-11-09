@@ -114,36 +114,39 @@ code {
   box-shadow: 0 12px 24px rgba(0,0,0,0.15);
 }
 
-/* Responsive logo + tagline sizing */
+/* Responsive logo + tagline sizing - MAINTAIN PROMINENCE */
 @media (max-width: 1024px) {
   .bankada-logo-image {
-    height: 180px !important;        /* Scaled for tablet */
+    height: 280px !important;        /* LARGER for tablet - maintain prominence */
   }
   .bankada-logo-image-compact {
-    height: 90px !important;
+    height: 140px !important;        /* LARGER compact for tablet */
   }
   .bankada-tagline {
-    font-size: 1.1rem;
+    font-size: 1.6rem;              /* Maintain visual proportion */
   }
   .bankada-tagline-compact {
-    font-size: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .bankada-logo-container {
+    gap: 16px;
   }
 }
 
 @media (max-width: 768px) {
   .bankada-logo-image {
-    height: 140px !important;        /* Scaled for mobile */
+    height: 220px !important;        /* LARGER for mobile - still prominent */
   }
   .bankada-logo-image-compact {
-    height: 70px !important;
+    height: 110px !important;        /* LARGER compact for mobile */
   }
   .bankada-tagline {
-    font-size: 0.95rem;
+    font-size: 1.3rem;              /* Maintain readability */
   }
   .bankada-tagline-compact {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
   }
   .bankada-logo-container {
-    gap: 10px; /* Tighter spacing on mobile */
+    gap: 12px; /* Tighter spacing on mobile */
   }
 }
