@@ -167,8 +167,19 @@ function RiderDashboard({ rider, token, onLogout, language = "pt", toggleLanguag
       <header className="bg-green-600 text-white p-4 shadow-lg">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold">🛵 BANKADA {t.riderDashboard}</h1>
-            <p className="text-green-100 text-sm">{language === "pt" ? "Olá" : "Hello"}, {rider?.name}</p>
+            <div className="bankada-logo-container">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                alt="BANKADA" 
+                className="bankada-logo-image-compact"
+                style={{filter: 'drop-shadow(0 4px 8px rgba(255,255,255,0.3))'}}
+              />
+              <p className="bankada-tagline-compact text-green-50">Mercado Digital de Peças Auto</p>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold">🛵 {t.riderDashboard}</h2>
+              <p className="text-green-100 text-sm">{language === "pt" ? "Olá" : "Hello"}, {rider?.name}</p>
+            </div>
           </div>
           <div className="flex items-center gap-4">
             {/* Location Status */}
