@@ -658,9 +658,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               </Button>
               <Button
                 onClick={() => handleVoiceRequest()}
-                className="bg-gradient-to-r from-pink-600 to-pink-700 hover:from-pink-700 hover:to-pink-800 text-white"
+                className={`bg-gradient-to-r from-pink-600 to-pink-700 hover:from-pink-700 hover:to-pink-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3 ${isListening ? 'animate-pulse ring-4 ring-pink-300' : ''}`}
+                disabled={isListening}
               >
-                🎤 Pedir por Voz
+                {isListening ? '🎤 A ouvir...' : '🎤 Pedir por Voz'}
               </Button>
               {selectedCar && (
                 <Button
