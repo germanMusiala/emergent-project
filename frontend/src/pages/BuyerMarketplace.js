@@ -408,20 +408,31 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   const handleVoiceRequest = () => {
     if (!voiceSupported) {
-      toast.error("Reconhecimento de voz não suportado neste navegador");
+      toast.error("Reconhecimento de voz não suportado neste navegador. Use Chrome, Safari ou Edge.");
       return;
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
     
-    recognition.lang = "pt-PT"; // Portuguese recognition
+    recognition.lang = "pt-PT"; // Portuguese recognition for Angola
     recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.interimResults = true; // Show what's being heard
+    recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
       setIsListening(true);
-      toast.info("🎤 Diga qual peça você precisa... (ex: pastilhas de travão para Toyota Corolla)");
+      toast(
+        <div className="flex items-center gap-3">
+          <div className="animate-pulse text-3xl">🎤</div>
+          <div>
+            <p className="font-bold">A ouvir...</p>
+            <p className="text-xs">Diga qual peça você precisa</p>
+            <p className="text-xs text-gray-500">Ex: "pastilhas de travão para Toyota Corolla"</p>
+          </div>
+        </div>,
+        { duration: 15000 }
+      );
     };
 
     recognition.onresult = async (event) => {
