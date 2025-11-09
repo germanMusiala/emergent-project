@@ -505,7 +505,19 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
     recognition.onerror = (event) => {
       setIsListening(false);
-      toast.error("Erro no reconhecimento de voz: " + event.error);
+      let errorMsg = "Erro no reconhecimento de voz";
+      
+      if (event.error === 'no-speech') {
+        errorMsg = "Não ouvi nada. Fale mais alto e tente novamente.";
+      } else if (event.error === 'audio-capture') {
+        errorMsg = "Microfone não encontrado. Verifique se está conectado.";
+      } else if (event.error === 'not-allowed') {
+        errorMsg = "Permissão de microfone negada. Ative nas configurações do navegador.";
+      } else if (event.error === 'network') {
+        errorMsg = "Erro de rede. Verifique sua conexão com a internet.";
+      }
+      
+      toast.error(errorMsg, { duration: 5000 });
     };
 
     recognition.onend = () => {
