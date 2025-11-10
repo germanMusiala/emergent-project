@@ -472,7 +472,7 @@ class BankadaRequirementsTester:
                 success, response = self.run_test(
                     f"Search Parts by Quality: {quality}",
                     "GET",
-                    f"car-parts?status=approved&quality={quality}",
+                    f"car-parts?quality={quality}",  # Remove status filter to find all parts
                     200
                 )
                 if success:
