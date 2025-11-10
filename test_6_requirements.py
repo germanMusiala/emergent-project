@@ -163,13 +163,13 @@ class BankadaRequirementsTester:
         
         print(f"✅ Quality field stored correctly: {part_data['quality']}")
         
-        # Test searching by quality
+        # Test searching by quality (search all parts, not just approved ones since new parts may be pending)
         qualities = ["Genuína", "Primeira Linha", "Segunda Linha", "Ocasião"]
         for quality in qualities:
             success2, search_results = self.run_test(
                 f"Search Parts by Quality: {quality}",
                 "GET",
-                f"car-parts?status=approved&quality={quality}",
+                f"car-parts?quality={quality}",  # Remove status filter to find all parts
                 200
             )
             if success2:
