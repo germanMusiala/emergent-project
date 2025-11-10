@@ -4363,40 +4363,40 @@ def test_quality_field_feature(tester):
             'price': '15000',
             'images': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA|||data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA|||data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA'
         }
+    
+    tester.tests_run += 1
+    print("🔍 Testing POST /api/car-parts with quality field...")
+    
+    try:
+        response = requests.post(url, data=form_data, headers=headers)
         
-        self.tests_run += 1
-        print("🔍 Testing POST /api/car-parts with quality field...")
-        
-        try:
-            response = requests.post(url, data=form_data, headers=headers)
+        if response.status_code == 200:
+            tester.tests_passed += 1
+            print("✅ Part created successfully with quality field")
+            part_data = response.json()
             
-            if response.status_code == 200:
-                self.tests_passed += 1
-                print("✅ Part created successfully with quality field")
-                part_data = response.json()
+            # Verify quality field is stored
+            if part_data.get('quality') == 'Genuína':
+                print(f"✅ Quality field stored correctly: {part_data['quality']}")
+                tester.test_part_id = part_data.get('id')
                 
-                # Verify quality field is stored
-                if part_data.get('quality') == 'Genuína':
-                    print(f"✅ Quality field stored correctly: {part_data['quality']}")
-                    self.test_part_id = part_data.get('id')
-                    
-                    # Test GET /api/search to verify quality is returned
-                    return self.test_search_with_quality()
-                else:
-                    print(f"❌ Quality field not stored correctly: {part_data.get('quality')}")
-                    return False
+                # Test GET /api/search to verify quality is returned
+                return test_search_with_quality(tester)
             else:
-                print(f"❌ Failed to create part - Status: {response.status_code}")
-                print(f"Response: {response.text[:200]}")
-                self.failed_tests.append(f"Quality Field Feature: Expected 200, got {response.status_code}")
+                print(f"❌ Quality field not stored correctly: {part_data.get('quality')}")
                 return False
-                
-        except Exception as e:
-            print(f"❌ Failed - Error: {str(e)}")
-            self.failed_tests.append(f"Quality Field Feature: {str(e)}")
+        else:
+            print(f"❌ Failed to create part - Status: {response.status_code}")
+            print(f"Response: {response.text[:200]}")
+            tester.failed_tests.append(f"Quality Field Feature: Expected 200, got {response.status_code}")
             return False
+            
+    except Exception as e:
+        print(f"❌ Failed - Error: {str(e)}")
+        tester.failed_tests.append(f"Quality Field Feature: {str(e)}")
+        return False
 
-    def test_search_with_quality(self):
+def test_search_with_quality(tester):
         """Test GET /api/search to verify quality is returned"""
         print("🔍 Testing GET /api/search to verify quality field...")
         
