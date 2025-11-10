@@ -302,14 +302,12 @@ class BankadaRequirementsTester:
         # Test voice request with Portuguese description
         portuguese_description = "Preciso de um filtro de óleo para o meu Toyota Corolla 2020, de qualidade genuína"
         
-        form_data = f"description={portuguese_description}"
-        
+        # Use query parameters instead of form data
         success, result = self.run_test(
             "Voice Request with Portuguese Description",
             "POST",
-            "voice-request",
+            f"voice-request?description={portuguese_description}&source=voice",
             200,
-            form_data=form_data,
             token=self.buyer_token  # Add buyer token for authentication
         )
         
