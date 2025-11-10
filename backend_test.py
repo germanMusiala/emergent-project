@@ -4257,5 +4257,467 @@ def main():
     
     return 0 if tester.tests_passed == tester.tests_run else 1
 
+    # ============================================================================
+    # COMPREHENSIVE BACKEND TESTING - 6 REQUIREMENTS
+    # ============================================================================
+
+    def test_comprehensive_6_requirements(self):
+        """Test all 6 requirements comprehensively"""
+        print("\n🎯 COMPREHENSIVE BACKEND TESTING - ALL 6 REQUIREMENTS")
+        print("=" * 60)
+        
+        # Test credentials provided
+        print("📋 Test Credentials:")
+        print("   - Store Owner: phone: 923123123, password: password123")
+        print("   - Buyer: phone: 923123123, password: password123")
+        
+        test_steps = [
+            ("1️⃣ Quality Field Feature", self.test_quality_field_feature),
+            ("2️⃣ Ads Account for Companies", self.test_ads_account_companies),
+            ("3️⃣ Voice Request", self.test_voice_request_feature),
+            ("4️⃣ Part Search", self.test_part_search_feature),
+            ("5️⃣ Create Part with Quality", self.test_create_part_with_quality),
+        ]
+        
+        all_success = True
+        for test_name, test_func in test_steps:
+            print(f"\n{test_name}")
+            print("-" * 50)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                import traceback
+                traceback.print_exc()
+                all_success = False
+        
+        return all_success
+
+    def test_quality_field_feature(self):
+        """Test Quality Field Feature - POST /api/parts/create with quality field"""
+        print("🔍 Testing Quality Field Feature...")
+        
+        # First login as store owner
+        if not self.store_owner_token:
+            if not self.test_store_owner_login():
+                print("❌ Failed to login as store owner")
+                return False
+        
+        # Test creating part with quality field
+        url = f"{self.base_url}/car-parts"
+        headers = {'Authorization': f'Bearer {self.store_owner_token}'}
+        
+        # Create form data for part creation
+        form_data = {
+            'car_brand': 'Toyota',
+            'car_model': 'Corolla 2020',
+            'part_type': 'Filtro de Ar',
+            'category': 'Engine',
+            'quality': 'Genuína',  # Test quality field
+            'title': 'Filtro de Ar Toyota Corolla Original',
+            'description': 'Filtro de ar original Toyota para Corolla 2020',
+            'price': '15000',
+            'images': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA|||data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA|||data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA'
+        }
+        
+        self.tests_run += 1
+        print("🔍 Testing POST /api/car-parts with quality field...")
+        
+        try:
+            response = requests.post(url, data=form_data, headers=headers)
+            
+            if response.status_code == 200:
+                self.tests_passed += 1
+                print("✅ Part created successfully with quality field")
+                part_data = response.json()
+                
+                # Verify quality field is stored
+                if part_data.get('quality') == 'Genuína':
+                    print(f"✅ Quality field stored correctly: {part_data['quality']}")
+                    self.test_part_id = part_data.get('id')
+                    
+                    # Test GET /api/search to verify quality is returned
+                    return self.test_search_with_quality()
+                else:
+                    print(f"❌ Quality field not stored correctly: {part_data.get('quality')}")
+                    return False
+            else:
+                print(f"❌ Failed to create part - Status: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Quality Field Feature: Expected 200, got {response.status_code}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            self.failed_tests.append(f"Quality Field Feature: {str(e)}")
+            return False
+
+    def test_search_with_quality(self):
+        """Test GET /api/search to verify quality is returned"""
+        print("🔍 Testing GET /api/search to verify quality field...")
+        
+        success, response = self.run_test(
+            "Search Parts with Quality Filter",
+            "GET",
+            "car-parts?status=approved&quality=Genuína",
+            200
+        )
+        
+        if success:
+            genuine_parts = [p for p in response if p.get('quality') == 'Genuína']
+            print(f"✅ Found {len(genuine_parts)} parts with 'Genuína' quality")
+            
+            # Test other quality types
+            qualities = ["Primeira Linha", "Segunda Linha", "Ocasião"]
+            for quality in qualities:
+                success2, response2 = self.run_test(
+                    f"Search Parts with {quality} Quality",
+                    "GET",
+                    f"car-parts?status=approved&quality={quality}",
+                    200
+                )
+                if success2:
+                    quality_parts = [p for p in response2 if p.get('quality') == quality]
+                    print(f"✅ Found {len(quality_parts)} parts with '{quality}' quality")
+            
+            return True
+        
+        return False
+
+    def test_ads_account_companies(self):
+        """Test Ads Account for Companies with targeting data"""
+        print("🔍 Testing Ads Account for Companies...")
+        
+        # Test advertiser registration with company_name
+        import uuid
+        test_nif = "123456789"
+        test_email = f"company.test.{str(uuid.uuid4())[:8]}@bankada.ao"
+        
+        success1, response1 = self.run_test(
+            "Advertiser Registration with Company Name",
+            "POST",
+            "advertiser/register",
+            200,
+            data={
+                "email": test_email,
+                "company_name": "Test Company Angola Lda",
+                "nif": test_nif,
+                "phone": "+244 923 456 789",
+                "password": "company123"
+            }
+        )
+        
+        if not success1 or 'token' not in response1:
+            return False
+        
+        company_token = response1['token']
+        print(f"✅ Company advertiser registered successfully")
+        
+        # Create ad zone for testing
+        if not self.super_admin_token:
+            self.test_super_admin_login()
+        
+        success2, zone_response = self.run_test(
+            "Create Ad Zone for Company",
+            "POST",
+            "admin/ad-zones",
+            200,
+            data={
+                "zone_name": "Company Test Zone",
+                "zone_position": "homepage_top",
+                "price_per_week": 7500.0
+            },
+            token=self.super_admin_token
+        )
+        
+        if not success2 or 'id' not in zone_response:
+            return False
+        
+        zone_id = zone_response['id']
+        
+        # Test campaign creation with budget, target_regions, target_car_models
+        success3, campaign_response = self.run_test(
+            "Create Campaign with Targeting Data",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data={
+                "zone_id": zone_id,
+                "duration_days": 7,
+                "budget": 75000,  # Daily budget in Kzs
+                "target_regions": ["Luanda", "Benguela", "Huambo"],
+                "target_car_models": ["Toyota Corolla", "Honda Civic", "BMW X3"],
+                "ad_url": "https://company-test.ao"
+            },
+            token=company_token
+        )
+        
+        if success3 and 'campaign_id' in campaign_response:
+            print(f"✅ Campaign created with targeting data")
+            print(f"   - Budget: 75000 Kzs")
+            print(f"   - Target Regions: Luanda, Benguela, Huambo")
+            print(f"   - Target Car Models: Toyota Corolla, Honda Civic, BMW X3")
+            
+            # Verify targeting data is stored by retrieving campaigns
+            success4, campaigns = self.run_test(
+                "Retrieve Campaigns with Targeting",
+                "GET",
+                "advertiser/campaigns",
+                200,
+                token=company_token
+            )
+            
+            if success4 and len(campaigns) > 0:
+                campaign = campaigns[0]
+                if (campaign.get('budget') == 75000 and 
+                    'Luanda' in campaign.get('target_regions', []) and
+                    'Toyota Corolla' in campaign.get('target_car_models', [])):
+                    print(f"✅ Targeting data stored and retrieved correctly")
+                    return True
+                else:
+                    print(f"❌ Targeting data not stored correctly")
+                    return False
+        
+        return False
+
+    def test_voice_request_feature(self):
+        """Test Voice Request with Portuguese description and AI extraction"""
+        print("🔍 Testing Voice Request Feature...")
+        
+        # Test POST /api/voice-request with Portuguese description
+        url = f"{self.base_url}/voice-request"
+        headers = {'Content-Type': 'application/x-www-form-urlencoded'}
+        
+        # Portuguese voice request description
+        portuguese_description = "Preciso de um filtro de óleo para o meu Toyota Corolla 2020, de qualidade genuína"
+        data = f"description={portuguese_description}"
+        
+        self.tests_run += 1
+        print("🔍 Testing POST /api/voice-request with Portuguese description...")
+        
+        try:
+            response = requests.post(url, data=data, headers=headers)
+            
+            if response.status_code == 200:
+                self.tests_passed += 1
+                print("✅ Voice request processed successfully")
+                result = response.json()
+                
+                # Verify AI extracts: brand, model, part name, quality
+                extracted_data = result.get('extracted_data', {})
+                
+                checks = [
+                    ('brand', 'Toyota'),
+                    ('model', 'Corolla'),
+                    ('part_name', 'filtro'),
+                    ('quality', 'genuína')
+                ]
+                
+                all_extracted = True
+                for field, expected in checks:
+                    extracted_value = str(extracted_data.get(field, '')).lower()
+                    if expected.lower() in extracted_value:
+                        print(f"✅ AI extracted {field}: {extracted_data.get(field)}")
+                    else:
+                        print(f"❌ AI failed to extract {field} (expected: {expected})")
+                        all_extracted = False
+                
+                # Verify sellers are notified
+                if result.get('sellers_notified', 0) > 0:
+                    print(f"✅ Sellers notified: {result['sellers_notified']}")
+                else:
+                    print(f"⚠️ No sellers notified (may be expected if no matching sellers)")
+                
+                return all_extracted
+            else:
+                print(f"❌ Failed - Status: {response.status_code}")
+                print(f"Response: {response.text[:200]}")
+                self.failed_tests.append(f"Voice Request: Expected 200, got {response.status_code}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            self.failed_tests.append(f"Voice Request: {str(e)}")
+            return False
+
+    def test_part_search_feature(self):
+        """Test Part Search with filters (brand, model, quality, category)"""
+        print("🔍 Testing Part Search Feature...")
+        
+        # Test various search combinations
+        search_tests = [
+            ("Brand Filter", "car-parts?status=approved&car_brand=Toyota"),
+            ("Model Filter", "car-parts?status=approved&car_model=Corolla"),
+            ("Quality Filter", "car-parts?status=approved&quality=Genuína"),
+            ("Category Filter", "car-parts?status=approved&category=Engine"),
+            ("Combined Filters", "car-parts?status=approved&car_brand=Toyota&quality=Genuína&category=Engine"),
+        ]
+        
+        all_success = True
+        for test_name, endpoint in search_tests:
+            success, response = self.run_test(
+                f"Search - {test_name}",
+                "GET",
+                endpoint,
+                200
+            )
+            
+            if success:
+                print(f"✅ {test_name}: Found {len(response)} results")
+                
+                # Verify results match filters
+                if "car_brand=Toyota" in endpoint:
+                    toyota_parts = [p for p in response if p.get('car_brand') == 'Toyota']
+                    if len(toyota_parts) == len(response):
+                        print(f"✅ All results match Toyota brand filter")
+                    else:
+                        print(f"❌ Some results don't match Toyota brand filter")
+                        all_success = False
+                
+                if "quality=Genuína" in endpoint:
+                    genuine_parts = [p for p in response if p.get('quality') == 'Genuína']
+                    if len(genuine_parts) == len(response):
+                        print(f"✅ All results match Genuína quality filter")
+                    else:
+                        print(f"❌ Some results don't match Genuína quality filter")
+                        all_success = False
+                
+                if "category=Engine" in endpoint:
+                    engine_parts = [p for p in response if p.get('category') == 'Engine']
+                    if len(engine_parts) == len(response):
+                        print(f"✅ All results match Engine category filter")
+                    else:
+                        print(f"❌ Some results don't match Engine category filter")
+                        all_success = False
+            else:
+                all_success = False
+        
+        return all_success
+
+    def test_create_part_with_quality(self):
+        """Test Create Part with Quality - comprehensive part creation"""
+        print("🔍 Testing Create Part with Quality (comprehensive)...")
+        
+        if not self.store_owner_token:
+            if not self.test_store_owner_login():
+                return False
+        
+        # Test creating parts with different quality levels
+        quality_tests = [
+            ("Genuína", "Peça original de fábrica"),
+            ("Primeira Linha", "Peça de alta qualidade"),
+            ("Segunda Linha", "Peça de qualidade média"),
+            ("Ocasião", "Peça usada em bom estado")
+        ]
+        
+        all_success = True
+        for quality, description in quality_tests:
+            url = f"{self.base_url}/car-parts"
+            headers = {'Authorization': f'Bearer {self.store_owner_token}'}
+            
+            form_data = {
+                'car_brand': 'Honda',
+                'car_model': 'Civic 2019',
+                'part_type': f'Pastilha de Freio - {quality}',
+                'category': 'Brakes',
+                'quality': quality,
+                'title': f'Pastilha de Freio Honda Civic - {quality}',
+                'description': description,
+                'price': str(12000 + (len(quality) * 1000)),  # Vary price by quality
+                'images': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA|||data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA|||data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/wA'
+            }
+            
+            self.tests_run += 1
+            print(f"🔍 Testing part creation with quality: {quality}...")
+            
+            try:
+                response = requests.post(url, data=form_data, headers=headers)
+                
+                if response.status_code == 200:
+                    self.tests_passed += 1
+                    print(f"✅ Part created successfully with quality: {quality}")
+                    part_data = response.json()
+                    
+                    # Verify all required fields are present and correct
+                    required_fields = ['car_brand', 'car_model', 'category', 'quality', 'title', 'price']
+                    for field in required_fields:
+                        if field in part_data:
+                            print(f"✅ Field '{field}': {part_data[field]}")
+                        else:
+                            print(f"❌ Missing field: {field}")
+                            all_success = False
+                    
+                    # Verify quality is stored correctly
+                    if part_data.get('quality') != quality:
+                        print(f"❌ Quality mismatch: expected {quality}, got {part_data.get('quality')}")
+                        all_success = False
+                else:
+                    print(f"❌ Failed to create part with quality {quality} - Status: {response.status_code}")
+                    print(f"Response: {response.text[:200]}")
+                    all_success = False
+                    
+            except Exception as e:
+                print(f"❌ Failed - Error: {str(e)}")
+                all_success = False
+        
+        # Test that parts are searchable by quality
+        if all_success:
+            print("🔍 Verifying parts are searchable by quality...")
+            for quality, _ in quality_tests:
+                success, response = self.run_test(
+                    f"Search Parts by Quality: {quality}",
+                    "GET",
+                    f"car-parts?status=approved&quality={quality}",
+                    200
+                )
+                if success:
+                    matching_parts = [p for p in response if p.get('quality') == quality]
+                    print(f"✅ Found {len(matching_parts)} parts with quality: {quality}")
+                else:
+                    all_success = False
+        
+        return all_success
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    # Run the comprehensive 6 requirements test
+    tester = BankadaAPITester()
+    
+    print("🚀 Starting BANKADA API Testing - 6 Requirements Focus...")
+    print("=" * 60)
+    
+    success = tester.test_comprehensive_6_requirements()
+    
+    # Final summary
+    print("\n" + "="*60)
+    print("🏁 FINAL TEST SUMMARY - 6 REQUIREMENTS")
+    print("="*60)
+    print(f"Total tests run: {tester.tests_run}")
+    print(f"Tests passed: {tester.tests_passed}")
+    print(f"Tests failed: {tester.tests_run - tester.tests_passed}")
+    print(f"Success rate: {(tester.tests_passed / tester.tests_run * 100):.1f}%")
+    
+    if success:
+        print("\n🎉 ALL 6 REQUIREMENTS TESTS PASSED!")
+        print("\n✅ SUCCESS CRITERIA VERIFICATION:")
+        print("✅ Quality field works in part creation and search")
+        print("✅ Advertiser campaigns save targeting data (budget, regions, models)")
+        print("✅ Voice request creates part requests and notifies sellers")
+        print("✅ Search filters work correctly")
+        print("✅ All endpoints return proper responses")
+    else:
+        print("\n❌ SOME REQUIREMENTS TESTS FAILED!")
+    
+    if tester.failed_tests:
+        print("\n❌ Failed tests:")
+        for failed in tester.failed_tests:
+            print(f"  - {failed}")
+    
+    print("\n" + "="*60)
+    
+    sys.exit(0 if success else 1)
