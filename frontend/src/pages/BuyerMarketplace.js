@@ -606,12 +606,8 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   const handle4StepNext = async () => {
     if (searchStep === 1 && selectedBrand && selectedModel) {
+      // Go directly to step 2 (final step) and fetch results
       setSearchStep(2);
-    } else if (searchStep === 2 && selectedQuality) {
-      setSearchStep(3);
-    } else if (searchStep === 3 && selectedSearchCategory) {
-      setSearchStep(4);
-      // Fetch filtered parts
       await fetch4StepParts();
     }
   };
