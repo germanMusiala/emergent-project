@@ -75,7 +75,7 @@ class BankadaRequirementsTester:
             "POST",
             "auth/login",
             200,
-            data={"phone": "923123123", "password": "password123"}
+            data={"phone": "923123126", "password": "password123"}  # Use correct store owner phone
         )
         if success and 'token' in response:
             self.store_owner_token = response['token']
@@ -90,7 +90,7 @@ class BankadaRequirementsTester:
             "POST",
             "auth/login",
             200,
-            data={"phone": "923123123", "password": "password123"}
+            data={"phone": "923123123", "password": "password123"}  # This is correct for buyer
         )
         if success and 'token' in response:
             self.buyer_token = response['token']
