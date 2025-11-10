@@ -491,7 +491,7 @@ class BankadaRequirementsTester:
         print("=" * 60)
         
         print("📋 Test Credentials:")
-        print("   - Store Owner: phone: 923123123, password: password123")
+        print("   - Store Owner: phone: 923123126, password: password123")
         print("   - Buyer: phone: 923123123, password: password123")
         
         requirements = [
