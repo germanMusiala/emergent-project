@@ -77,13 +77,13 @@ class BankadaAPITester:
         return False
 
     def test_store_owner_login(self):
-        """Test store owner login"""
+        """Test store owner login with provided credentials"""
         success, response = self.run_test(
             "Store Owner Login",
             "POST",
             "auth/login",
             200,
-            data={"phone": "+244 923 456 789", "password": "store123"}
+            data={"phone": "923123123", "password": "password123"}
         )
         if success and 'token' in response:
             self.store_owner_token = response['token']
@@ -92,13 +92,13 @@ class BankadaAPITester:
         return False
 
     def test_buyer_login(self):
-        """Test buyer login"""
+        """Test buyer login with provided credentials"""
         success, response = self.run_test(
             "Buyer Login",
             "POST",
             "auth/login",
             200,
-            data={"phone": "+244 934 567 890", "password": "buyer123"}
+            data={"phone": "923123123", "password": "password123"}
         )
         if success and 'token' in response:
             self.buyer_token = response['token']
