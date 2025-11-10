@@ -294,6 +294,11 @@ class BankadaRequirementsTester:
         print("\n3️⃣ TESTING VOICE REQUEST")
         print("-" * 40)
         
+        # Login as buyer first (voice request requires buyer authentication)
+        if not self.buyer_token:
+            if not self.login_buyer():
+                return False
+        
         # Test voice request with Portuguese description
         portuguese_description = "Preciso de um filtro de óleo para o meu Toyota Corolla 2020, de qualidade genuína"
         
@@ -304,7 +309,8 @@ class BankadaRequirementsTester:
             "POST",
             "voice-request",
             200,
-            form_data=form_data
+            form_data=form_data,
+            token=self.buyer_token  # Add buyer token for authentication
         )
         
         if not success:
