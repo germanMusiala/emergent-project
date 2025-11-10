@@ -4257,11 +4257,50 @@ def main():
     
     return 0 if tester.tests_passed == tester.tests_run else 1
 
-    # ============================================================================
-    # COMPREHENSIVE BACKEND TESTING - 6 REQUIREMENTS
-    # ============================================================================
+# ============================================================================
+# COMPREHENSIVE BACKEND TESTING - 6 REQUIREMENTS
+# ============================================================================
 
-    def test_comprehensive_6_requirements(self):
+def test_comprehensive_6_requirements_main():
+    """Main function to test all 6 requirements comprehensively"""
+    tester = BankadaAPITester()
+    
+    print("\n🎯 COMPREHENSIVE BACKEND TESTING - ALL 6 REQUIREMENTS")
+    print("=" * 60)
+    
+    # Test credentials provided
+    print("📋 Test Credentials:")
+    print("   - Store Owner: phone: 923123123, password: password123")
+    print("   - Buyer: phone: 923123123, password: password123")
+    
+    test_steps = [
+        ("1️⃣ Quality Field Feature", test_quality_field_feature),
+        ("2️⃣ Ads Account for Companies", test_ads_account_companies),
+        ("3️⃣ Voice Request", test_voice_request_feature),
+        ("4️⃣ Part Search", test_part_search_feature),
+        ("5️⃣ Create Part with Quality", test_create_part_with_quality),
+    ]
+    
+    all_success = True
+    for test_name, test_func in test_steps:
+        print(f"\n{test_name}")
+        print("-" * 50)
+        try:
+            success = test_func(tester)
+            if success:
+                print(f"✅ {test_name} - PASSED")
+            else:
+                print(f"❌ {test_name} - FAILED")
+                all_success = False
+        except Exception as e:
+            print(f"❌ {test_name} - CRASHED: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            all_success = False
+    
+    return all_success, tester
+
+def test_quality_field_feature(tester):
         """Test all 6 requirements comprehensively"""
         print("\n🎯 COMPREHENSIVE BACKEND TESTING - ALL 6 REQUIREMENTS")
         print("=" * 60)
