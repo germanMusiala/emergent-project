@@ -1486,7 +1486,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
           {/* Progress Indicator */}
           <div className="flex items-center justify-between mb-8">
-            {[1, 2].map((step) => (
+            {[1, 2, 3, 4].map((step) => (
               <div key={step} className="flex-1 flex items-center">
                 <div className={`flex items-center justify-center w-16 h-16 rounded-full font-bold text-xl ${
                   searchStep === step ? 'bg-green-600 text-white' : 
