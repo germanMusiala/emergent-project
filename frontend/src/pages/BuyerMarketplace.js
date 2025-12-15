@@ -1478,9 +1478,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <Dialog open={show4StepSearch} onOpenChange={(open) => { setShow4StepSearch(open); if (!open) reset4StepSearch(); }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl">🔍 Busca Simplificada em 2 Passos</DialogTitle>
+            <DialogTitle className="text-2xl">🔍 Busca Estruturada em 4 Passos</DialogTitle>
             <p className="text-sm text-slate-600 mt-2">
-              Encontre a peça perfeita de forma rápida e intuitiva
+              Encontre a peça perfeita respondendo 4 perguntas simples
             </p>
           </DialogHeader>
 
