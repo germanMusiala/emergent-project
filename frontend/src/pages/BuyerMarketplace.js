@@ -1313,7 +1313,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               {cart.map((item) => (
                 <div key={item.id} className="flex items-center gap-4 p-4 border border-slate-200 rounded-lg" data-testid={`cart-item-${item.id}`}>
                   <img
-                    src={item.images[0] || "https://via.placeholder.com/80"}
+                    src={item.images && item.images[0] ? item.images[0] : "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=80&h=80&fit=crop&q=80"}
                     alt={item.title}
                     className="w-20 h-20 object-cover rounded"
                   />
