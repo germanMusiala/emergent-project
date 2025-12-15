@@ -701,7 +701,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 onClick={start4StepSearch}
                 className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
               >
-                🔍 Busca em 2 Passos
+                🔍 Busca em 4 Passos
               </Button>
               <Button
                 onClick={() => setShowBulkUpload(true)}
