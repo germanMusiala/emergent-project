@@ -1491,10 +1491,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl">🔍 Busca Estruturada em 4 Passos</DialogTitle>
-            <p className="text-sm text-slate-600 mt-2">
-              Encontre a peça perfeita respondendo 4 perguntas simples
-            </p>
           </DialogHeader>
+          <p className="text-sm text-slate-600 mt-2 mb-4">
+            Encontre a peça perfeita respondendo 4 perguntas simples
+          </p>
 
           {/* Progress Indicator */}
           <div className="flex items-center justify-between mb-8">
