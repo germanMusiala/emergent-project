@@ -1555,6 +1555,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                       </select>
                     </div>
                   )}
+                </div>
               </div>
 
               <div className="flex justify-end">
