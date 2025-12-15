@@ -24,6 +24,13 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
     target_regions: [],
     target_car_models: []
   });
+
+  // Duration options with clear pricing
+  const durationOptions = [
+    { days: 7, label: "1 Semana", price: selectedZone?.price_7_days || 0 },
+    { days: 14, label: "2 Semanas", price: selectedZone?.price_14_days || 0 },
+    { days: 30, label: "1 Mês", price: selectedZone?.price_30_days || 0 }
+  ];
   
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadPreview, setUploadPreview] = useState(null);
