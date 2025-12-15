@@ -1549,16 +1549,118 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 <Button
                   onClick={handle4StepNext}
                   disabled={!selectedBrand || !selectedModel}
-                  className="bg-green-600 hover:bg-green-700 text-white px-10 py-4 text-xl font-bold"
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
                 >
-                  Continuar →
+                  Próximo →
                 </Button>
               </div>
             </div>
           )}
 
-          {/* Step 2: Quality & Category with Results */}
+          {/* Step 2: Choose Quality Type */}
           {searchStep === 2 && (
+            <div className="space-y-6">
+              <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
+                <h3 className="font-bold text-blue-900 text-xl mb-4">⭐ Passo 2: Tipo de Qualidade</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {QUALITIES.map((quality) => (
+                    <Card
+                      key={quality.id}
+                      onClick={() => setSelectedQuality(quality.id)}
+                      className={`p-6 cursor-pointer transition-all duration-200 border-3 ${
+                        selectedQuality === quality.id
+                          ? 'border-blue-500 bg-blue-50 shadow-lg scale-105'
+                          : 'border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className={`text-4xl mb-3 ${selectedQuality === quality.id ? 'animate-bounce' : ''}`}>
+                          {quality.id === "Genuina" ? "💎" : 
+                           quality.id === "Primeira" ? "⭐" : 
+                           quality.id === "Segunda" ? "🔧" : "♻️"}
+                        </div>
+                        <h4 className="font-bold text-xl text-slate-800">{quality.name}</h4>
+                        <p className="text-sm text-slate-600 mt-2">
+                          {quality.id === "Genuina" ? "Original de fábrica" : 
+                           quality.id === "Primeira" ? "Alta qualidade" : 
+                           quality.id === "Segunda" ? "Qualidade padrão" : 
+                           "Peças usadas"}
+                        </p>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-between">
+                <Button
+                  onClick={handle4StepBack}
+                  variant="outline"
+                  className="px-8 py-3 text-lg"
+                >
+                  ← Voltar
+                </Button>
+                <Button
+                  onClick={handle4StepNext}
+                  disabled={!selectedQuality}
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+                >
+                  Próximo →
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Select Part Category */}
+          {searchStep === 3 && (
+            <div className="space-y-6">
+              <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300">
+                <h3 className="font-bold text-purple-900 text-xl mb-4">🔧 Passo 3: Categoria da Peça</h3>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {CATEGORIES.map((category) => (
+                    <Card
+                      key={category.id}
+                      onClick={() => setSelectedSearchCategory(category.id)}
+                      className={`p-4 cursor-pointer transition-all duration-200 border-3 ${
+                        selectedSearchCategory === category.id
+                          ? 'border-purple-500 bg-purple-50 shadow-lg scale-105'
+                          : 'border-slate-200 hover:border-slate-400 hover:shadow-md'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className={`text-4xl mb-2 ${selectedSearchCategory === category.id ? 'animate-bounce' : ''}`}>
+                          {category.icon}
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-800 leading-tight">{category.name}</h4>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-between">
+                <Button
+                  onClick={handle4StepBack}
+                  variant="outline"
+                  className="px-8 py-3 text-lg"
+                >
+                  ← Voltar
+                </Button>
+                <Button
+                  onClick={handle4StepNext}
+                  disabled={!selectedSearchCategory}
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+                >
+                  Ver Peças Disponíveis →
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Results Summary */}
+          {searchStep === 4 && (
             <div className="space-y-6">
               <div className="bg-gradient-to-br from-blue-50 to-purple-50 p-8 rounded-xl border-2 border-blue-300">
                 <h3 className="font-bold text-blue-900 text-2xl mb-6 text-center">⭐ Passo 2: Filtros e Resultados</h3>
