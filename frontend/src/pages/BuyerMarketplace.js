@@ -1504,11 +1504,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             ))}
           </div>
 
-          {/* Step 1: Car Details & Search Query Combined */}
+          {/* Step 1: Select Car Brand & Model */}
           {searchStep === 1 && (
             <div className="space-y-6">
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-8 rounded-xl border-2 border-green-300">
-                <h3 className="font-bold text-green-900 text-2xl mb-6 text-center">🚗 Passo 1: Informações do Carro e Busca</h3>
+              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
+                <h3 className="font-bold text-green-900 text-xl mb-4">🚗 Passo 1: Marca e Modelo do Carro</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
