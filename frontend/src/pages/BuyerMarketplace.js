@@ -1510,14 +1510,14 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
                 <h3 className="font-bold text-green-900 text-xl mb-4">🚗 Passo 1: Marca e Modelo do Carro</h3>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div className="space-y-4">
                   <div>
                     <label className="font-medium text-lg mb-2 block">Marca do Carro</label>
                     <select
                       value={selectedBrand}
                       onChange={(e) => {
                         setSelectedBrand(e.target.value);
-                        setSelectedModel(""); // Reset model when brand changes
+                        setSelectedModel("");
                       }}
                       className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
                     >
@@ -1528,35 +1528,21 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                     </select>
                   </div>
 
-                  <div>
-                    <label className="font-medium text-lg mb-2 block">Modelo do Carro</label>
-                    <select
-                      value={selectedModel}
-                      onChange={(e) => setSelectedModel(e.target.value)}
-                      className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
-                      disabled={!selectedBrand}
-                    >
-                      <option value="">Selecione o modelo...</option>
-                      {CAR_MODELS[selectedBrand]?.map((model) => (
-                        <option key={model} value={model}>{model}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="font-medium text-lg mb-2 block">🔍 Busca Inteligente (opcional)</label>
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Ex: Pastilhas de freio, Radiador, Filtro de ar..."
-                      className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
-                    />
-                    <p className="text-sm text-slate-500 mt-2">💡 Digite palavras-chave para encontrar peças específicas</p>
-                  </div>
-                </div>
+                  {selectedBrand && (
+                    <div>
+                      <label className="font-medium text-lg mb-2 block">Modelo do Carro</label>
+                      <select
+                        value={selectedModel}
+                        onChange={(e) => setSelectedModel(e.target.value)}
+                        className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
+                      >
+                        <option value="">Selecione o modelo...</option>
+                        {CAR_MODELS[selectedBrand]?.map((model) => (
+                          <option key={model} value={model}>{model}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
               </div>
 
               <div className="flex justify-end">
