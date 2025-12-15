@@ -951,7 +951,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                   onClick={() => openImageGallery(part.images, 0)}
                 >
                   <img
-                    src={part.images[0] || "https://via.placeholder.com/300"}
+                    src={part.images && part.images[0] ? part.images[0] : "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=300&fit=crop&q=80"}
                     alt={part.title}
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
