@@ -1488,14 +1488,14 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           <div className="flex items-center justify-between mb-8">
             {[1, 2, 3, 4].map((step) => (
               <div key={step} className="flex-1 flex items-center">
-                <div className={`flex items-center justify-center w-16 h-16 rounded-full font-bold text-xl ${
+                <div className={`flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg ${
                   searchStep === step ? 'bg-green-600 text-white' : 
                   searchStep > step ? 'bg-green-200 text-green-800' : 
                   'bg-slate-200 text-slate-500'
                 }`}>
                   {step}
                 </div>
-                {step < 2 && (
+                {step < 4 && (
                   <div className={`flex-1 h-2 mx-4 ${
                     searchStep > step ? 'bg-green-200' : 'bg-slate-200'
                   }`} />
