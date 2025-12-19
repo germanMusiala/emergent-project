@@ -701,32 +701,25 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 onClick={start4StepSearch}
                 className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
               >
-                🔍 Busca em 4 Passos
+                Busca em 4 Passos
               </Button>
               <Button
                 onClick={() => setShowBulkUpload(true)}
-                className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
+                className="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3"
               >
-                📋 Upload Lista
+                Upload Lista
               </Button>
               <Button
                 onClick={() => setShowPartRequests(true)}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3"
               >
-                📝 Meus Pedidos
+                Meus Pedidos
               </Button>
               <Button
                 onClick={() => setShowAISearch(true)}
-                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
+                className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-5 py-3"
               >
-                🤖 Busca Inteligente
-              </Button>
-              <Button
-                onClick={() => handleVoiceRequest()}
-                className={`bg-gradient-to-r from-pink-600 to-pink-700 hover:from-pink-700 hover:to-pink-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3 ${isListening ? 'animate-pulse ring-4 ring-pink-300' : ''}`}
-                disabled={isListening}
-              >
-                {isListening ? '🎤 A ouvir...' : '🎤 Pedir por Voz'}
+                Busca Inteligente
               </Button>
               {selectedCar && (
                 <Button
