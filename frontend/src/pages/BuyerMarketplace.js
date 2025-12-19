@@ -1676,7 +1676,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           {searchStep === 4 && (
             <div className="space-y-6">
               <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
-                <h3 className="font-bold text-green-900 text-xl mb-4">✅ Passo 4: Resumo da Busca</h3>
+                <h3 className="font-bold text-green-900 text-xl mb-4">Passo 4: Resumo da Busca</h3>
                 
                 <div className="space-y-3 text-lg">
                   <p><strong>🚗 Carro:</strong> {selectedBrand} {selectedModel}</p>
