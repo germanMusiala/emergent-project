@@ -825,9 +825,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               onClick={start4StepSearch}
               className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white px-12 py-6 text-2xl font-bold rounded-2xl shadow-2xl transform hover:scale-105 transition-all"
             >
-              🔍 Começar Busca em 4 Passos
+              Começar Busca em 4 Passos
             </Button>
-            <p className="text-sm text-green-700 mt-4">✨ Método simplificado e rápido para encontrar peças!</p>
+            <p className="text-sm text-green-700 mt-4">Método estruturado para encontrar peças</p>
           </div>
         </div>
       </div>
