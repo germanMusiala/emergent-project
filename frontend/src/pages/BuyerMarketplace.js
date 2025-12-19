@@ -1629,7 +1629,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           {searchStep === 3 && (
             <div className="space-y-6">
               <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300">
-                <h3 className="font-bold text-purple-900 text-xl mb-4">🔧 Passo 3: Categoria da Peça</h3>
+                <h3 className="font-bold text-purple-900 text-xl mb-4">Passo 3: Categoria da Peça</h3>
                 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {CATEGORIES.map((category) => (
