@@ -1574,7 +1574,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
           {searchStep === 2 && (
             <div className="space-y-6">
               <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
-                <h3 className="font-bold text-blue-900 text-xl mb-4">⭐ Passo 2: Tipo de Qualidade</h3>
+                <h3 className="font-bold text-blue-900 text-xl mb-4">Passo 2: Tipo de Qualidade</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {QUALITIES.map((quality) => (
