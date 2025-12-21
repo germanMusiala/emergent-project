@@ -2319,8 +2319,14 @@ async def renew_campaign(
 # Admin endpoints for campaign approval
 @api_router.get("/admin/campaigns/pending")
 async def get_pending_campaigns(current_admin: dict = Depends(get_super_admin)):
-    """Get all pending ad campaigns"""
-    campaigns = await db.ad_campaigns.find({"status": "pendente"}, {"_id": 0}).to_list(length=None)
+    """Get all pending ad campaigns that need approval"""
+    campaigns = await db.ad_campaigns.find({
+        "status": {"$in": ["pendente", "pagamento_confirmado", "aguardando_pagamento"]},
+        "$or": [
+            {"approved_at": {"$exists": False}},
+            {"approved_at": None}
+        ]
+    }, {"_id": 0}).to_list(length=None)
     return campaigns
 
 @api_router.post("/admin/campaigns/approve")
