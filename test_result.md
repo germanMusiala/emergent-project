@@ -1269,6 +1269,7 @@ test_plan:
     - "Advertiser Targeting & Budget Features"
     - "Global Logo + Tagline Layout"
     - "Bold Prominent Logo - Enhanced Visual Balance"
+    - "Ads Display - Admin Panel & Buyer Website Testing"
 
   - task: "Ads Display - Admin Panel & Buyer Website Testing"
     implemented: true
