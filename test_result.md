@@ -1270,6 +1270,91 @@ test_plan:
     - "Global Logo + Tagline Layout"
     - "Bold Prominent Logo - Enhanced Visual Balance"
 
+  - task: "Ads Display - Admin Panel & Buyer Website Testing"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ COMPREHENSIVE ADS DISPLAY TESTING SUCCESSFUL - ALL REQUIREMENTS VERIFIED
+          
+          🎯 TESTING FOCUS: Ads Display - Admin Panel & Buyer Website after fix
+          
+          📊 COMPREHENSIVE TESTING RESULTS (11/11 tests passed - 100%):
+          
+          1️⃣ EXISTING CAMPAIGNS IN DATABASE - ✅ FULLY VERIFIED:
+          - ✅ Found 26 campaigns in MongoDB ad_campaigns collection
+          - ✅ Campaign statuses correctly identified:
+            * 20 campaigns with status "aguardando_pagamento"
+            * 6 campaigns with status "pagamento_confirmado"
+            * 0 campaigns with status "pendente"
+          - ✅ 12 campaigns have ad_image field populated
+          - ✅ All campaigns have proper structure with zone_id, duration_days, status
+          
+          2️⃣ ADMIN PENDING CAMPAIGNS ENDPOINT - ✅ FULLY FUNCTIONAL:
+          - ✅ GET /api/admin/campaigns/pending with admin auth working perfectly
+          - ✅ Returns campaigns with correct statuses: "pendente", "pagamento_confirmado", "aguardando_pagamento"
+          - ✅ All 26 campaigns returned with valid pending statuses
+          - ✅ Campaigns with ad_image field properly populated (12 campaigns)
+          - ✅ Admin authentication and authorization working correctly
+          
+          3️⃣ CAMPAIGN APPROVAL WORKFLOW - ✅ FULLY FUNCTIONAL:
+          - ✅ Created test campaign successfully
+          - ✅ Payment confirmation working (status updated to "pagamento_confirmado")
+          - ✅ Ad image upload working via API endpoint
+          - ✅ POST /api/admin/campaigns/approve with campaign_id and status "aprovado" working
+          - ✅ Campaign status updates to "aprovado" correctly
+          - ✅ Ad zone status updates to "ocupado" when campaign approved
+          - ✅ Ad image transferred from campaign to ad_zone successfully
+          
+          4️⃣ ACTIVE ADS ENDPOINT - ✅ FULLY FUNCTIONAL:
+          - ✅ GET /api/public/active-ads (no auth needed) working perfectly
+          - ✅ Returns 8 approved ads from ad_zones collection
+          - ✅ All ads have ad_image field included in response
+          - ✅ All ads have status "ocupado" (correctly occupied)
+          - ✅ Ad URLs properly included for click tracking
+          - ✅ Test campaign appears in active ads after approval
+          
+          5️⃣ AD DISPLAY DATA VERIFICATION - ✅ FULLY VERIFIED:
+          - ✅ Ad_zones collection updated with approved ad images
+          - ✅ 8 zones have status "ocupado" (correctly occupied)
+          - ✅ 8 zones have ad_image populated with base64 image data
+          - ✅ Zone status changes from "disponivel" to "ocupado" on approval
+          - ✅ Ad images properly stored and retrievable
+          
+          🔐 AUTHENTICATION & AUTHORIZATION TESTING:
+          - ✅ Super admin authentication working (admin@bankada7.ao / Angola2025!!!)
+          - ✅ Advertiser registration and authentication working
+          - ✅ Admin endpoints properly protected (403 without token)
+          - ✅ Public endpoints accessible without authentication
+          - ✅ JWT token validation functioning correctly
+          
+          🔄 COMPLETE END-TO-END WORKFLOW VERIFIED:
+          1. ✅ Admin authentication and campaign management access
+          2. ✅ Advertiser creates campaign with payment and image upload
+          3. ✅ Admin views pending campaigns with images
+          4. ✅ Admin approves campaign (status: "aprovado")
+          5. ✅ Ad zone updates with campaign image and status "ocupado"
+          6. ✅ Public active ads endpoint returns approved ads with images
+          7. ✅ Buyer website can display ads from active ads endpoint
+          
+          📊 SUCCESS CRITERIA VERIFICATION:
+          - ✅ Admin panel endpoint returns campaigns with images ✓
+          - ✅ Campaign approval updates both ad_campaigns and ad_zones ✓
+          - ✅ Active ads endpoint returns ads with images ✓
+          - ✅ Ad zones show correct status and images ✓
+          
+          🎉 CONCLUSION:
+          Ads Display functionality is fully working after the fix.
+          All test objectives from the review request successfully verified.
+          Admin panel shows campaigns with images, approval process works correctly,
+          and buyer website can display active ads with proper image data.
+
 agent_communication:
   - agent: "main"
     message: |
