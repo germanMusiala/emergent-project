@@ -1,4 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+/* Professional Color Scheme - Clean & Modern */
+:root {
+  --primary-color: #2563eb;      /* Professional Blue */
+  --secondary-color: #0f172a;    /* Dark Slate */
+  --accent-color: #10b981;       /* Success Green */
+  --bg-light: #f8fafc;
+  --bg-white: #ffffff;
+  --text-dark: #1e293b;
+  --text-light: #64748b;
+  --border-color: #e2e8f0;
+}
 
 body {
   margin: 0;
