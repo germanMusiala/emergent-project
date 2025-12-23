@@ -318,6 +318,11 @@ function App() {
           <Route path="/rider/dashboard" element={
             riderUser && riderToken ? <RiderDashboard rider={riderUser} token={riderToken} onLogout={handleRiderLogout} language={language} toggleLanguage={toggleLanguage} /> : <Navigate to="/rider" />
           } />
+
+          {/* Car Marketplace - Public Access */}
+          <Route path="/carros" element={
+            <CarMarketplace user={user} token={token} />
+          } />
           
           {/* Secure admin panel at /admin */}
           <Route path="/admin" element={
