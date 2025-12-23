@@ -13,6 +13,7 @@ import AdvertiserDashboard from "@/pages/AdvertiserDashboard";
 import RiderAuthPage from "@/pages/RiderAuthPage";
 import RiderDashboard from "@/pages/RiderDashboard";
 import AdPreviewPage from "@/pages/AdPreviewPage";
+import CarMarketplace from "@/pages/CarMarketplace";
 import { Toaster } from "@/components/ui/sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
