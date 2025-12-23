@@ -680,13 +680,13 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <LeftTopCornerAd />
       <LeftBottomCornerAd />
       
-      {/* Header - BOLD PROMINENT LOGO matching navigation buttons */}
-      <header className="bg-white shadow-xl border-b-4 border-red-600 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex justify-between items-center gap-6">
-            {/* Logo Section - Equal Visual Weight to Nav Buttons */}
-            <div className="flex items-center">
-              <div className="bankada-logo-container" style={{minWidth: '200px'}}>
+      {/* Professional Header - Clean Design */}
+      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex justify-between items-center">
+            {/* Logo Section */}
+            <div className="flex items-center gap-3">
+              <div className="bankada-logo-container">
                 <img 
                   src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
                   alt="BANKADA" 
@@ -695,29 +695,30 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 <p className="bankada-tagline-compact font-bold">Mercado Digital de Peças Auto</p>
               </div>
             </div>
-            {/* Navigation Buttons - Balanced with Logo */}
-            <div className="flex items-center gap-3 flex-wrap">
+
+            {/* Navigation Buttons - Professional & Clean */}
+            <div className="flex items-center gap-2">
               <Button
                 onClick={start4StepSearch}
-                className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold shadow-lg hover:shadow-xl transition-all px-5 py-3"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 text-sm"
               >
                 Busca em 4 Passos
               </Button>
               <Button
                 onClick={() => setShowBulkUpload(true)}
-                className="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3"
+                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2.5 text-sm border border-gray-300"
               >
                 Upload Lista
               </Button>
               <Button
                 onClick={() => setShowPartRequests(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3"
+                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2.5 text-sm border border-gray-300"
               >
                 Meus Pedidos
               </Button>
               <Button
                 onClick={() => setShowAISearch(true)}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-5 py-3"
+                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2.5 text-sm border border-gray-300"
               >
                 Busca Inteligente
               </Button>
