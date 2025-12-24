@@ -4072,6 +4072,16 @@ async def search_cars(
     cars = await db.cars.find(query, {"_id": 0}).sort(sort_field, sort_direction).to_list(length=100)
     return cars
 
+@api_router.get("/cars/featured")
+async def get_featured_cars(limit: int = 4):
+    """Get featured cars for homepage carousel"""
+    cars = await db.cars.find(
+        {"status": "active"},
+        {"_id": 0}
+    ).sort("views", -1).limit(limit).to_list(length=limit)
+    
+    return cars
+
 @api_router.get("/cars/{car_id}")
 async def get_car_details(car_id: str):
     """Get detailed car information"""
@@ -4084,16 +4094,6 @@ async def get_car_details(car_id: str):
     car["views"] = car.get("views", 0) + 1
     
     return car
-
-@api_router.get("/cars/featured")
-async def get_featured_cars(limit: int = 4):
-    """Get featured cars for homepage carousel"""
-    cars = await db.cars.find(
-        {"status": "active"},
-        {"_id": 0}
-    ).sort("views", -1).limit(limit).to_list(length=limit)
-    
-    return cars
 
 # =============================================
 # DEALER REGISTRATION SYSTEM
