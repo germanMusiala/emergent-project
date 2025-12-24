@@ -4143,7 +4143,7 @@ async def register_dealer(
         raise HTTPException(status_code=400, detail="NIF deve ter 9 dígitos")
     
     dealer = Dealer(
-        user_id=current_user["user_id"],
+        user_id=current_user["id"],
         **dealer_data.dict()
     )
     
