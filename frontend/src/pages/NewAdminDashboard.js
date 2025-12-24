@@ -1573,6 +1573,60 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Image Gallery Modal */}
+      {showImageGallery && galleryImages.length > 0 && (
+        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+          <button
+            onClick={() => setShowImageGallery(false)}
+            className="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white p-2 rounded-full text-xl z-10"
+          >
+            ✕
+          </button>
+          
+          <button
+            onClick={() => setGalleryIndex(prev => prev > 0 ? prev - 1 : galleryImages.length - 1)}
+            className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-3 rounded-full text-2xl"
+          >
+            ←
+          </button>
+          
+          <div className="max-w-4xl max-h-[80vh] flex flex-col items-center">
+            <img
+              src={galleryImages[galleryIndex]}
+              alt={`Image ${galleryIndex + 1}`}
+              className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl"
+            />
+            <div className="mt-4 text-white text-center">
+              <p className="text-lg font-medium">{galleryIndex + 1} / {galleryImages.length}</p>
+            </div>
+            
+            {/* Thumbnails */}
+            {galleryImages.length > 1 && (
+              <div className="flex gap-2 mt-4 overflow-x-auto max-w-full p-2">
+                {galleryImages.map((img, idx) => (
+                  <img
+                    key={idx}
+                    src={img}
+                    alt={`Thumbnail ${idx + 1}`}
+                    className={`w-16 h-12 object-cover rounded cursor-pointer transition-all ${
+                      idx === galleryIndex ? 'ring-2 ring-white scale-110' : 'opacity-60 hover:opacity-100'
+                    }`}
+                    onClick={() => setGalleryIndex(idx)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          
+          <button
+            onClick={() => setGalleryIndex(prev => prev < galleryImages.length - 1 ? prev + 1 : 0)}
+            className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-3 rounded-full text-2xl"
+          >
+            →
+          </button>
+        </div>
+      )}
     </div>
   );
 };
