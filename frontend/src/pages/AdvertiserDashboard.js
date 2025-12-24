@@ -34,6 +34,8 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
   
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadPreview, setUploadPreview] = useState(null);
+  const [uploadedImages, setUploadedImages] = useState([]);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [campaignAnalytics, setCampaignAnalytics] = useState({});
   const [showRenewModal, setShowRenewModal] = useState(false);
   const [renewDuration, setRenewDuration] = useState(7);
