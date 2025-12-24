@@ -36,9 +36,14 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   // Ad Zones State
   const [adZones, setAdZones] = useState([]);
   const [pendingCampaigns, setPendingCampaigns] = useState([]);
+  const [allCampaigns, setAllCampaigns] = useState([]);
+  const [campaignFilter, setCampaignFilter] = useState("pending"); // pending, approved, rejected, all
   const [showAdZoneModal, setShowAdZoneModal] = useState(false);
   const [showAdUploadModal, setShowAdUploadModal] = useState(false);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [showImageGallery, setShowImageGallery] = useState(false);
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [selectedZone, setSelectedZone] = useState(null);
   const [selectedCampaign, setSelectedCampaign] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
