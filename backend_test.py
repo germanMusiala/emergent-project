@@ -1842,6 +1842,263 @@ class BankadaAPITester:
         return success1 and success2 and success3
 
     # ============================================================================
+    # NEW FEATURES TESTING - REVIEW REQUEST SPECIFIC
+    # ============================================================================
+
+    def test_admin_campaign_status_filter(self):
+        """Test new admin panel campaign status filter endpoints"""
+        print("\n🎯 TESTING ADMIN PANEL - CAMPAIGN STATUS FILTER")
+        print("=" * 60)
+        
+        if not self.super_admin_token:
+            if not self.test_super_admin_login():
+                return False
+        
+        # Test 1: GET /api/admin/campaigns/all - Should return all campaigns regardless of status
+        success1, all_campaigns = self.run_test(
+            "Get All Campaigns (Any Status)",
+            "GET",
+            "admin/campaigns/all",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success1:
+            print(f"✅ Found {len(all_campaigns)} total campaigns")
+            # Check if campaigns have different statuses
+            statuses = set(campaign.get('status', 'unknown') for campaign in all_campaigns)
+            print(f"   Campaign statuses found: {list(statuses)}")
+        
+        # Test 2: GET /api/admin/campaigns/pending - Should return only pending campaigns
+        success2, pending_campaigns = self.run_test(
+            "Get Pending Campaigns Only",
+            "GET",
+            "admin/campaigns/pending",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success2:
+            print(f"✅ Found {len(pending_campaigns)} pending campaigns")
+            # Verify all returned campaigns are actually pending
+            all_pending = all(
+                campaign.get('status') in ['pendente', 'pagamento_confirmado', 'aguardando_pagamento'] 
+                for campaign in pending_campaigns
+            )
+            if all_pending:
+                print(f"✅ All returned campaigns have pending status")
+            else:
+                print(f"❌ Some campaigns have non-pending status")
+                return False
+        
+        return success1 and success2
+
+    def test_service_worker_verification(self):
+        """Test service worker endpoint"""
+        print("\n🔧 TESTING SERVICE WORKER VERIFICATION")
+        print("=" * 60)
+        
+        # Test GET /service-worker.js - Should return the service worker script
+        # Note: This might be served by the frontend, but we'll test the backend endpoint if it exists
+        success, response = self.run_test(
+            "Get Service Worker Script",
+            "GET",
+            "../service-worker.js",  # Try relative path first
+            200
+        )
+        
+        if not success:
+            # Try absolute path
+            try:
+                import requests
+                url = "https://proauto-sales.preview.emergentagent.com/service-worker.js"
+                response = requests.get(url)
+                if response.status_code == 200:
+                    print(f"✅ Service worker found at root path")
+                    print(f"   Content type: {response.headers.get('content-type', 'unknown')}")
+                    print(f"   Content length: {len(response.text)} characters")
+                    return True
+                else:
+                    print(f"❌ Service worker not found - Status: {response.status_code}")
+                    return False
+            except Exception as e:
+                print(f"❌ Service worker test failed: {str(e)}")
+                return False
+        
+        return success
+
+    def test_car_marketplace_apis(self):
+        """Test Car Marketplace APIs"""
+        print("\n🚗 TESTING CAR MARKETPLACE APIS")
+        print("=" * 60)
+        
+        # Test 1: GET /api/cars/featured - Featured cars
+        success1, featured_cars = self.run_test(
+            "Get Featured Cars",
+            "GET",
+            "cars/featured",
+            200
+        )
+        
+        if success1:
+            print(f"✅ Found {len(featured_cars)} featured cars")
+        
+        # Test 2: GET /api/cars/search - Search cars
+        success2, search_results = self.run_test(
+            "Search Cars",
+            "GET",
+            "cars/search?brand=Toyota&model=Corolla",
+            200
+        )
+        
+        if success2:
+            print(f"✅ Car search returned {len(search_results)} results")
+        
+        # Test 3: POST /api/cars/compare - Compare cars (needs car_ids array)
+        compare_data = {
+            "car_ids": ["car1", "car2", "car3"]  # Mock car IDs
+        }
+        
+        success3, compare_result = self.run_test(
+            "Compare Cars",
+            "POST",
+            "cars/compare",
+            200,
+            data=compare_data
+        )
+        
+        if success3:
+            print(f"✅ Car comparison completed successfully")
+        
+        return success1 and success2 and success3
+
+    def test_dealer_system_apis(self):
+        """Test Dealer System APIs"""
+        print("\n🏪 TESTING DEALER SYSTEM APIS")
+        print("=" * 60)
+        
+        # Test 1: GET /api/dealers - List all verified dealers
+        success1, dealers = self.run_test(
+            "Get All Verified Dealers",
+            "GET",
+            "dealers",
+            200
+        )
+        
+        if success1:
+            print(f"✅ Found {len(dealers)} verified dealers")
+            # Check if dealers have required fields
+            if dealers:
+                sample_dealer = dealers[0]
+                required_fields = ['id', 'name', 'status']
+                for field in required_fields:
+                    if field in sample_dealer:
+                        print(f"   ✅ Dealer has '{field}' field")
+                    else:
+                        print(f"   ⚠️ Dealer missing '{field}' field")
+        
+        # Test 2: POST /api/dealers/register - Register as dealer (requires auth)
+        if not self.buyer_token:
+            # Try to get buyer token first
+            self.test_buyer_login()
+        
+        if self.buyer_token:
+            dealer_data = {
+                "business_name": "Test Auto Dealer Lda",
+                "nif": "123456789",
+                "address": "Luanda, Angola",
+                "phone": "+244 923 456 789",
+                "specialization": "Toyota Parts"
+            }
+            
+            success2, register_result = self.run_test(
+                "Register as Dealer (Authenticated)",
+                "POST",
+                "dealers/register",
+                200,
+                data=dealer_data,
+                token=self.buyer_token
+            )
+            
+            if success2:
+                print(f"✅ Dealer registration successful")
+        else:
+            print(f"⚠️ Skipping dealer registration - no auth token")
+            success2 = True  # Don't fail the test for this
+        
+        return success1 and success2
+
+    def test_authentication_with_provided_credentials(self):
+        """Test authentication with the provided credentials"""
+        print("\n🔐 TESTING AUTHENTICATION WITH PROVIDED CREDENTIALS")
+        print("=" * 60)
+        
+        # Test Admin credentials: admin@bankada7.ao / Angola2025!!!
+        success1, admin_response = self.run_test(
+            "Admin Login (Provided Credentials)",
+            "POST",
+            "admin/auth/login",
+            200,
+            data={"email": "admin@bankada7.ao", "password": "Angola2025!!!"}
+        )
+        
+        if success1 and 'token' in admin_response:
+            self.super_admin_token = admin_response['token']
+            print(f"✅ Admin login successful with provided credentials")
+        
+        # Test Buyer credentials: phone 923123123 / password123
+        success2, buyer_response = self.run_test(
+            "Buyer Login (Provided Credentials)",
+            "POST",
+            "auth/login",
+            200,
+            data={"phone": "923123123", "password": "password123"}
+        )
+        
+        if success2 and 'token' in buyer_response:
+            self.buyer_token = buyer_response['token']
+            print(f"✅ Buyer login successful with provided credentials")
+        
+        return success1 and success2
+
+    def test_new_features_complete(self):
+        """Test all new features from the review request"""
+        print("\n🎯 TESTING ALL NEW FEATURES FROM REVIEW REQUEST")
+        print("=" * 70)
+        
+        # Initialize admin first
+        if not self.test_admin_init():
+            print("❌ Failed to initialize admin")
+            return False
+        
+        new_feature_tests = [
+            ("🔐 Authentication with Provided Credentials", self.test_authentication_with_provided_credentials),
+            ("📊 Admin Panel - Campaign Status Filter", self.test_admin_campaign_status_filter),
+            ("⚙️ Service Worker Verification", self.test_service_worker_verification),
+            ("🚗 Car Marketplace APIs", self.test_car_marketplace_apis),
+            ("🏪 Dealer System APIs", self.test_dealer_system_apis),
+        ]
+        
+        all_success = True
+        for test_name, test_func in new_feature_tests:
+            print(f"\n{test_name}")
+            print("-" * 50)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                import traceback
+                traceback.print_exc()
+                all_success = False
+        
+        return all_success
+
+    # ============================================================================
     # PART REQUEST SYSTEM TESTS (FOR SELLERS TO RESPOND TO UNMATCHED PARTS)
     # ============================================================================
 
