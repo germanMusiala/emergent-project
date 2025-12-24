@@ -3990,7 +3990,7 @@ async def create_car_listing(
 ):
     """Create a new car listing"""
     car = Car(
-        seller_id=current_user["user_id"],
+        seller_id=current_user["id"],
         seller_type="private",  # Can be extended for dealers
         **car_data.dict()
     )
