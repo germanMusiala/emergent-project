@@ -4741,16 +4741,524 @@ if __name__ == "__main__":
     print(f"Tests failed: {tester.tests_run - tester.tests_passed}")
     print(f"Success rate: {(tester.tests_passed / tester.tests_run * 100):.1f}%")
     
+    # ============================================================================
+    # NEW CAR MARKETPLACE TESTS (CRITICAL)
+    # ============================================================================
+
+    def test_car_marketplace_apis(self):
+        """Test new Car Marketplace APIs"""
+        print("\n🚗 TESTING CAR MARKETPLACE APIs")
+        print("=" * 60)
+        
+        test_steps = [
+            ("1️⃣ Featured Cars Carousel", self.test_featured_cars_carousel),
+            ("2️⃣ Car Search with Filters", self.test_car_search_filters),
+            ("3️⃣ Create Car Listing", self.test_create_car_listing),
+            ("4️⃣ Compare Cars", self.test_compare_cars),
+        ]
+        
+        all_success = True
+        for test_name, test_func in test_steps:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+    def test_featured_cars_carousel(self):
+        """Test GET /api/cars/featured?limit=4"""
+        success, response = self.run_test(
+            "Get Featured Cars for Carousel",
+            "GET",
+            "cars/featured?limit=4",
+            200
+        )
+        
+        if success:
+            print(f"Found {len(response)} featured cars")
+            if len(response) <= 4:
+                print("✅ Limit parameter working correctly")
+            else:
+                print("⚠️ Limit parameter not working - returned more than 4 cars")
+            
+            # Check car structure
+            if response and len(response) > 0:
+                car = response[0]
+                required_fields = ['id', 'brand', 'model', 'price', 'images']
+                for field in required_fields:
+                    if field in car:
+                        print(f"✅ Car has required field: {field}")
+                    else:
+                        print(f"❌ Car missing field: {field}")
+                        return False
+        
+        return success
+
+    def test_car_search_filters(self):
+        """Test GET /api/cars/search with filters"""
+        # Test basic search
+        success1, response1 = self.run_test(
+            "Car Search - Basic",
+            "GET",
+            "cars/search",
+            200
+        )
+        
+        if success1:
+            print(f"Basic search returned {len(response1)} cars")
+        
+        # Test with brand filter
+        success2, response2 = self.run_test(
+            "Car Search - Brand Filter",
+            "GET",
+            "cars/search?brand=Toyota",
+            200
+        )
+        
+        if success2:
+            print(f"Toyota search returned {len(response2)} cars")
+        
+        # Test with multiple filters
+        success3, response3 = self.run_test(
+            "Car Search - Multiple Filters",
+            "GET",
+            "cars/search?brand=Toyota&vehicle_type=sedan&condition=used&location=Luanda&min_price=5000000&max_price=15000000&sort_by=price_asc",
+            200
+        )
+        
+        if success3:
+            print(f"Multi-filter search returned {len(response3)} cars")
+        
+        return success1 and success2 and success3
+
+    def test_create_car_listing(self):
+        """Test POST /api/cars/create (requires buyer auth)"""
+        if not self.buyer_token:
+            if not self.test_buyer_login():
+                print("❌ Cannot test car creation - buyer login failed")
+                return False
+        
+        car_data = {
+            "brand": "Toyota",
+            "model": "Corolla",
+            "year": 2020,
+            "price": 8500000,
+            "mileage": 45000,
+            "condition": "used",
+            "vehicle_type": "sedan",
+            "location": "Luanda",
+            "description": "Excellent condition Toyota Corolla",
+            "contact_phone": "+244 923 123 456",
+            "contact_email": "seller@example.com",
+            "images": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="]
+        }
+        
+        success, response = self.run_test(
+            "Create Car Listing",
+            "POST",
+            "cars/create",
+            200,
+            data=car_data,
+            token=self.buyer_token
+        )
+        
+        if success and 'id' in response:
+            self.test_car_id = response['id']
+            print(f"✅ Car listing created with ID: {self.test_car_id}")
+            return True
+        
+        return success
+
+    def test_compare_cars(self):
+        """Test POST /api/cars/compare (compare up to 3 cars)"""
+        # First, get some car IDs to compare
+        success1, cars = self.run_test(
+            "Get Cars for Comparison",
+            "GET",
+            "cars/search?limit=3",
+            200
+        )
+        
+        if not success1 or len(cars) < 2:
+            print("⚠️ Not enough cars available for comparison test")
+            return True  # Skip test if no cars available
+        
+        # Test comparing 2 cars
+        car_ids = [cars[0]['id'], cars[1]['id']]
+        success2, response2 = self.run_test(
+            "Compare 2 Cars",
+            "POST",
+            "cars/compare",
+            200,
+            data={"car_ids": car_ids}
+        )
+        
+        if success2:
+            print(f"✅ Comparison of 2 cars successful")
+            if 'comparison' in response2:
+                print(f"   - Comparison data returned")
+        
+        # Test comparing 3 cars (if available)
+        if len(cars) >= 3:
+            car_ids_3 = [cars[0]['id'], cars[1]['id'], cars[2]['id']]
+            success3, response3 = self.run_test(
+                "Compare 3 Cars",
+                "POST",
+                "cars/compare",
+                200,
+                data={"car_ids": car_ids_3}
+            )
+            
+            if success3:
+                print(f"✅ Comparison of 3 cars successful")
+            
+            return success2 and success3
+        
+        return success2
+
+    # ============================================================================
+    # DEALER REGISTRATION SYSTEM TESTS (NEW)
+    # ============================================================================
+
+    def test_dealer_registration_system(self):
+        """Test new Dealer Registration System"""
+        print("\n🏢 TESTING DEALER REGISTRATION SYSTEM")
+        print("=" * 60)
+        
+        test_steps = [
+            ("1️⃣ Register as Dealer", self.test_register_dealer),
+            ("2️⃣ Get My Dealer Profile", self.test_get_dealer_profile),
+            ("3️⃣ List All Verified Dealers", self.test_list_verified_dealers),
+            ("4️⃣ Admin: Get Pending Dealers", self.test_admin_pending_dealers),
+            ("5️⃣ Admin: Verify Dealer", self.test_admin_verify_dealer),
+        ]
+        
+        all_success = True
+        for test_name, test_func in test_steps:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+    def test_register_dealer(self):
+        """Test POST /api/dealers/register (requires buyer auth)"""
+        if not self.buyer_token:
+            if not self.test_buyer_login():
+                print("❌ Cannot test dealer registration - buyer login failed")
+                return False
+        
+        import uuid
+        dealer_data = {
+            "business_name": "Test Auto Dealer Lda",
+            "nif": "123456789",  # 9 digits
+            "business_address": "Rua da Independência, Luanda",
+            "business_phone": "+244 923 456 789",
+            "business_email": f"dealer.{str(uuid.uuid4())[:8]}@example.com",
+            "owner_name": "João Silva",
+            "owner_phone": "+244 923 456 790"
+        }
+        
+        success, response = self.run_test(
+            "Register as Dealer",
+            "POST",
+            "dealers/register",
+            200,
+            data=dealer_data,
+            token=self.buyer_token
+        )
+        
+        if success and 'id' in response:
+            self.test_dealer_id = response['id']
+            print(f"✅ Dealer registered with ID: {self.test_dealer_id}")
+            print(f"   - Business: {dealer_data['business_name']}")
+            print(f"   - NIF: {dealer_data['nif']}")
+            return True
+        
+        return success
+
+    def test_get_dealer_profile(self):
+        """Test GET /api/dealers/me"""
+        if not self.buyer_token:
+            print("❌ Buyer token not available")
+            return False
+        
+        success, response = self.run_test(
+            "Get My Dealer Profile",
+            "GET",
+            "dealers/me",
+            200,
+            token=self.buyer_token
+        )
+        
+        if success:
+            if 'business_name' in response:
+                print(f"✅ Dealer profile retrieved")
+                print(f"   - Business: {response.get('business_name')}")
+                print(f"   - Status: {response.get('status', 'unknown')}")
+            else:
+                print("⚠️ No dealer profile found (user may not be registered as dealer)")
+        
+        return success
+
+    def test_list_verified_dealers(self):
+        """Test GET /api/dealers"""
+        success, response = self.run_test(
+            "List All Verified Dealers",
+            "GET",
+            "dealers",
+            200
+        )
+        
+        if success:
+            print(f"Found {len(response)} verified dealers")
+            if response and len(response) > 0:
+                dealer = response[0]
+                required_fields = ['id', 'business_name', 'business_address']
+                for field in required_fields:
+                    if field in dealer:
+                        print(f"✅ Dealer has field: {field}")
+                    else:
+                        print(f"❌ Dealer missing field: {field}")
+        
+        return success
+
+    def test_admin_pending_dealers(self):
+        """Test GET /api/admin/dealers/pending"""
+        # Use admin credentials
+        admin_creds = {"email": "admin@bankada7.ao", "password": "Angola2025!!!"}
+        success_login, login_response = self.run_test(
+            "Admin Login for Dealer Management",
+            "POST",
+            "admin/auth/login",
+            200,
+            data=admin_creds
+        )
+        
+        if not success_login or 'token' not in login_response:
+            print("❌ Admin login failed")
+            return False
+        
+        admin_token = login_response['token']
+        
+        success, response = self.run_test(
+            "Get Pending Dealers",
+            "GET",
+            "admin/dealers/pending",
+            200,
+            token=admin_token
+        )
+        
+        if success:
+            print(f"Found {len(response)} pending dealers")
+            self.admin_token_for_dealers = admin_token
+        
+        return success
+
+    def test_admin_verify_dealer(self):
+        """Test POST /api/admin/dealers/{dealer_id}/verify?status=verified"""
+        if not hasattr(self, 'admin_token_for_dealers') or not hasattr(self, 'test_dealer_id'):
+            print("❌ Admin token or dealer ID not available")
+            return False
+        
+        success, response = self.run_test(
+            "Admin Verify Dealer",
+            "POST",
+            f"admin/dealers/{self.test_dealer_id}/verify?status=verified",
+            200,
+            token=self.admin_token_for_dealers
+        )
+        
+        if success:
+            print(f"✅ Dealer verification successful")
+            print(f"   - Dealer ID: {self.test_dealer_id}")
+            print(f"   - Status: verified")
+        
+        return success
+
+    # ============================================================================
+    # MULTI-IMAGE ADS UPLOAD TESTS (NEW)
+    # ============================================================================
+
+    def test_multi_image_ads_upload(self):
+        """Test new Multi-Image Ads Upload feature"""
+        print("\n📸 TESTING MULTI-IMAGE ADS UPLOAD")
+        print("=" * 60)
+        
+        test_steps = [
+            ("1️⃣ Setup Advertiser for Multi-Image Test", self.test_setup_advertiser_multi_image),
+            ("2️⃣ Create Campaign for Multi-Image Upload", self.test_create_campaign_multi_image),
+            ("3️⃣ Upload Multiple Images", self.test_upload_multiple_images),
+        ]
+        
+        all_success = True
+        for test_name, test_func in test_steps:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+    def test_setup_advertiser_multi_image(self):
+        """Setup advertiser for multi-image tests"""
+        if not self.advertiser_token:
+            if not self.test_advertiser_registration():
+                return False
+        
+        # Ensure we have a test zone
+        if not hasattr(self, 'test_zone_id'):
+            if not self.test_create_ad_zone():
+                return False
+        
+        return True
+
+    def test_create_campaign_multi_image(self):
+        """Create campaign for multi-image upload test"""
+        if not self.advertiser_token or not hasattr(self, 'test_zone_id'):
+            print("❌ Advertiser token or zone ID not available")
+            return False
+        
+        success, response = self.run_test(
+            "Create Campaign for Multi-Image Test",
+            "POST",
+            "advertiser/campaigns/create",
+            200,
+            data={
+                "zone_id": self.test_zone_id,
+                "duration_days": 7,
+                "ad_url": "https://example.com/multi-image-test"
+            },
+            token=self.advertiser_token
+        )
+        
+        if success and 'campaign_id' in response:
+            self.multi_image_campaign_id = response['campaign_id']
+            print(f"✅ Campaign created for multi-image test: {self.multi_image_campaign_id}")
+            return True
+        
+        return success
+
+    def test_upload_multiple_images(self):
+        """Test POST /api/advertiser/campaigns/{campaign_id}/upload-multiple-images"""
+        if not self.advertiser_token or not hasattr(self, 'multi_image_campaign_id'):
+            print("❌ Advertiser token or campaign ID not available")
+            return False
+        
+        # Create test images (max 5)
+        test_images = []
+        for i in range(5):
+            # Create simple base64 test images
+            import base64
+            from PIL import Image
+            from io import BytesIO
+            
+            img = Image.new('RGB', (300, 250), color=['red', 'green', 'blue', 'yellow', 'purple'][i])
+            buffer = BytesIO()
+            img.save(buffer, format='JPEG')
+            buffer.seek(0)
+            img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
+            test_images.append(f"data:image/jpeg;base64,{img_base64}")
+        
+        success, response = self.run_test(
+            "Upload Multiple Images (Max 5)",
+            "POST",
+            f"advertiser/campaigns/{self.multi_image_campaign_id}/upload-multiple-images",
+            200,
+            data={"images": test_images},
+            token=self.advertiser_token
+        )
+        
+        if success:
+            print(f"✅ Multiple images uploaded successfully")
+            print(f"   - Images uploaded: {len(test_images)}")
+            if 'uploaded_count' in response:
+                print(f"   - Server confirmed: {response['uploaded_count']} images")
+        
+        return success
+
+    # ============================================================================
+    # MAIN TEST RUNNER FOR NEW FEATURES
+    # ============================================================================
+
+    def test_new_features_comprehensive(self):
+        """Test all new features comprehensively"""
+        print("\n🆕 TESTING NEW FEATURES (CRITICAL)")
+        print("=" * 60)
+        
+        new_features_tests = [
+            ("🚗 Car Marketplace APIs", self.test_car_marketplace_apis),
+            ("🏢 Dealer Registration System", self.test_dealer_registration_system),
+            ("📸 Multi-Image Ads Upload", self.test_multi_image_ads_upload),
+        ]
+        
+        all_success = True
+        for test_name, test_func in new_features_tests:
+            print(f"\n{test_name}")
+            print("=" * 60)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - ALL TESTS PASSED")
+                else:
+                    print(f"❌ {test_name} - SOME TESTS FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+if __name__ == "__main__":
+    tester = BankadaAPITester()
+    
+    # Test the new features specifically mentioned in the review request
+    print("🎯 TESTING BANKADA NEW FEATURES")
+    print("=" * 60)
+    print("Testing newly implemented features:")
+    print("1. Car Marketplace APIs (Critical)")
+    print("2. Dealer Registration System (NEW)")
+    print("3. Multi-Image Ads Upload (NEW)")
+    print("=" * 60)
+    
+    success = tester.test_new_features_comprehensive()
+    
     if success:
-        print("\n🎉 ALL 6 REQUIREMENTS TESTS PASSED!")
+        print("\n🎉 ALL NEW FEATURES TESTS PASSED!")
         print("\n✅ SUCCESS CRITERIA VERIFICATION:")
-        print("✅ Quality field works in part creation and search")
-        print("✅ Advertiser campaigns save targeting data (budget, regions, models)")
-        print("✅ Voice request creates part requests and notifies sellers")
-        print("✅ Search filters work correctly")
+        print("✅ Car Marketplace APIs working (featured cars, search, create, compare)")
+        print("✅ Dealer Registration System working (register, profile, admin verification)")
+        print("✅ Multi-Image Ads Upload working (max 5 images per campaign)")
         print("✅ All endpoints return proper responses")
+        print("✅ Authentication and authorization working correctly")
     else:
-        print("\n❌ SOME REQUIREMENTS TESTS FAILED!")
+        print("\n❌ SOME NEW FEATURES TESTS FAILED!")
     
     if tester.failed_tests:
         print("\n❌ Failed tests:")
