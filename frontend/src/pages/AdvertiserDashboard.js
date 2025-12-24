@@ -199,27 +199,60 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
   };
 
   const uploadAd = async () => {
-    if (!uploadFile) {
-      toast.error("Selecione uma imagem");
+    if (uploadedImages.length === 0 && !uploadFile) {
+      toast.error("Selecione pelo menos uma imagem");
       return;
     }
 
     setLoading(true);
+    setUploadProgress(10);
+    
     try {
-      const formData = new FormData();
-      formData.append('file', uploadFile);
+      // If multiple images, use multi-upload endpoint
+      if (uploadedImages.length > 1) {
+        const formData = new FormData();
+        uploadedImages.forEach(img => {
+          formData.append('files', img.file);
+        });
 
-      await axios.post(
-        `${API}/advertiser/campaigns/${selectedCampaign.id}/upload-ad`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'multipart/form-data'
+        setUploadProgress(50);
+        await axios.post(
+          `${API}/advertiser/campaigns/${selectedCampaign.id}/upload-multiple-images`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'multipart/form-data'
+            },
+            onUploadProgress: (progressEvent) => {
+              const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              setUploadProgress(50 + progress / 2);
+            }
           }
-        }
-      );
+        );
+      } else {
+        // Single image upload
+        const formData = new FormData();
+        formData.append('file', uploadFile || uploadedImages[0]?.file);
 
+        setUploadProgress(50);
+        await axios.post(
+          `${API}/advertiser/campaigns/${selectedCampaign.id}/upload-ad`,
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'multipart/form-data'
+            },
+            onUploadProgress: (progressEvent) => {
+              const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              setUploadProgress(50 + progress / 2);
+            }
+          }
+        );
+      }
+
+      setUploadProgress(100);
       toast.success("Anúncio submetido para aprovação!");
       setShowUploadModal(false);
       fetchMyCampaigns();
@@ -227,6 +260,7 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
       toast.error(error.response?.data?.detail || "Erro ao fazer upload");
     } finally {
       setLoading(false);
+      setUploadProgress(0);
     }
   };
 
