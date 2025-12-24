@@ -4020,7 +4020,7 @@ async def upload_car_images(
     if not car:
         raise HTTPException(status_code=404, detail="Carro não encontrado")
     
-    if car["seller_id"] != current_user["user_id"]:
+    if car["seller_id"] != current_user["id"]:
         raise HTTPException(status_code=403, detail="Não autorizado")
     
     images = []
@@ -4140,7 +4140,7 @@ async def register_dealer(
 ):
     """Register as a car dealer"""
     # Check if already registered
-    existing = await db.dealers.find_one({"user_id": current_user["user_id"]})
+    existing = await db.dealers.find_one({"user_id": current_user["id"]})
     if existing:
         raise HTTPException(status_code=400, detail="Já registrado como concessionário")
     
@@ -4166,7 +4166,7 @@ async def register_dealer(
 @api_router.get("/dealers/me")
 async def get_my_dealer_profile(current_user: dict = Depends(get_current_user)):
     """Get current user's dealer profile"""
-    dealer = await db.dealers.find_one({"user_id": current_user["user_id"]}, {"_id": 0})
+    dealer = await db.dealers.find_one({"user_id": current_user["id"]}, {"_id": 0})
     if not dealer:
         return {"is_dealer": False}
     return {"is_dealer": True, "dealer": dealer}
