@@ -740,36 +740,47 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                     )}
                   </div>
                   
-                  <div className="mb-4">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={selectedCampaigns.length === pendingCampaigns.length}
-                        onChange={selectAllCampaigns}
-                        className="w-4 h-4"
-                      />
-                      <span className={darkMode ? 'text-slate-300' : 'text-slate-700'}>Selecionar Todas</span>
-                    </label>
-                  </div>
+                  {campaignFilter === "pending" && (
+                    <div className="mb-4">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedCampaigns.length === pendingCampaigns.length && pendingCampaigns.length > 0}
+                          onChange={selectAllCampaigns}
+                          className="w-4 h-4"
+                        />
+                        <span className={darkMode ? 'text-slate-300' : 'text-slate-700'}>Selecionar Todas</span>
+                      </label>
+                    </div>
+                  )}
                   
                   <div className="grid grid-cols-1 gap-4">
-                    {pendingCampaigns.map((campaign) => {
+                    {getFilteredCampaigns().map((campaign) => {
                       const zone = adZones.find(z => z.id === campaign.zone_id);
+                      const statusColors = {
+                        pendente: darkMode ? 'border-orange-600 bg-orange-900/20' : 'border-orange-200 bg-orange-50',
+                        aprovado: darkMode ? 'border-green-600 bg-green-900/20' : 'border-green-200 bg-green-50',
+                        rejeitado: darkMode ? 'border-red-600 bg-red-900/20' : 'border-red-200 bg-red-50',
+                      };
+                      const cardClass = statusColors[campaign.status] || statusColors.pendente;
+                      
                       return (
-                        <Card key={campaign.id} className={`p-6 border-2 ${darkMode ? 'border-orange-600 bg-orange-900/20' : 'border-orange-200 bg-orange-50'}`}>
+                        <Card key={campaign.id} className={`p-6 border-2 ${cardClass}`}>
                           <div className="flex gap-4">
-                            {/* Checkbox */}
-                            <div className="flex items-start">
-                              <input
-                                type="checkbox"
-                                checked={selectedCampaigns.includes(campaign.id)}
-                                onChange={() => toggleCampaignSelection(campaign.id)}
-                                className="w-5 h-5 mt-2"
-                              />
-                            </div>
-                            {/* Ad Preview */}
+                            {/* Checkbox - only for pending */}
+                            {campaignFilter === "pending" && (
+                              <div className="flex items-start">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedCampaigns.includes(campaign.id)}
+                                  onChange={() => toggleCampaignSelection(campaign.id)}
+                                  className="w-5 h-5 mt-2"
+                                />
+                              </div>
+                            )}
+                            {/* Ad Preview with Gallery Button */}
                             {campaign.ad_image && (
-                              <div className="flex-shrink-0">
+                              <div className="flex-shrink-0 relative group">
                                 <img
                                   src={campaign.ad_image}
                                   alt="Preview"
@@ -777,19 +788,35 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                                     width: zone ? `${Math.min(zone.width, 300)}px` : '300px',
                                     height: 'auto'
                                   }}
-                                  className="rounded border-2 border-orange-300 shadow-lg"
+                                  className="rounded border-2 border-orange-300 shadow-lg cursor-pointer"
+                                  onClick={() => openImageGallery(campaign)}
                                 />
+                                <button
+                                  onClick={() => openImageGallery(campaign)}
+                                  className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                  🔍 Ver Galeria {campaign.ad_images?.length > 0 ? `(${campaign.ad_images.length + 1})` : ''}
+                                </button>
                               </div>
                             )}
                             
                             {/* Campaign Info */}
                             <div className="flex-1">
-                              <h4 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'} mb-2`}>
-                                {zone?.zone_name || 'Zona Desconhecida'}
-                              </h4>
+                              <div className="flex items-center gap-2 mb-2">
+                                <h4 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                                  {zone?.zone_name || 'Zona Desconhecida'}
+                                </h4>
+                                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                                  campaign.status === 'aprovado' ? 'bg-green-100 text-green-700' :
+                                  campaign.status === 'rejeitado' ? 'bg-red-100 text-red-700' :
+                                  'bg-orange-100 text-orange-700'
+                                }`}>
+                                  {campaign.status?.toUpperCase() || 'PENDENTE'}
+                                </span>
+                              </div>
                               
                               <div className={`space-y-1 text-sm ${darkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                                <p><strong>Campanha ID:</strong> {campaign.id}</p>
+                                <p><strong>Campanha ID:</strong> {campaign.id?.substring(0, 8)}...</p>
                                 <p><strong>Duração:</strong> {campaign.duration_days} dias</p>
                                 <p><strong>Valor Pago:</strong> {campaign.amount_paid} Kzs</p>
                                 <p><strong>Referência Pagamento:</strong> {campaign.payment_reference}</p>
