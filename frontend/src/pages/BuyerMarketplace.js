@@ -56,6 +56,7 @@ const CAR_MODELS = {
 };
 
 const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) => {
+  const navigate = useNavigate();
   const [parts, setParts] = useState([]);
   const [filteredParts, setFilteredParts] = useState([]);
   const [cart, setCart] = useState([]);
