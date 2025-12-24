@@ -246,9 +246,12 @@ class BankadaNewFeaturesTester:
             dealer_data = {
                 "business_name": "Test Auto Dealer Lda",
                 "nif": "123456789",
-                "address": "Luanda, Angola",
-                "phone": "+244 923 456 789",
-                "specialization": "Toyota Parts"
+                "business_address": "Luanda, Angola",
+                "business_phone": "+244 923 456 789",
+                "business_email": "dealer@test.com",
+                "owner_name": "João Silva",
+                "owner_phone": "+244 923 456 789",
+                "description": "Toyota Parts Specialist"
             }
             
             success2, register_result = self.run_test(
