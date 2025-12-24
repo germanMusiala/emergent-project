@@ -343,6 +343,13 @@ function App() {
               <StoreOwnerDashboard user={user} onLogout={handleLogout} language={language} toggleLanguage={toggleLanguage} token={token} />
             </ProtectedRoute>
           } />
+
+          {/* Legal Pages - Public Access */}
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          
+          {/* 404 Page */}
+          <Route path="*" element={<NotFoundPage />} />
           
           <Route path="/" element={
             user?.role === "buyer" ? (
