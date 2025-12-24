@@ -177,6 +177,36 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
     }
   };
 
+  const fetchAllCampaigns = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/campaigns/all`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAllCampaigns(response.data);
+    } catch (error) {
+      console.error("Error fetching all campaigns:", error);
+    }
+  };
+
+  const getFilteredCampaigns = () => {
+    if (campaignFilter === "pending") return pendingCampaigns;
+    if (campaignFilter === "all") return allCampaigns;
+    return allCampaigns.filter(c => c.status === campaignFilter);
+  };
+
+  const openImageGallery = (campaign) => {
+    const images = [];
+    if (campaign.ad_image) images.push(campaign.ad_image);
+    if (campaign.ad_images && campaign.ad_images.length > 0) {
+      images.push(...campaign.ad_images.filter(img => img !== campaign.ad_image));
+    }
+    if (images.length > 0) {
+      setGalleryImages(images);
+      setGalleryIndex(0);
+      setShowImageGallery(true);
+    }
+  };
+
   const openApprovalModal = (campaign) => {
     setSelectedCampaign(campaign);
     setRejectionReason("");
