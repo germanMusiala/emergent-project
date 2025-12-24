@@ -5,6 +5,7 @@ import { API } from "@/App";
 const AdDisplay = ({ position, className = "" }) => {
   const [ad, setAd] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showFullScreen, setShowFullScreen] = useState(false);
 
   useEffect(() => {
     fetchAd();
@@ -31,27 +32,95 @@ const AdDisplay = ({ position, className = "" }) => {
     return null;
   }
 
-  const handleAdClick = () => {
+  const handleAdClick = (e) => {
+    e.stopPropagation();
+    setShowFullScreen(true);
+  };
+
+  const handleFullScreenClose = () => {
+    setShowFullScreen(false);
+  };
+
+  const handleGoToUrl = () => {
     if (ad.ad_url) {
       window.open(ad.ad_url, '_blank');
     }
   };
 
   return (
-    <div className={`ad-zone ${className}`}>
-      <img
-        src={ad.ad_image}
-        alt={ad.zone_name}
-        style={{
-          width: `${ad.width}px`,
-          height: `${ad.height}px`,
-          objectFit: 'cover',
-          cursor: ad.ad_url ? 'pointer' : 'default'
-        }}
-        onClick={handleAdClick}
-        className="shadow-lg rounded"
-      />
-    </div>
+    <>
+      <div className={`ad-zone ${className}`}>
+        <img
+          src={ad.ad_image}
+          alt={ad.zone_name}
+          style={{
+            width: `${ad.width}px`,
+            height: `${ad.height}px`,
+            objectFit: 'cover',
+            cursor: 'pointer'
+          }}
+          onClick={handleAdClick}
+          className="shadow-lg rounded hover:shadow-xl transition-shadow"
+          loading="lazy"
+        />
+      </div>
+
+      {/* Full Screen Image Viewer */}
+      {showFullScreen && (
+        <div 
+          className="fixed inset-0 bg-black/95 flex items-center justify-center z-[100]"
+          onClick={handleFullScreenClose}
+        >
+          {/* Close Button */}
+          <button
+            onClick={handleFullScreenClose}
+            className="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white p-3 rounded-full text-xl z-10 transition-colors"
+          >
+            ✕
+          </button>
+
+          {/* Ad Content */}
+          <div 
+            className="max-w-5xl max-h-[90vh] flex flex-col items-center p-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={ad.ad_image}
+              alt={ad.zone_name}
+              className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl"
+            />
+            
+            {/* Ad Info */}
+            <div className="mt-6 text-center text-white">
+              <h3 className="text-xl font-bold mb-2">{ad.zone_name}</h3>
+              {ad.advertiser_name && (
+                <p className="text-gray-300 mb-2">Por: {ad.advertiser_name}</p>
+              )}
+              
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-center mt-4">
+                {ad.ad_url && (
+                  <button
+                    onClick={handleGoToUrl}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+                  >
+                    Visitar Site →
+                  </button>
+                )}
+                {ad.advertiser_contact && (
+                  <a
+                    href={`tel:${ad.advertiser_contact}`}
+                    className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+                  >
+                    📞 {ad.advertiser_contact}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 
