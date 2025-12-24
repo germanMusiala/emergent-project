@@ -668,14 +668,52 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                 <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>Gestão de Anúncios</h2>
               </div>
 
-              {/* Pending Campaigns Section */}
-              {pendingCampaigns.length > 0 && (
+              {/* Status Filter Tabs */}
+              <div className="flex gap-2 mb-6 flex-wrap">
+                <Button
+                  onClick={() => setCampaignFilter("pending")}
+                  variant={campaignFilter === "pending" ? "default" : "outline"}
+                  size="sm"
+                  className={campaignFilter === "pending" ? "bg-orange-600 hover:bg-orange-700" : ""}
+                >
+                  ⏳ Pendentes ({pendingCampaigns.length})
+                </Button>
+                <Button
+                  onClick={() => { setCampaignFilter("aprovado"); fetchAllCampaigns(); }}
+                  variant={campaignFilter === "aprovado" ? "default" : "outline"}
+                  size="sm"
+                  className={campaignFilter === "aprovado" ? "bg-green-600 hover:bg-green-700" : ""}
+                >
+                  ✓ Aprovados ({allCampaigns.filter(c => c.status === "aprovado").length})
+                </Button>
+                <Button
+                  onClick={() => { setCampaignFilter("rejeitado"); fetchAllCampaigns(); }}
+                  variant={campaignFilter === "rejeitado" ? "default" : "outline"}
+                  size="sm"
+                  className={campaignFilter === "rejeitado" ? "bg-red-600 hover:bg-red-700" : ""}
+                >
+                  ✗ Rejeitados ({allCampaigns.filter(c => c.status === "rejeitado").length})
+                </Button>
+                <Button
+                  onClick={() => { setCampaignFilter("all"); fetchAllCampaigns(); }}
+                  variant={campaignFilter === "all" ? "default" : "outline"}
+                  size="sm"
+                >
+                  📋 Todos ({allCampaigns.length})
+                </Button>
+              </div>
+
+              {/* Campaigns Section based on filter */}
+              {getFilteredCampaigns().length > 0 ? (
                 <div className="mb-8">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className={`text-xl font-bold ${darkMode ? 'text-orange-400' : 'text-orange-700'}`}>
-                      ⏳ Campanhas Pendentes de Aprovação ({pendingCampaigns.length})
+                      {campaignFilter === "pending" && `⏳ Campanhas Pendentes de Aprovação (${pendingCampaigns.length})`}
+                      {campaignFilter === "aprovado" && `✓ Campanhas Aprovadas (${allCampaigns.filter(c => c.status === "aprovado").length})`}
+                      {campaignFilter === "rejeitado" && `✗ Campanhas Rejeitadas (${allCampaigns.filter(c => c.status === "rejeitado").length})`}
+                      {campaignFilter === "all" && `📋 Todas as Campanhas (${allCampaigns.length})`}
                     </h3>
-                    {selectedCampaigns.length > 0 && (
+                    {campaignFilter === "pending" && selectedCampaigns.length > 0 && (
                       <div className="flex gap-2">
                         <Button
                           onClick={() => {
