@@ -9,6 +9,7 @@ import axios from "axios";
 import { API, translations } from "@/App";
 import BulkUploadModal from "@/components/BulkUploadModal";
 import PartRequestsModal from "@/components/PartRequestsModal";
+import FeaturedCarsCarousel from "@/components/FeaturedCarsCarousel";
 import { TopCenterAd, BottomCenterAd, LeftTopCornerAd, LeftBottomCornerAd, CenterLeftSidebarAd, CenterRightSidebarAd, MainHeroBannerAd } from "@/components/AdDisplay";
 import { useInView } from 'react-intersection-observer';
 
