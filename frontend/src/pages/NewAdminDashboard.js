@@ -859,6 +859,15 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
                     })}
                   </div>
                 </div>
+              ) : (
+                <div className="text-center py-12">
+                  <p className={`text-lg ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                    {campaignFilter === "pending" ? "Nenhuma campanha pendente de aprovação" :
+                     campaignFilter === "aprovado" ? "Nenhuma campanha aprovada" :
+                     campaignFilter === "rejeitado" ? "Nenhuma campanha rejeitada" :
+                     "Nenhuma campanha encontrada"}
+                  </p>
+                </div>
               )}
 
               {/* Ad Zones Section */}
