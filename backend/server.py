@@ -4151,7 +4151,7 @@ async def register_dealer(
     
     # Update user role
     await db.users.update_one(
-        {"id": current_user["user_id"]},
+        {"id": current_user["id"]},
         {"$set": {"is_dealer": True, "dealer_id": dealer.id}}
     )
     
