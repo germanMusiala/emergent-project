@@ -640,21 +640,73 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
                     <div className="p-3 bg-blue-50 rounded-lg">
                       <p className="font-semibold">{zone?.zone_name}</p>
                       <p className="text-sm text-slate-600">
-                        Dimensões: {zone?.width}x{zone?.height}px | Máximo: {zone?.max_file_size_kb}KB
+                        Dimensões: {zone?.width}x{zone?.height}px | Máximo: {zone?.max_file_size_kb}KB por imagem
                       </p>
+                      <p className="text-xs text-slate-500 mt-1">Pode enviar até 5 imagens</p>
                     </div>
 
-                    <div>
-                      <Label>Selecione a Imagem do Anúncio</Label>
+                    {/* Drag and Drop Area */}
+                    <div
+                      className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors cursor-pointer"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={handleDragDrop}
+                      onClick={() => document.getElementById('ad-file-input').click()}
+                    >
                       <input
+                        id="ad-file-input"
                         type="file"
                         accept="image/jpeg,image/jpg,image/png"
                         onChange={handleFileSelect}
-                        className="mt-2 block w-full text-sm"
+                        multiple
+                        className="hidden"
                       />
+                      <div className="text-4xl mb-2">📷</div>
+                      <p className="text-blue-600 font-medium">Clique ou arraste imagens aqui</p>
+                      <p className="text-xs text-gray-500 mt-1">JPG, PNG • Máximo {zone?.max_file_size_kb}KB cada</p>
                     </div>
 
-                    {uploadPreview && (
+                    {/* Upload Progress */}
+                    {uploadProgress > 0 && uploadProgress < 100 && (
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${uploadProgress}%` }}
+                        ></div>
+                        <p className="text-xs text-gray-500 text-center mt-1">Enviando... {uploadProgress}%</p>
+                      </div>
+                    )}
+
+                    {/* Multiple Images Preview */}
+                    {uploadedImages.length > 0 && (
+                      <div className="p-4 bg-slate-50 rounded-lg">
+                        <h3 className="font-bold mb-3">Imagens Selecionadas ({uploadedImages.length}/5)</h3>
+                        <div className="grid grid-cols-5 gap-2">
+                          {uploadedImages.map((img, idx) => (
+                            <div key={idx} className="relative group">
+                              <img
+                                src={img.preview}
+                                alt={`Preview ${idx + 1}`}
+                                className="w-full h-20 object-cover rounded border"
+                              />
+                              <button
+                                onClick={() => removeUploadedImage(idx)}
+                                className="absolute top-1 right-1 bg-red-500 text-white w-5 h-5 rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                ✕
+                              </button>
+                              {idx === 0 && (
+                                <span className="absolute bottom-1 left-1 bg-blue-600 text-white text-xs px-1 rounded">
+                                  Principal
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Single Image Preview (fallback) */}
+                    {uploadedImages.length === 0 && uploadPreview && (
                       <div className="p-4 bg-slate-50 rounded-lg">
                         <h3 className="font-bold mb-3">Pré-visualização</h3>
                         <div className="flex justify-center">
@@ -674,10 +726,10 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
 
                     <Button
                       onClick={uploadAd}
-                      disabled={!uploadFile || loading}
+                      disabled={(uploadedImages.length === 0 && !uploadFile) || loading}
                       className="w-full bg-green-600 hover:bg-green-700 h-12"
                     >
-                      {loading ? "A enviar..." : "✓ Submeter para Aprovação"}
+                      {loading ? `Enviando... ${uploadProgress}%` : "✓ Submeter para Aprovação"}
                     </Button>
                   </>
                 );
