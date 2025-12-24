@@ -142,30 +142,60 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
     setSelectedCampaign(campaign);
     setUploadFile(null);
     setUploadPreview(null);
+    setUploadedImages([]);
+    setUploadProgress(0);
     setShowUploadModal(true);
   };
 
   const handleFileSelect = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
 
     // Get zone specs
     const zone = adZones.find(z => z.id === selectedCampaign.zone_id);
-    
-    // Validate size
-    const fileSizeKB = file.size / 1024;
-    if (fileSizeKB > zone.max_file_size_kb) {
-      toast.error(`Arquivo muito grande! Máximo: ${zone.max_file_size_kb}KB`);
-      return;
+    const maxSize = (zone?.max_file_size_kb || 300) * 1024;
+
+    const newImages = [];
+    for (const file of files) {
+      if (file.size > maxSize) {
+        toast.error(`${file.name} muito grande! Máximo: ${zone?.max_file_size_kb || 300}KB`);
+        continue;
+      }
+      if (uploadedImages.length + newImages.length >= 5) {
+        toast.error('Máximo 5 imagens permitidas');
+        break;
+      }
+      newImages.push(file);
     }
 
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setUploadPreview(reader.result);
-      setUploadFile(file);
-    };
-    reader.readAsDataURL(file);
+    // Create previews
+    newImages.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setUploadedImages(prev => [...prev, { file, preview: reader.result }]);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Also set the first image for single upload compatibility
+    if (newImages.length > 0 && !uploadFile) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setUploadPreview(reader.result);
+        setUploadFile(newImages[0]);
+      };
+      reader.readAsDataURL(newImages[0]);
+    }
+  };
+
+  const handleDragDrop = (e) => {
+    e.preventDefault();
+    const files = e.dataTransfer.files;
+    handleFileSelect({ target: { files } });
+  };
+
+  const removeUploadedImage = (index) => {
+    setUploadedImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const uploadAd = async () => {
