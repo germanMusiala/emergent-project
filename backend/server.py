@@ -3937,6 +3937,164 @@ async def websocket_endpoint(websocket: WebSocket, user_id: str, user_role: str)
         ws_manager.disconnect(websocket, user_id, user_role)
 
 # Include the router
+# ==================== CAR MARKETPLACE MODELS & ENDPOINTS ====================
+
+class Car(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    seller_id: str
+    seller_type: str  # "dealer" or "private"
+    brand: str
+    model: str
+    year: int
+    vehicle_type: str  # Sedan, SUV, Truck, etc.
+    mileage: int
+    condition: str  # New, Used-Like New, Used-Good, Used-Fair
+    price: float
+    negotiable: bool = True
+    fuel_type: str  # Gasoline, Diesel, Electric, Hybrid
+    transmission: str  # Manual, Automatic
+    color: str
+    features: List[str] = []
+    location: str
+    contact_phone: str
+    contact_email: Optional[str] = None
+    images: List[str] = []  # List of image URLs/base64
+    description: Optional[str] = None
+    status: str = "active"  # active, sold, removed
+    views: int = 0
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class CarCreate(BaseModel):
+    brand: str
+    model: str
+    year: int
+    vehicle_type: str
+    mileage: int
+    condition: str
+    price: float
+    negotiable: bool = True
+    fuel_type: str
+    transmission: str
+    color: str
+    features: List[str] = []
+    location: str
+    contact_phone: str
+    contact_email: Optional[str] = None
+    description: Optional[str] = None
+
+@api_router.post("/cars/create")
+async def create_car_listing(
+    car_data: CarCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    """Create a new car listing"""
+    car = Car(
+        seller_id=current_user["user_id"],
+        seller_type="private",  # Can be extended for dealers
+        **car_data.dict()
+    )
+    
+    await db.cars.insert_one(car.dict())
+    return {"message": "Carro listado com sucesso", "car_id": car.id}
+
+@api_router.post("/cars/{car_id}/upload-images")
+async def upload_car_images(
+    car_id: str,
+    files: List[UploadFile] = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """Upload multiple images for a car (5-20 images)"""
+    if len(files) < 5:
+        raise HTTPException(status_code=400, detail="Mínimo 5 imagens requeridas")
+    if len(files) > 20:
+        raise HTTPException(status_code=400, detail="Máximo 20 imagens permitidas")
+    
+    car = await db.cars.find_one({"id": car_id})
+    if not car:
+        raise HTTPException(status_code=404, detail="Carro não encontrado")
+    
+    if car["seller_id"] != current_user["user_id"]:
+        raise HTTPException(status_code=403, detail="Não autorizado")
+    
+    images = []
+    for file in files:
+        content = await file.read()
+        base64_image = base64.b64encode(content).decode('utf-8')
+        mime_type = file.content_type or "image/jpeg"
+        images.append(f"data:{mime_type};base64,{base64_image}")
+    
+    await db.cars.update_one(
+        {"id": car_id},
+        {"$set": {"images": images}}
+    )
+    
+    return {"message": f"{len(images)} imagens carregadas com sucesso", "images": images}
+
+@api_router.get("/cars/search")
+async def search_cars(
+    brand: Optional[str] = None,
+    vehicle_type: Optional[str] = None,
+    min_price: Optional[float] = None,
+    max_price: Optional[float] = None,
+    condition: Optional[str] = None,
+    location: Optional[str] = None,
+    sort_by: str = "newest"
+):
+    """Search and filter cars"""
+    query = {"status": "active"}
+    
+    if brand:
+        query["brand"] = brand
+    if vehicle_type:
+        query["vehicle_type"] = vehicle_type
+    if condition:
+        query["condition"] = condition
+    if location:
+        query["location"] = {"$regex": location, "$options": "i"}
+    if min_price or max_price:
+        query["price"] = {}
+        if min_price:
+            query["price"]["$gte"] = min_price
+        if max_price:
+            query["price"]["$lte"] = max_price
+    
+    # Sorting
+    sort_field = "created_at"
+    sort_direction = -1  # Newest first
+    if sort_by == "price_low":
+        sort_field = "price"
+        sort_direction = 1
+    elif sort_by == "price_high":
+        sort_field = "price"
+        sort_direction = -1
+    
+    cars = await db.cars.find(query, {"_id": 0}).sort(sort_field, sort_direction).to_list(length=100)
+    return cars
+
+@api_router.get("/cars/{car_id}")
+async def get_car_details(car_id: str):
+    """Get detailed car information"""
+    car = await db.cars.find_one({"id": car_id}, {"_id": 0})
+    if not car:
+        raise HTTPException(status_code=404, detail="Carro não encontrado")
+    
+    # Increment view count
+    await db.cars.update_one({"id": car_id}, {"$inc": {"views": 1}})
+    car["views"] = car.get("views", 0) + 1
+    
+    return car
+
+@api_router.get("/cars/featured")
+async def get_featured_cars(limit: int = 4):
+    """Get featured cars for homepage carousel"""
+    cars = await db.cars.find(
+        {"status": "active"},
+        {"_id": 0}
+    ).sort("views", -1).limit(limit).to_list(length=limit)
+    
+    return cars
+
 app.include_router(api_router)
 
 app.add_middleware(
