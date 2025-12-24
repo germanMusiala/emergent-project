@@ -2329,6 +2329,12 @@ async def get_pending_campaigns(current_admin: dict = Depends(get_super_admin)):
     }, {"_id": 0}).to_list(length=None)
     return campaigns
 
+@api_router.get("/admin/campaigns/all")
+async def get_all_campaigns(current_admin: dict = Depends(get_super_admin)):
+    """Get all ad campaigns with any status"""
+    campaigns = await db.ad_campaigns.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=500)
+    return campaigns
+
 @api_router.post("/admin/campaigns/approve")
 async def approve_campaign(approval: AdCampaignApproval, current_admin: dict = Depends(get_super_admin)):
     """Approve or reject campaign"""
