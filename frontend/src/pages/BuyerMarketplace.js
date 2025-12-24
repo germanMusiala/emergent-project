@@ -732,7 +732,6 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               >
                 Comprar/Vender Carros
               </Button>
-              </Button>
               {selectedCar && (
                 <Button
                   onClick={() => { setSelectedCar(null); setSelectedCategory(null); fetchAllParts(); }}
