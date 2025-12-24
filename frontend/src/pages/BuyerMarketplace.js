@@ -722,6 +722,13 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               >
                 Busca Inteligente
               </Button>
+              <Button
+                onClick={() => navigate('/carros')}
+                className="bg-green-600 hover:bg-green-700 text-white font-medium px-4 py-2.5 text-sm"
+              >
+                Comprar/Vender Carros
+              </Button>
+              </Button>
               {selectedCar && (
                 <Button
                   onClick={() => { setSelectedCar(null); setSelectedCategory(null); fetchAllParts(); }}
