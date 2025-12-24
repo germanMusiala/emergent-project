@@ -681,6 +681,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <TopCenterAd />
       <BottomCenterAd />
       <LeftTopCornerAd />
+      <FeaturedCarsCarousel />
       <LeftBottomCornerAd />
       
       {/* Professional Header - Clean Design */}
