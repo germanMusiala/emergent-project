@@ -4095,6 +4095,219 @@ async def get_featured_cars(limit: int = 4):
     
     return cars
 
+# =============================================
+# DEALER REGISTRATION SYSTEM
+# =============================================
+
+class DealerRegistration(BaseModel):
+    business_name: str
+    nif: str  # Tax ID
+    business_address: str
+    business_phone: str
+    business_email: str
+    owner_name: str
+    owner_phone: str
+    description: Optional[str] = None
+
+class Dealer(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    business_name: str
+    nif: str
+    business_address: str
+    business_phone: str
+    business_email: str
+    owner_name: str
+    owner_phone: str
+    description: Optional[str] = None
+    verification_status: str = "pending"  # pending, verified, rejected
+    verification_documents: List[str] = []
+    total_listings: int = 0
+    rating: float = 0.0
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+@api_router.post("/dealers/register")
+async def register_dealer(
+    dealer_data: DealerRegistration,
+    current_user: dict = Depends(get_current_user)
+):
+    """Register as a car dealer"""
+    # Check if already registered
+    existing = await db.dealers.find_one({"user_id": current_user["user_id"]})
+    if existing:
+        raise HTTPException(status_code=400, detail="Já registrado como concessionário")
+    
+    # Validate NIF (9 digits)
+    if not dealer_data.nif.isdigit() or len(dealer_data.nif) != 9:
+        raise HTTPException(status_code=400, detail="NIF deve ter 9 dígitos")
+    
+    dealer = Dealer(
+        user_id=current_user["user_id"],
+        **dealer_data.dict()
+    )
+    
+    await db.dealers.insert_one(dealer.dict())
+    
+    # Update user role
+    await db.users.update_one(
+        {"id": current_user["user_id"]},
+        {"$set": {"is_dealer": True, "dealer_id": dealer.id}}
+    )
+    
+    return {"message": "Registro de concessionário submetido para verificação", "dealer_id": dealer.id}
+
+@api_router.get("/dealers/me")
+async def get_my_dealer_profile(current_user: dict = Depends(get_current_user)):
+    """Get current user's dealer profile"""
+    dealer = await db.dealers.find_one({"user_id": current_user["user_id"]}, {"_id": 0})
+    if not dealer:
+        return {"is_dealer": False}
+    return {"is_dealer": True, "dealer": dealer}
+
+@api_router.get("/dealers/{dealer_id}")
+async def get_dealer_profile(dealer_id: str):
+    """Get public dealer profile"""
+    dealer = await db.dealers.find_one({"id": dealer_id, "verification_status": "verified"}, {"_id": 0})
+    if not dealer:
+        raise HTTPException(status_code=404, detail="Concessionário não encontrado")
+    
+    # Get dealer's listings
+    listings = await db.cars.find(
+        {"seller_id": dealer["user_id"], "status": "active"},
+        {"_id": 0}
+    ).to_list(length=50)
+    
+    return {"dealer": dealer, "listings": listings, "total_listings": len(listings)}
+
+@api_router.get("/dealers")
+async def list_dealers(verified_only: bool = True):
+    """List all dealers"""
+    query = {"verification_status": "verified"} if verified_only else {}
+    dealers = await db.dealers.find(query, {"_id": 0}).to_list(length=100)
+    return dealers
+
+@api_router.get("/admin/dealers/pending")
+async def get_pending_dealers(current_admin: dict = Depends(get_super_admin)):
+    """Get dealers pending verification"""
+    dealers = await db.dealers.find({"verification_status": "pending"}, {"_id": 0}).to_list(length=100)
+    return dealers
+
+@api_router.post("/admin/dealers/{dealer_id}/verify")
+async def verify_dealer(
+    dealer_id: str,
+    status: str,
+    current_admin: dict = Depends(get_super_admin)
+):
+    """Verify or reject a dealer"""
+    if status not in ["verified", "rejected"]:
+        raise HTTPException(status_code=400, detail="Status inválido")
+    
+    result = await db.dealers.update_one(
+        {"id": dealer_id},
+        {"$set": {"verification_status": status}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Concessionário não encontrado")
+    
+    return {"message": f"Concessionário {status}"}
+
+# =============================================
+# CAR COMPARISON FEATURE
+# =============================================
+
+@api_router.post("/cars/compare")
+async def compare_cars(car_ids: List[str]):
+    """Compare up to 3 cars"""
+    if len(car_ids) < 2 or len(car_ids) > 3:
+        raise HTTPException(status_code=400, detail="Selecione 2 ou 3 carros para comparar")
+    
+    cars = await db.cars.find(
+        {"id": {"$in": car_ids}, "status": "active"},
+        {"_id": 0}
+    ).to_list(length=3)
+    
+    if len(cars) != len(car_ids):
+        raise HTTPException(status_code=404, detail="Um ou mais carros não encontrados")
+    
+    # Build comparison data
+    comparison = {
+        "cars": cars,
+        "comparison_fields": [
+            {"field": "price", "label": "Preço"},
+            {"field": "year", "label": "Ano"},
+            {"field": "mileage", "label": "Quilometragem"},
+            {"field": "fuel_type", "label": "Combustível"},
+            {"field": "transmission", "label": "Câmbio"},
+            {"field": "condition", "label": "Condição"},
+            {"field": "features", "label": "Características"}
+        ]
+    }
+    
+    return comparison
+
+# =============================================
+# MULTI-IMAGE UPLOAD FOR ADS
+# =============================================
+
+@api_router.post("/advertiser/campaigns/{campaign_id}/upload-multiple-images")
+async def upload_multiple_ad_images(
+    campaign_id: str,
+    files: List[UploadFile] = File(...),
+    current_user: dict = Depends(get_current_advertiser)
+):
+    """Upload multiple images for an ad campaign (max 5 images)"""
+    if len(files) > 5:
+        raise HTTPException(status_code=400, detail="Máximo 5 imagens permitidas")
+    
+    campaign = await db.ad_campaigns.find_one({
+        "id": campaign_id,
+        "advertiser_id": current_user["advertiser_id"]
+    })
+    
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Campanha não encontrada")
+    
+    if campaign["status"] not in ["pagamento_confirmado"]:
+        raise HTTPException(status_code=400, detail="Confirme o pagamento antes de fazer upload")
+    
+    # Get zone specs
+    zone = await db.ad_zones.find_one({"id": campaign["zone_id"]})
+    if not zone:
+        raise HTTPException(status_code=404, detail="Zona de anúncio não encontrada")
+    
+    max_size = zone.get("max_file_size_kb", 300) * 1024  # Convert to bytes
+    
+    images = []
+    for file in files:
+        content = await file.read()
+        
+        # Validate file size
+        if len(content) > max_size:
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Arquivo {file.filename} muito grande. Máximo: {zone.get('max_file_size_kb', 300)}KB"
+            )
+        
+        base64_image = base64.b64encode(content).decode('utf-8')
+        mime_type = file.content_type or "image/jpeg"
+        images.append(f"data:{mime_type};base64,{base64_image}")
+    
+    # Update campaign with images
+    await db.ad_campaigns.update_one(
+        {"id": campaign_id},
+        {
+            "$set": {
+                "ad_images": images,
+                "ad_image": images[0] if images else None,  # Primary image
+                "status": "pendente"
+            }
+        }
+    )
+    
+    return {"message": f"{len(images)} imagens carregadas com sucesso", "status": "pendente"}
+
 app.include_router(api_router)
 
 app.add_middleware(
