@@ -760,49 +760,59 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </section>
       )}
 
-      {/* Featured Parts */}
+      {/* Featured Parts with Sidebar Ads */}
       {!showSearchResults && parts.length > 0 && (
         <section className="py-16 px-4">
           <div className="max-w-7xl mx-auto">
-            <div className="flex justify-between items-center mb-8">
-              <div>
-                <h2 className="text-2xl font-bold text-white">Peças em Destaque</h2>
-                <p className="text-white/50">Produtos mais procurados</p>
+            <AdSlotsContainer 
+              leftAds={["buyer_left_sidebar_1", "buyer_left_sidebar_2"]}
+              rightAds={["buyer_right_sidebar_1", "buyer_right_sidebar_2"]}
+            >
+              <div className="flex justify-between items-center mb-8">
+                <div>
+                  <h2 className="text-2xl font-bold text-white">Peças em Destaque</h2>
+                  <p className="text-white/50">Produtos mais procurados</p>
+                </div>
+                <Button onClick={() => setSearchStep(1)} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                  Ver Todas
+                </Button>
               </div>
-              <Button onClick={() => setSearchStep(1)} variant="outline" className="border-white/20 text-white hover:bg-white/10">
-                Ver Todas
-              </Button>
-            </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-              {parts.slice(0, 10).map((part) => (
-                <Card key={part.id} className="group bg-white/5 backdrop-blur-sm border-white/10 hover:border-white/30 overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10">
-                  <div className="aspect-square overflow-hidden bg-white/5">
-                    {part.images?.[0] ? (
-                      <img src={part.images[0]} alt={part.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-white/20 text-4xl">📦</div>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <p className="text-white font-medium text-sm line-clamp-2 mb-2">{part.name}</p>
-                    <p className="text-white/50 text-xs mb-3">{part.category}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                        {formatPrice(part.price)}
-                      </span>
-                      <Button 
-                        onClick={() => addToCart(part)}
-                        size="sm"
-                        className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
-                      >
-                        +
-                      </Button>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {parts.slice(0, 12).map((part) => (
+                  <Card key={part.id} className="group bg-white/5 backdrop-blur-sm border-white/10 hover:border-white/30 overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10">
+                    <div className="aspect-square overflow-hidden bg-white/5">
+                      {part.images?.[0] ? (
+                        <img src={part.images[0]} alt={part.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-white/20 text-4xl">📦</div>
+                      )}
                     </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
+                    <div className="p-4">
+                      <p className="text-white font-medium text-sm line-clamp-2 mb-2">{part.name}</p>
+                      <p className="text-white/50 text-xs mb-3">{part.category}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                          {formatPrice(part.price)}
+                        </span>
+                        <Button 
+                          onClick={() => addToCart(part)}
+                          size="sm"
+                          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+                        >
+                          +
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Bottom Banner Ad in Featured Section */}
+              <div className="mt-8">
+                <BannerAd position="buyer_featured_bottom" className="rounded-xl overflow-hidden" />
+              </div>
+            </AdSlotsContainer>
           </div>
         </section>
       )}
