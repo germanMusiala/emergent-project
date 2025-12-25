@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,48 +11,106 @@ import BulkUploadModal from "@/components/BulkUploadModal";
 import PartRequestsModal from "@/components/PartRequestsModal";
 import FeaturedCarsCarousel from "@/components/FeaturedCarsCarousel";
 import { TopCenterAd, BottomCenterAd, LeftTopCornerAd, LeftBottomCornerAd, CenterLeftSidebarAd, CenterRightSidebarAd, MainHeroBannerAd } from "@/components/AdDisplay";
-import { useInView } from 'react-intersection-observer';
 
+// Real car parts images for categories
 const CATEGORIES = [
-  { id: "Motor", name: "Motor e Transmissão", icon: "⚙️" },
-  { id: "Travagem", name: "Travagem", icon: "🛑" },
-  { id: "Suspensao", name: "Suspensão e Direção", icon: "🔄" },
-  { id: "Eletrico", name: "Sistema Elétrico e Iluminação", icon: "⚡" },
-  { id: "Arrefecimento", name: "Arrefecimento e Aquecimento", icon: "❄️" },
-  { id: "Interior", name: "Interior e Acessórios", icon: "🪑" },
-  { id: "Carrocaria", name: "Carroçaria", icon: "🚗" },
-  { id: "Filtros", name: "Filtros e Lubrificantes", icon: "🛢️" },
-  { id: "Escape", name: "Escape", icon: "💨" },
-  { id: "Rodas", name: "Rodas e Pneus", icon: "⭕" }
+  { 
+    id: "Motor", 
+    name: "Motor e Transmissão", 
+    image: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=200&h=200&fit=crop",
+    description: "Motores, caixas de câmbio, embreagens"
+  },
+  { 
+    id: "Travagem", 
+    name: "Travagem", 
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop",
+    description: "Discos, pastilhas, pinças de travão"
+  },
+  { 
+    id: "Suspensao", 
+    name: "Suspensão e Direção", 
+    image: "https://images.unsplash.com/photo-1600712242805-5f78671b24da?w=200&h=200&fit=crop",
+    description: "Amortecedores, molas, braços"
+  },
+  { 
+    id: "Eletrico", 
+    name: "Sistema Elétrico", 
+    image: "https://images.unsplash.com/photo-1620288627223-53302f4e8c74?w=200&h=200&fit=crop",
+    description: "Faróis, baterias, alternadores"
+  },
+  { 
+    id: "Arrefecimento", 
+    name: "Arrefecimento", 
+    image: "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=200&h=200&fit=crop",
+    description: "Radiadores, bombas de água, termostatos"
+  },
+  { 
+    id: "Interior", 
+    name: "Interior", 
+    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200&h=200&fit=crop",
+    description: "Bancos, painéis, volantes"
+  },
+  { 
+    id: "Carrocaria", 
+    name: "Carroçaria", 
+    image: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=200&h=200&fit=crop",
+    description: "Para-choques, portas, espelhos"
+  },
+  { 
+    id: "Filtros", 
+    name: "Filtros e Óleos", 
+    image: "https://images.unsplash.com/photo-1635784063388-1ff609e77f9c?w=200&h=200&fit=crop",
+    description: "Filtros de ar, óleo, combustível"
+  },
+  { 
+    id: "Escape", 
+    name: "Sistema de Escape", 
+    image: "https://images.unsplash.com/photo-1613214177522-fe76754bb1ed?w=200&h=200&fit=crop",
+    description: "Catalisadores, silenciadores, tubos"
+  },
+  { 
+    id: "Rodas", 
+    name: "Rodas e Pneus", 
+    image: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=200&h=200&fit=crop",
+    description: "Jantes, pneus, rolamentos"
+  }
 ];
 
 const QUALITIES = [
-  { id: "Genuina", name: "Genuína", color: "emerald" },
-  { id: "Primeira", name: "Primeira Linha", color: "blue" },
-  { id: "Segunda", name: "Segunda Linha", color: "amber" },
-  { id: "Ocasiao", name: "Ocasião", color: "slate" }
+  { id: "Genuina", name: "Genuína", color: "from-emerald-500 to-emerald-600", badge: "OEM" },
+  { id: "Primeira", name: "Primeira Linha", color: "from-blue-500 to-blue-600", badge: "Premium" },
+  { id: "Segunda", name: "Segunda Linha", color: "from-amber-500 to-amber-600", badge: "Standard" },
+  { id: "Ocasiao", name: "Ocasião", color: "from-slate-500 to-slate-600", badge: "Used" }
 ];
 
 const CAR_BRANDS = [
-  "Toyota", "Honda", "BMW", "Mercedes-Benz", "Mazda", "Nissan", "Ford", 
-  "Volkswagen", "Hyundai", "Kia", "Chevrolet", "Audi", "Mitsubishi", "Outro"
+  { name: "Toyota", logo: "https://www.carlogos.org/car-logos/toyota-logo-2019-3700x1200.png" },
+  { name: "Honda", logo: "https://www.carlogos.org/car-logos/honda-logo-1700x1150.png" },
+  { name: "BMW", logo: "https://www.carlogos.org/car-logos/bmw-logo-2020-blue-white.png" },
+  { name: "Mercedes-Benz", logo: "https://www.carlogos.org/car-logos/mercedes-benz-logo-2011.png" },
+  { name: "Nissan", logo: "https://www.carlogos.org/car-logos/nissan-logo-2020-black.png" },
+  { name: "Ford", logo: "https://www.carlogos.org/car-logos/ford-logo-2017.png" },
+  { name: "Volkswagen", logo: "https://www.carlogos.org/car-logos/volkswagen-logo-2019.png" },
+  { name: "Hyundai", logo: "https://www.carlogos.org/car-logos/hyundai-logo-2011.png" },
+  { name: "Kia", logo: "https://www.carlogos.org/car-logos/kia-logo-2021.png" },
+  { name: "Audi", logo: "https://www.carlogos.org/car-logos/audi-logo-2016.png" },
+  { name: "Mitsubishi", logo: "https://www.carlogos.org/car-logos/mitsubishi-logo.png" },
+  { name: "Mazda", logo: "https://www.carlogos.org/car-logos/mazda-logo-2018.png" }
 ];
 
-// Car models by brand
 const CAR_MODELS = {
-  "Toyota": ["Corolla", "Camry", "RAV4", "Hilux", "Land Cruiser", "Yaris", "Prado", "Fortuner", "Rush", "Outro"],
-  "Honda": ["Civic", "Accord", "CR-V", "HR-V", "Fit", "City", "Pilot", "Odyssey", "Outro"],
-  "BMW": ["Série 1", "Série 3", "Série 5", "Série 7", "X1", "X3", "X5", "X6", "Outro"],
-  "Mercedes-Benz": ["Classe A", "Classe C", "Classe E", "Classe S", "GLA", "GLC", "GLE", "G-Class", "Outro"],
-  "Mazda": ["Mazda 2", "Mazda 3", "Mazda 6", "CX-3", "CX-5", "CX-9", "Outro"],
-  "Nissan": ["Micra", "Sentra", "Altima", "Patrol", "X-Trail", "Qashqai", "Juke", "Outro"],
-  "Ford": ["Fiesta", "Focus", "Fusion", "Mustang", "Explorer", "F-150", "Ranger", "Outro"],
-  "Volkswagen": ["Golf", "Polo", "Passat", "Tiguan", "Touareg", "Jetta", "Outro"],
-  "Hyundai": ["i10", "i20", "i30", "Elantra", "Tucson", "Santa Fe", "Creta", "Outro"],
-  "Kia": ["Picanto", "Rio", "Cerato", "Sportage", "Sorento", "Soul", "Outro"],
-  "Chevrolet": ["Spark", "Cruze", "Malibu", "Equinox", "Tahoe", "Silverado", "Outro"],
-  "Audi": ["A3", "A4", "A5", "A6", "A8", "Q3", "Q5", "Q7", "Outro"],
-  "Mitsubishi": ["Mirage", "Lancer", "Outlander", "Pajero", "L200", "ASX", "Outro"],
+  "Toyota": ["Corolla", "Camry", "RAV4", "Hilux", "Land Cruiser", "Yaris", "Prado", "Fortuner", "Outro"],
+  "Honda": ["Civic", "Accord", "CR-V", "HR-V", "Fit", "City", "Pilot", "Outro"],
+  "BMW": ["Série 3", "Série 5", "X3", "X5", "Série 1", "X1", "Outro"],
+  "Mercedes-Benz": ["Classe C", "Classe E", "GLC", "GLE", "Classe A", "Outro"],
+  "Nissan": ["Patrol", "X-Trail", "Qashqai", "Sentra", "Altima", "Outro"],
+  "Ford": ["Ranger", "F-150", "Explorer", "Focus", "Mustang", "Outro"],
+  "Volkswagen": ["Golf", "Polo", "Tiguan", "Passat", "Touareg", "Outro"],
+  "Hyundai": ["Tucson", "Santa Fe", "Elantra", "i30", "Creta", "Outro"],
+  "Kia": ["Sportage", "Sorento", "Cerato", "Rio", "Soul", "Outro"],
+  "Audi": ["A4", "A6", "Q5", "Q7", "A3", "Outro"],
+  "Mitsubishi": ["Pajero", "L200", "Outlander", "ASX", "Lancer", "Outro"],
+  "Mazda": ["CX-5", "Mazda 3", "Mazda 6", "CX-9", "Outro"],
   "Outro": ["Outro"]
 };
 
@@ -66,27 +124,23 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [showOrders, setShowOrders] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  
-  // Bulk Upload State
   const [showBulkUpload, setShowBulkUpload] = useState(false);
   
-  // 2-Step Search Flow States
-  const [searchStep, setSearchStep] = useState(1);
+  // Search Flow States
+  const [searchStep, setSearchStep] = useState(0);
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedModel, setSelectedModel] = useState("");
   const [selectedQuality, setSelectedQuality] = useState("");
-  const [selectedSearchCategory, setSelectedSearchCategory] = useState("");
-  const [show4StepSearch, setShow4StepSearch] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [showSearchResults, setShowSearchResults] = useState(false);
   
-  // Virtual Garage states
+  // Virtual Garage
   const [myGarage, setMyGarage] = useState([]);
-  const [selectedCar, setSelectedCar] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState(null);
-  const [showAddCar, setShowAddCar] = useState(false);
   const [showGarageModal, setShowGarageModal] = useState(false);
+  const [showAddCar, setShowAddCar] = useState(false);
   const [carForm, setCarForm] = useState({ car_name: "", car_model: "", car_year: "" });
   
-  // AI Problem Search
+  // AI Search
   const [showAISearch, setShowAISearch] = useState(false);
   const [problemDescription, setProblemDescription] = useState("");
   const [aiSuggestions, setAiSuggestions] = useState(null);
@@ -95,116 +149,40 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Part Requests
   const [showPartRequests, setShowPartRequests] = useState(false);
   
-  // Infinite Scroll States
-  const [displayedParts, setDisplayedParts] = useState([]);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const ITEMS_PER_PAGE = 20;
-  const { ref: loadMoreRef, inView } = useInView({
-    threshold: 0,
-  });
-  
-  // Voice Search
-  const [isListening, setIsListening] = useState(false);
-  const [voiceSupported, setVoiceSupported] = useState(false);
-  const [showMicrophoneGuide, setShowMicrophoneGuide] = useState(false);
-  
-  // Image Gallery
-  const [showImageGallery, setShowImageGallery] = useState(false);
-  const [selectedPartImages, setSelectedPartImages] = useState([]);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  
-  const t = translations[language];
+  // Animation states
+  const [isVisible, setIsVisible] = useState(false);
+  const heroRef = useRef(null);
 
   useEffect(() => {
-    fetchGarage();
-    fetchOrders();
-    fetchAllParts(); // Load all parts by default
-    
-    // Check if voice recognition is supported
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      setVoiceSupported(true);
+    setIsVisible(true);
+    fetchParts();
+    if (user) {
+      fetchCart();
+      fetchOrders();
+      fetchGarage();
     }
-  }, []);
-  
-  useEffect(() => {
-    if (selectedCar && selectedCategory) {
-      fetchParts();
-    }
-  }, [selectedCar, selectedCategory]);
+  }, [user]);
 
-  useEffect(() => {
-    const filtered = parts.filter(part => 
-      part.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      part.car_model.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      part.part_type.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setFilteredParts(filtered);
-    setPage(1); // Reset to page 1 when filter changes
-  }, [searchQuery, parts]);
-
-  // Infinite scroll: Load initial batch
-  useEffect(() => {
-    if (filteredParts.length > 0) {
-      const initialBatch = filteredParts.slice(0, ITEMS_PER_PAGE);
-      setDisplayedParts(initialBatch);
-      setHasMore(filteredParts.length > ITEMS_PER_PAGE);
-    } else {
-      setDisplayedParts([]);
-      setHasMore(false);
-    }
-  }, [filteredParts]);
-
-  // Infinite scroll: Load more when in view
-  useEffect(() => {
-    if (inView && hasMore && !loading) {
-      const startIndex = page * ITEMS_PER_PAGE;
-      const endIndex = startIndex + ITEMS_PER_PAGE;
-      const newParts = filteredParts.slice(startIndex, endIndex);
-      
-      if (newParts.length > 0) {
-        setDisplayedParts(prev => [...prev, ...newParts]);
-        setPage(prev => prev + 1);
-        setHasMore(endIndex < filteredParts.length);
-      } else {
-        setHasMore(false);
-      }
-    }
-  }, [inView, hasMore, page, filteredParts, loading]);
-
-  const fetchGarage = async () => {
+  const fetchParts = async () => {
     try {
-      const response = await axios.get(`${API}/garage/cars`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setMyGarage(response.data);
+      const response = await axios.get(`${API}/parts`);
+      setParts(response.data);
+      setFilteredParts(response.data);
     } catch (error) {
-      console.error("Failed to fetch garage");
+      console.error("Error fetching parts:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchAllParts = async () => {
+  const fetchCart = async () => {
     try {
-      const response = await axios.get(`${API}/car-parts?status=approved`);
-      setParts(response.data);
-      setFilteredParts(response.data);
+      const response = await axios.get(`${API}/cart`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCart(response.data);
     } catch (error) {
-      toast.error("Erro ao buscar peças");
-    }
-  };
-
-  const fetchParts = async () => {
-    if (!selectedCar || !selectedCategory) return;
-    try {
-      const response = await axios.get(
-        `${API}/car-parts?status=approved&car_model=${encodeURIComponent(selectedCar.car_model)}&category=${selectedCategory}`
-      );
-      setParts(response.data);
-      setFilteredParts(response.data);
-    } catch (error) {
-      toast.error("Erro ao buscar peças");
+      console.error("Error fetching cart:", error);
     }
   };
 
@@ -215,952 +193,789 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       });
       setOrders(response.data);
     } catch (error) {
-      console.error("Failed to fetch orders");
+      console.error("Error fetching orders:", error);
     }
   };
 
-  const addCarToGarage = async (e) => {
-    e.preventDefault();
+  const fetchGarage = async () => {
     try {
-      await axios.post(`${API}/garage/cars`, carForm, {
+      const response = await axios.get(`${API}/garage`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      toast.success("Carro adicionado!");
-      setShowAddCar(false);
-      setCarForm({ car_name: "", car_model: "", car_year: "" });
-      fetchGarage();
+      setMyGarage(response.data);
     } catch (error) {
-      toast.error("Erro ao adicionar carro");
+      console.error("Error fetching garage:", error);
     }
   };
 
-  const deleteCar = async (carId) => {
-    try {
-      await axios.delete(`${API}/garage/cars/${carId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      toast.success("Carro removido");
-      fetchGarage();
-      if (selectedCar?.id === carId) {
-        setSelectedCar(null);
-        setSelectedCategory(null);
-        setParts([]);
-      }
-    } catch (error) {
-      toast.error("Erro ao remover carro");
-    }
-  };
-
-  const addToCart = (part) => {
-    const existing = cart.find(item => item.id === part.id);
-    if (existing) {
-      setCart(cart.map(item => 
-        item.id === part.id ? { ...item, quantity: item.quantity + 1 } : item
-      ));
-    } else {
-      setCart([...cart, { ...part, quantity: 1 }]);
-    }
-    toast.success("Added to cart!");
-  };
-
-  const removeFromCart = (partId) => {
-    setCart(cart.filter(item => item.id !== partId));
-  };
-
-  const updateQuantity = (partId, delta) => {
-    setCart(cart.map(item => {
-      if (item.id === partId) {
-        const newQuantity = item.quantity + delta;
-        return newQuantity > 0 ? { ...item, quantity: newQuantity } : item;
-      }
-      return item;
-    }).filter(item => item.quantity > 0));
-  };
-
-  const handleCheckout = async () => {
-    if (cart.length === 0) {
-      toast.error("Cart is empty");
+  const addToCart = async (part) => {
+    if (!user) {
+      toast.error("Faça login para adicionar ao carrinho");
       return;
     }
-
     try {
-      const items = cart.map(item => ({
-        part_id: item.id,
-        title: item.title,
-        price: item.price,
-        quantity: item.quantity,
-        store_owner_id: item.store_owner_id,
-        store_owner_name: item.store_owner_name
-      }));
-
-      await axios.post(`${API}/orders`, items, {
+      await axios.post(`${API}/cart/add`, { part_id: part.id }, {
         headers: { Authorization: `Bearer ${token}` }
       });
-
-      toast.success("Order placed successfully!");
-      setCart([]);
-      setShowCart(false);
-      fetchData();
+      toast.success("Adicionado ao carrinho");
+      fetchCart();
     } catch (error) {
-      toast.error("Failed to place order");
+      toast.error("Erro ao adicionar ao carrinho");
     }
   };
 
-  const confirmOrder = async (orderId) => {
-    try {
-      await axios.patch(`${API}/orders/${orderId}/confirm`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      toast.success("Order confirmed! Payment released to store owner.");
-      fetchData();
-    } catch (error) {
-      toast.error("Failed to confirm order");
-    }
-  };
-
-  const openImageGallery = (images, index = 0) => {
-    setSelectedPartImages(images);
-    setCurrentImageIndex(index);
-    setShowImageGallery(true);
-  };
-
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % selectedPartImages.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + selectedPartImages.length) % selectedPartImages.length);
-  };
-
-  const startVoiceSearch = () => {
-    if (!voiceSupported) {
-      toast.error("Reconhecimento de voz não suportado neste navegador. Use Chrome, Safari ou Edge.");
-      return;
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    
-    // Set language to Portuguese for Angola
-    recognition.lang = "pt-PT";
-    recognition.continuous = false;
-    recognition.interimResults = true; // Show interim results
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast(
-        <div className="flex items-center gap-3">
-          <div className="animate-pulse text-3xl">🎤</div>
-          <div>
-            <p className="font-bold">A ouvir...</p>
-            <p className="text-xs">Diga o problema do seu carro</p>
-          </div>
-        </div>,
-        { duration: 10000 }
-      );
-    };
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setProblemDescription(transcript);
-      
-      // Only search on final result
-      if (event.results[0].isFinal) {
-        toast.success(
-          <div>
-            <p className="font-bold">✅ Ouvi:</p>
-            <p className="text-sm">"{transcript}"</p>
-          </div>,
-          { duration: 5000 }
-        );
-        
-        // Auto-search after voice input
-        setTimeout(() => {
-          const fakeEvent = { preventDefault: () => {} };
-          handleAISearch(fakeEvent);
-        }, 800);
-      }
-    };
-
-    recognition.onerror = (event) => {
-      setIsListening(false);
-      let errorMsg = "Erro no reconhecimento de voz";
-      
-      if (event.error === 'no-speech') {
-        errorMsg = "Não ouvi nada. Tente novamente.";
-      } else if (event.error === 'audio-capture') {
-        errorMsg = "Microfone não encontrado. Verifique as permissões.";
-      } else if (event.error === 'not-allowed') {
-        errorMsg = "Permissão de microfone negada. Clique para ver como ativar.";
-        setShowMicrophoneGuide(true);
-      }
-      
-      toast.error(errorMsg, { duration: 5000 });
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    try {
-      recognition.start();
-    } catch (error) {
-      setIsListening(false);
-      toast.error("Erro ao iniciar reconhecimento de voz. Tente novamente.");
-    }
-  };
-
-  const handleVoiceRequest = () => {
-    if (!voiceSupported) {
-      toast.error("Reconhecimento de voz não suportado neste navegador. Use Chrome, Safari ou Edge.");
-      return;
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    
-    recognition.lang = "pt-PT"; // Portuguese recognition for Angola
-    recognition.continuous = false;
-    recognition.interimResults = true; // Show what's being heard
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      toast(
-        <div className="flex items-center gap-3">
-          <div className="animate-pulse text-3xl">🎤</div>
-          <div>
-            <p className="font-bold">A ouvir...</p>
-            <p className="text-xs">Diga qual peça você precisa</p>
-            <p className="text-xs text-gray-500">Ex: "pastilhas de travão para Toyota Corolla"</p>
-          </div>
-        </div>,
-        { duration: 15000 }
-      );
-    };
-
-    recognition.onresult = async (event) => {
-      const transcript = event.results[0][0].transcript;
-      setIsListening(false);
-      
-      // Display what was heard
-      toast.success(`Ouvi: "${transcript}"`);
-      
-      // NEW: Create text suggestions based on voice input
-      try {
-        // First, try to search for matching parts
-        const searchResponse = await axios.get(`${API}/car-parts?status=approved&search=${encodeURIComponent(transcript)}`);
-        
-        if (searchResponse.data && searchResponse.data.length > 0) {
-          // Found matching parts - display them
-          setParts(searchResponse.data);
-          setFilteredParts(searchResponse.data);
-          
-          // Create written suggestions
-          const suggestions = searchResponse.data.slice(0, 3).map(part => 
-            `${part.title} - ${part.car_brand} ${part.car_model} (${part.price} Kzs)`
-          ).join('\n');
-          
-          toast(<div className="space-y-2">
-            <p className="font-bold">✅ Peças Encontradas:</p>
-            <p className="text-sm whitespace-pre-line">{suggestions}</p>
-          </div>, { duration: 8000 });
-          
-          window.scrollTo({ top: 800, behavior: 'smooth' });
-        } else {
-          // No parts found - create request and suggest mechanic
-          const response = await axios.post(
-            `${API}/voice-request`,
-            {
-              description: transcript,
-              source: "voice"
-            },
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-          
-          if (response.data.success) {
-            // Show suggestions with mechanic recommendation
-            toast(<div className="space-y-3 p-2">
-              <p className="font-bold text-green-700">✓ Pedido Criado com Sucesso!</p>
-              <p className="text-sm">Vendedores foram notificados sobre:</p>
-              <p className="text-sm font-semibold bg-blue-50 p-2 rounded">
-                {response.data.parsed_data?.part_name || transcript}
-              </p>
-              <div className="border-t pt-2 mt-2">
-                <p className="text-sm font-semibold text-purple-700">💡 Sugestão:</p>
-                <p className="text-xs text-gray-700">
-                  Para diagnóstico profissional, visite um mecânico especializado.
-                  Recomendamos agendar uma avaliação completa do veículo.
-                </p>
-              </div>
-              <button 
-                onClick={() => setShowPartRequests(true)}
-                className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 w-full"
-              >
-                Ver Meus Pedidos →
-              </button>
-            </div>, { duration: 12000 });
-          }
-        }
-      } catch (error) {
-        toast.error("Erro ao processar pedido: " + (error.response?.data?.detail || error.message));
-      }
-    };
-
-    recognition.onerror = (event) => {
-      setIsListening(false);
-      let errorMsg = "Erro no reconhecimento de voz";
-      
-      if (event.error === 'no-speech') {
-        errorMsg = "Não ouvi nada. Fale mais alto e tente novamente.";
-      } else if (event.error === 'audio-capture') {
-        errorMsg = "Microfone não encontrado. Verifique se está conectado.";
-      } else if (event.error === 'not-allowed') {
-        errorMsg = "Permissão de microfone negada. Clique para ver como ativar.";
-        setShowMicrophoneGuide(true);
-      } else if (event.error === 'network') {
-        errorMsg = "Erro de rede. Verifique sua conexão com a internet.";
-      }
-      
-      toast.error(errorMsg, { duration: 5000 });
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    try {
-      recognition.start();
-    } catch (error) {
-      setIsListening(false);
-      toast.error("Erro ao iniciar reconhecimento de voz. Verifique se o microfone está disponível.");
-    }
-  };
-
-  const handleAISearch = async (e) => {
-    e.preventDefault();
-    if (!problemDescription.trim()) return;
-    
-    setAiLoading(true);
-    try {
-      // Search actual database for matching parts
-      const searchQuery = problemDescription.toLowerCase();
-      
-      // Fetch all approved parts
-      const partsResponse = await axios.get(`${API}/car-parts?status=approved`);
-      const allParts = partsResponse.data;
-      
-      // Smart search: match title, description, part_type, car_brand, car_model
-      const matchedParts = allParts.filter(part => {
-        const searchableText = `${part.title} ${part.description} ${part.part_type} ${part.car_brand || ''} ${part.car_model} ${part.category}`.toLowerCase();
-        return searchableText.includes(searchQuery) ||
-               searchQuery.split(' ').some(word => word.length > 3 && searchableText.includes(word));
-      });
-      
-      if (matchedParts.length > 0) {
-        // Show actual products found
-        setParts(matchedParts);
-        setFilteredParts(matchedParts);
-        setSelectedCar(null);
-        setSelectedCategory(null);
-        toast.success(`Encontrados ${matchedParts.length} peças!`);
-        window.scrollTo({ top: 800, behavior: 'smooth' });
-      } else {
-        // No matches, use AI to suggest
-        const formData = new URLSearchParams();
-        formData.append('problem', problemDescription);
-        
-        const response = await axios.post(`${API}/search/ai-problem`, formData, {
-          headers: { "Content-Type": "application/x-www-form-urlencoded" }
-        });
-        
-        setAiSuggestions(response.data);
-        setShowAISearch(true);
-      }
-    } catch (error) {
-      toast.error("Erro na pesquisa");
-    } finally {
-      setAiLoading(false);
-      setProblemDescription("");
-    }
-  };
-
-  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-  // 2-Step Search Functions
-  const start4StepSearch = () => {
-    setShow4StepSearch(true);
-    setSearchStep(1);
-    setSelectedBrand("");
-    setSelectedModel("");
-    setSelectedQuality("");
-    setSelectedSearchCategory("");
-  };
-
-  const reset4StepSearch = () => {
-    setSearchStep(1);
-    setSelectedBrand("");
-    setSelectedModel("");
-    setSelectedQuality("");
-    setSelectedSearchCategory("");
-    fetchAllParts();
-  };
-
-  const handle4StepNext = async () => {
-    if (searchStep === 1 && selectedBrand && selectedModel) {
-      setSearchStep(2);
-    } else if (searchStep === 2 && selectedQuality) {
-      setSearchStep(3);
-    } else if (searchStep === 3 && selectedSearchCategory) {
-      setSearchStep(4);
-      await fetch4StepParts();
-    }
-  };
-
-  const handle4StepBack = () => {
-    if (searchStep > 1) {
-      setSearchStep(searchStep - 1);
-    }
-  };
-
-  const fetch4StepParts = async () => {
+  const executeSearch = async () => {
     try {
       setLoading(true);
-      // Build query params
-      let url = `${API}/car-parts?status=approved`;
+      const params = new URLSearchParams();
+      if (selectedBrand) params.append("brand", selectedBrand);
+      if (selectedModel) params.append("model", selectedModel);
+      if (selectedCategory) params.append("category", selectedCategory);
+      if (selectedQuality) params.append("quality", selectedQuality);
       
-      if (selectedBrand) {
-        url += `&car_brand=${encodeURIComponent(selectedBrand)}`;
-      }
-      if (selectedModel) {
-        url += `&car_model=${encodeURIComponent(selectedModel)}`;
-      }
-      if (selectedSearchCategory) {
-        url += `&category=${encodeURIComponent(selectedSearchCategory)}`;
-      }
-      
-      const response = await axios.get(url);
-      let results = response.data;
-      
-      // Filter by quality in frontend (if quality field exists in parts)
-      if (selectedQuality && results.length > 0) {
-        // Quality filtering can be added here if backend supports it
-        // For now, we'll show all results
-      }
-      
-      setParts(results);
-      setFilteredParts(results);
-      setShow4StepSearch(false);
-      
-      if (results.length === 0) {
-        toast.error("Nenhuma peça encontrada com esses critérios");
-      } else {
-        toast.success(`${results.length} peças encontradas!`);
-      }
-      
-      window.scrollTo({ top: 800, behavior: 'smooth' });
+      const response = await axios.get(`${API}/parts/search?${params.toString()}`);
+      setFilteredParts(response.data);
+      setShowSearchResults(true);
     } catch (error) {
-      toast.error("Erro ao buscar peças");
+      toast.error("Erro na pesquisa");
     } finally {
       setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
-      </div>
-    );
-  }
+  const resetSearch = () => {
+    setSearchStep(0);
+    setSelectedBrand("");
+    setSelectedModel("");
+    setSelectedCategory("");
+    setSelectedQuality("");
+    setShowSearchResults(false);
+    setFilteredParts(parts);
+  };
+
+  const addCarToGarage = async () => {
+    try {
+      await axios.post(`${API}/garage/add`, carForm, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Veículo adicionado à garagem");
+      setShowAddCar(false);
+      setCarForm({ car_name: "", car_model: "", car_year: "" });
+      fetchGarage();
+    } catch (error) {
+      toast.error("Erro ao adicionar veículo");
+    }
+  };
+
+  const searchWithAI = async () => {
+    if (!problemDescription.trim()) {
+      toast.error("Descreva o problema do seu veículo");
+      return;
+    }
+    setAiLoading(true);
+    try {
+      const response = await axios.post(`${API}/ai/diagnose`, {
+        problem: problemDescription,
+        car_brand: selectedBrand,
+        car_model: selectedModel
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      setAiSuggestions(response.data);
+    } catch (error) {
+      toast.error("Erro na análise IA");
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('pt-AO').format(price) + ' Kzs';
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Fixed Ad Zones */}
-      <TopCenterAd />
-      <BottomCenterAd />
-      <LeftTopCornerAd />
-      <FeaturedCarsCarousel />
-      <LeftBottomCornerAd />
-      
-      {/* Professional Header - Clean Design */}
-      <header className="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
-            {/* Logo Section */}
-            <div className="flex items-center gap-3">
-              <div className="bankada-logo-container">
-                <img 
-                  src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
-                  alt="BANKADA" 
-                  className="bankada-logo-image-compact"
-                />
-                <p className="bankada-tagline-compact font-bold">Mercado Digital de Peças Auto</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Animated Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl animate-pulse delay-500"></div>
+      </div>
+
+      {/* Glassmorphism Header */}
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/5 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
+              <img 
+                src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                alt="BANKADA" 
+                className="h-10 w-auto rounded-lg shadow-lg"
+              />
+              <div className="hidden sm:block">
+                <h1 className="text-white font-bold text-lg tracking-tight">BANKADA</h1>
+                <p className="text-white/50 text-xs">Peças Auto Premium</p>
               </div>
             </div>
 
-            {/* Navigation Buttons - Professional & Clean */}
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={start4StepSearch}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2.5 text-sm"
-              >
-                Busca em 4 Passos
-              </Button>
-              <Button
-                onClick={() => setShowBulkUpload(true)}
-                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2.5 text-sm border border-gray-300"
-              >
-                Upload Lista
-              </Button>
-              <Button
-                onClick={() => setShowPartRequests(true)}
-                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2.5 text-sm border border-gray-300"
-              >
-                Meus Pedidos
-              </Button>
-              <Button
-                onClick={() => setShowAISearch(true)}
-                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2.5 text-sm border border-gray-300"
-              >
-                Busca Inteligente
-              </Button>
-              <Button
-                onClick={() => navigate('/carros')}
-                className="bg-green-600 hover:bg-green-700 text-white font-medium px-4 py-2.5 text-sm"
-              >
-                Comprar/Vender Carros
-              </Button>
-              {selectedCar && (
-                <Button
-                  onClick={() => { setSelectedCar(null); setSelectedCategory(null); fetchAllParts(); }}
-                  variant="outline"
-                  size="sm"
+            {/* Navigation */}
+            <nav className="hidden md:flex items-center gap-1">
+              {[
+                { label: "Buscar Peças", action: () => setSearchStep(1), icon: "🔍" },
+                { label: "Carros", action: () => navigate('/carros'), icon: "🚗" },
+                { label: "Minha Garagem", action: () => setShowGarageModal(true), icon: "🏠" },
+                { label: "IA Diagnóstico", action: () => setShowAISearch(true), icon: "🤖" }
+              ].map((item, idx) => (
+                <button
+                  key={idx}
+                  onClick={item.action}
+                  className="px-4 py-2 text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-300"
                 >
-                  ✕ Limpar Filtro
+                  <span className="mr-1.5">{item.icon}</span>
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            {/* User Actions */}
+            <div className="flex items-center gap-2">
+              {user ? (
+                <>
+                  <button
+                    onClick={() => setShowCart(true)}
+                    className="relative p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-300"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    {cart.length > 0 && (
+                      <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-red-500 to-pink-500 rounded-full text-xs font-bold flex items-center justify-center animate-bounce">
+                        {cart.length}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => setShowOrders(true)}
+                    className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all duration-300"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                  </button>
+                  <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">
+                      {user.name?.charAt(0) || 'U'}
+                    </div>
+                    <span className="text-white/80 text-sm font-medium">{user.name?.split(' ')[0]}</span>
+                  </div>
+                  <button
+                    onClick={onLogout}
+                    className="p-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 transition-all duration-300"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                  </button>
+                </>
+              ) : (
+                <Button
+                  onClick={() => navigate('/auth')}
+                  className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold px-6 py-2 rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-300 hover:scale-105"
+                >
+                  Entrar
                 </Button>
               )}
-              <Button
-                onClick={() => setShowGarageModal(true)}
-                variant="outline"
-                className="bg-blue-50 hover:bg-blue-100 border-blue-300"
-              >
-                🚗 Minha Garagem
-              </Button>
-              <Button
-                onClick={() => setShowCart(true)}
-                className="relative bg-red-600 hover:bg-red-700 text-white"
-                data-testid="cart-btn"
-              >
-                🛒 {cart.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-yellow-500 text-black text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">
-                    {cart.length}
-                  </span>
-                )}
-              </Button>
-              <Button onClick={() => setShowOrders(true)} variant="outline">
-                📦 Pedidos
-              </Button>
-              <Button onClick={toggleLanguage} variant="outline" data-testid="language-toggle-btn">
-                {language === "en" ? "🇵🇹 PT" : "🇬🇧 EN"}
-              </Button>
-              <Button onClick={onLogout} variant="outline" className="text-red-600 hover:text-red-700" data-testid="logout-btn">
-                Sair
-              </Button>
             </div>
           </div>
-
         </div>
       </header>
 
-      {/* Hero Section - Advertising Space */}
-      <div className="bg-gradient-to-r from-red-600 via-yellow-500 to-slate-800 py-16">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-white rounded-2xl p-10 shadow-2xl border-4 border-white/30">
-            <div className="text-center">
-              <p className="text-3xl font-bold text-slate-700 mb-2">📢 ESPAÇO PUBLICITÁRIO</p>
-              <p className="text-xl text-slate-600 mb-3">Anuncie a sua empresa automotiva aqui</p>
-              <p className="text-base text-slate-500">Tamanho: 1400x300px | Visibilidade máxima no topo da página</p>
-              <div className="mt-4 inline-block px-8 py-3 bg-red-600 text-white rounded-full font-bold text-lg">
-                Contacte-nos para reservar este espaço
+      {/* Featured Cars Carousel */}
+      <FeaturedCarsCarousel />
+
+      {/* Hero Section */}
+      <section 
+        ref={heroRef}
+        className={`relative py-20 px-4 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+      >
+        <div className="max-w-7xl mx-auto text-center">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+            Encontre Peças Auto
+            <span className="block bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              Originais e Premium
+            </span>
+          </h1>
+          <p className="text-lg sm:text-xl text-white/60 mb-10 max-w-2xl mx-auto">
+            O maior marketplace de peças automóveis em Angola. 
+            Qualidade garantida, entrega rápida.
+          </p>
+
+          {/* Quick Search Bar */}
+          <div className="max-w-2xl mx-auto">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
+              <div className="relative flex items-center bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-2">
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Pesquisar peças, marcas, modelos..."
+                  className="flex-1 bg-transparent border-0 text-white placeholder:text-white/40 text-lg focus:ring-0 focus-visible:ring-0"
+                />
+                <Button 
+                  onClick={() => setSearchStep(1)}
+                  className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold px-8 py-6 rounded-xl transition-all duration-300 hover:scale-105"
+                >
+                  Buscar
+                </Button>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* 2-Step Search Promotion Section */}
-      <div className="bg-gradient-to-br from-green-50 to-emerald-100 py-12 border-b-4 border-green-300">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-green-900 mb-3">🔍 Busca Estruturada em 4 Passos</h2>
-            <p className="text-xl text-green-800">Encontre a peça perfeita com nosso assistente inteligente. Simples, rápido e organizado!</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
-              <div className="text-5xl mb-3 text-center">🚗</div>
-              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">1. Marca/Modelo</h3>
-              <p className="text-sm text-slate-600 text-center">Selecione seu carro</p>
-            </div>
-            
-            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
-              <div className="text-5xl mb-3 text-center">⭐</div>
-              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">2. Qualidade</h3>
-              <p className="text-sm text-slate-600 text-center">Escolha o tipo</p>
-            </div>
-            
-            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
-              <div className="text-5xl mb-3 text-center">🔧</div>
-              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">3. Categoria</h3>
-              <p className="text-sm text-slate-600 text-center">Tipo de peça</p>
-            </div>
-            
-            <div className="bg-white p-6 rounded-xl shadow-lg border-2 border-green-200">
-              <div className="text-5xl mb-3 text-center">✅</div>
-              <h3 className="font-bold text-lg text-center text-slate-800 mb-2">4. Resultados</h3>
-              <p className="text-sm text-slate-600 text-center">Peças filtradas</p>
-            </div>
-          </div>
-
-          <div className="text-center">
-            <Button
-              onClick={start4StepSearch}
-              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white px-12 py-6 text-2xl font-bold rounded-2xl shadow-2xl transform hover:scale-105 transition-all"
-            >
-              Começar Busca em 4 Passos
-            </Button>
-            <p className="text-sm text-green-700 mt-4">Método estruturado para encontrar peças</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Hero Banner Ad Zone 7 */}
-      <div className="flex justify-center py-4">
-        <MainHeroBannerAd />
-      </div>
-
-      {/* Smart Search Bar Section */}
-      <div className="bg-white py-10 border-b-2 border-slate-200">
-        <div className="max-w-4xl mx-auto px-6">
-          <h3 className="text-2xl font-bold text-slate-800 mb-4 text-center">🤖 Busca Inteligente de Peças</h3>
-          <form onSubmit={handleAISearch} className="flex gap-3">
-            <input
-              type="text"
-              value={problemDescription}
-              onChange={(e) => setProblemDescription(e.target.value)}
-              placeholder="Ex: Air filter para Toyota Rush, Radiador para Honda Civic..."
-              className="flex-1 px-6 py-4 rounded-xl text-slate-800 text-lg shadow-lg border-2 border-slate-300 focus:outline-none focus:border-red-500"
-              disabled={aiLoading}
-            />
-            <Button
-              type="submit"
-              className="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-xl text-lg font-bold shadow-lg"
-              disabled={aiLoading}
-            >
-              {aiLoading ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  A analisar...
+          {/* Quick Stats */}
+          <div className="flex flex-wrap justify-center gap-8 mt-12">
+            {[
+              { value: "50K+", label: "Peças Disponíveis" },
+              { value: "1.2K+", label: "Clientes Satisfeitos" },
+              { value: "24h", label: "Entrega Rápida" },
+              { value: "100%", label: "Garantia de Qualidade" }
+            ].map((stat, idx) => (
+              <div key={idx} className="text-center">
+                <div className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  {stat.value}
                 </div>
-              ) : (
-                <>🔍 Buscar</>
-              )}
-            </Button>
-          </form>
-          <p className="text-sm text-slate-600 mt-3 text-center">
-            💡 Descreva o problema do seu carro - a IA recomenda a solução e as peças necessárias
-          </p>
+                <div className="text-white/50 text-sm mt-1">{stat.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Category Navigation */}
-      <div className="bg-white py-8 border-b-4 border-slate-200">
-        <div className="max-w-[1600px] mx-auto px-6">
-          <h3 className="text-3xl font-bold text-slate-800 mb-8 text-center">Explorar por Categoria</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
-            {CATEGORIES.map((category) => (
-              <Card
+      {/* Categories Section with Real Images */}
+      <section className="py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-white mb-4">Categorias de Peças</h2>
+            <p className="text-white/50">Encontre exatamente o que precisa</p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {CATEGORIES.map((category, idx) => (
+              <div
                 key={category.id}
                 onClick={() => {
                   setSelectedCategory(category.id);
-                  setSelectedCar(null);
-                  window.scrollTo({ top: 800, behavior: 'smooth' });
+                  setSearchStep(1);
                 }}
-                className="p-6 cursor-pointer hover:shadow-2xl hover:scale-110 transition-all duration-300 border-3 border-slate-200 hover:border-red-500 bg-gradient-to-br from-white to-slate-50"
+                className="group cursor-pointer"
+                style={{ animationDelay: `${idx * 50}ms` }}
               >
-                <div className="text-center">
-                  <div className="text-5xl mb-3">{category.icon}</div>
-                  <h4 className="text-sm font-bold text-slate-800 leading-tight">{language === "pt" ? category.namePt : category.nameEn}</h4>
+                <div className="relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-white/30 transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10">
+                  {/* Image */}
+                  <div className="aspect-square overflow-hidden">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      loading="lazy"
+                    />
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent"></div>
+                  </div>
+                  
+                  {/* Content */}
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
+                    <h3 className="text-white font-semibold text-sm mb-1 group-hover:text-blue-400 transition-colors">
+                      {category.name}
+                    </h3>
+                    <p className="text-white/50 text-xs line-clamp-1">
+                      {category.description}
+                    </p>
+                  </div>
+
+                  {/* Hover Glow */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/10 group-hover:to-purple-500/10 transition-all duration-500"></div>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Main Content */}
-      <main className="max-w-[1600px] mx-auto px-6 py-12">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold text-slate-800">
-            {selectedCategory ? (
-              <span>{CATEGORIES.find(c => c.id === selectedCategory)?.icon} {language === "pt" ? CATEGORIES.find(c => c.id === selectedCategory)?.namePt : CATEGORIES.find(c => c.id === selectedCategory)?.nameEn}</span>
-            ) : selectedCar ? (
-              <span>🚗 Peças para {selectedCar.car_model}</span>
-            ) : (
-              <span>📦 Todas as Peças</span>
-            )}
-          </h2>
-          <div className="flex items-center gap-3">
-            <p className="text-lg text-slate-600 font-semibold">{filteredParts.length} peças encontradas</p>
-            {(selectedCar || selectedCategory) && (
-              <Button
-                onClick={() => {
-                  setSelectedCar(null);
-                  setSelectedCategory(null);
-                  fetchAllParts();
-                }}
-                variant="outline"
-                size="sm"
-              >
-                Ver Todas
-              </Button>
-            )}
+      {/* 4-Step Search Modal */}
+      <Dialog open={searchStep > 0} onOpenChange={(open) => !open && resetSearch()}>
+        <DialogContent className="max-w-4xl bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white p-0 overflow-hidden">
+          {/* Progress Bar */}
+          <div className="h-1 bg-white/10">
+            <div 
+              className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500"
+              style={{ width: `${(searchStep / 4) * 100}%` }}
+            ></div>
           </div>
-        </div>
-        
-        {filteredParts.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">😔</div>
-            <p className="text-xl text-slate-600 mb-4">Nenhuma peça disponível nesta categoria para o seu carro</p>
-            <Button onClick={() => setSelectedCategory(null)} className="mt-6 bg-red-600 hover:bg-red-700" variant="outline">
-              Tentar outra categoria
-            </Button>
-          </div>
-        ) : (
-          <div className="flex gap-6">
-            {/* Left Sidebar Ad */}
-            <div className="hidden xl:block">
-              <CenterLeftSidebarAd />
-            </div>
-            
-            {/* Products Grid - Smaller, More Compact Cards */}
-            <div className="flex-1">
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
-            {displayedParts.map((part) => (
-              <Card key={part.id} className="product-card-compact overflow-hidden hover:shadow-lg transition-all duration-300 border hover:border-red-500" data-testid={`part-card-${part.id}`}>
-                <div 
-                  className="relative h-40 overflow-hidden bg-slate-100 cursor-pointer group"
-                  onClick={() => openImageGallery(part.images, 0)}
+
+          <div className="p-8">
+            {/* Step Indicators */}
+            <div className="flex justify-center gap-3 mb-8">
+              {[1, 2, 3, 4].map((step) => (
+                <div
+                  key={step}
+                  className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold text-sm transition-all duration-300 ${
+                    searchStep >= step
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg shadow-blue-500/30'
+                      : 'bg-white/10 text-white/40'
+                  }`}
                 >
-                  <img
-                    src={part.images && part.images[0] ? part.images[0] : "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=300&fit=crop&q=80"}
-                    alt={part.title}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-300 flex items-center justify-center">
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-white text-center">
-                      <svg className="w-10 h-10 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                      <p className="font-semibold text-xs">{part.images.length} fotos</p>
-                    </div>
-                  </div>
-                  <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 rounded-full font-bold text-sm shadow-lg product-price">
-                    {part.price} Kz
-                  </div>
-                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-0.5 rounded-full text-xs">
-                    {part.category || part.part_type}
-                  </div>
+                  {searchStep > step ? '✓' : step}
                 </div>
-                <div className="p-3">
-                  <h3 className="product-title font-bold text-sm mb-1 text-slate-800 line-clamp-2">{part.title}</h3>
-                  <div className="text-xs text-slate-600 space-y-0.5 mb-2">
-                    <p className="flex items-center gap-1 truncate">
-                      <span>🚗</span> {part.car_brand}
-                    </p>
-                    <p className="flex items-center gap-1 truncate">
-                      <span>📋</span> {part.car_model}
-                    </p>
-                    {/* Quality Badge */}
-                    {part.quality && (
-                      <div className="mt-1">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          part.quality === 'Genuína' ? 'bg-green-100 text-green-700' :
-                          part.quality === 'Primeira Linha' ? 'bg-blue-100 text-blue-700' :
-                          part.quality === 'Segunda Linha' ? 'bg-yellow-100 text-yellow-700' :
-                          'bg-gray-100 text-gray-700'
-                        }`}>
-                          {part.quality}
-                        </span>
+              ))}
+            </div>
+
+            {/* Step 1: Select Brand */}
+            {searchStep === 1 && (
+              <div className="animate-fadeIn">
+                <h3 className="text-2xl font-bold text-center mb-2">Selecione a Marca</h3>
+                <p className="text-white/50 text-center mb-8">Escolha a marca do seu veículo</p>
+                
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-4 max-h-96 overflow-y-auto pr-2">
+                  {CAR_BRANDS.map((brand) => (
+                    <button
+                      key={brand.name}
+                      onClick={() => {
+                        setSelectedBrand(brand.name);
+                        setSearchStep(2);
+                      }}
+                      className={`group p-4 rounded-xl border transition-all duration-300 hover:scale-105 ${
+                        selectedBrand === brand.name
+                          ? 'bg-gradient-to-br from-blue-500/20 to-purple-500/20 border-blue-500'
+                          : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
+                      }`}
+                    >
+                      <div className="aspect-video flex items-center justify-center mb-2 bg-white rounded-lg p-2">
+                        <img
+                          src={brand.logo}
+                          alt={brand.name}
+                          className="max-h-8 max-w-full object-contain"
+                          onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.innerHTML = `<span class="text-slate-800 font-bold">${brand.name}</span>`; }}
+                        />
                       </div>
+                      <p className="text-white/80 text-sm font-medium text-center">{brand.name}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 2: Select Model */}
+            {searchStep === 2 && (
+              <div className="animate-fadeIn">
+                <h3 className="text-2xl font-bold text-center mb-2">Selecione o Modelo</h3>
+                <p className="text-white/50 text-center mb-8">Modelos disponíveis para {selectedBrand}</p>
+                
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-2">
+                  {(CAR_MODELS[selectedBrand] || []).map((model) => (
+                    <button
+                      key={model}
+                      onClick={() => {
+                        setSelectedModel(model);
+                        setSearchStep(3);
+                      }}
+                      className={`p-4 rounded-xl border text-left transition-all duration-300 hover:scale-105 ${
+                        selectedModel === model
+                          ? 'bg-gradient-to-br from-blue-500/20 to-purple-500/20 border-blue-500'
+                          : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
+                      }`}
+                    >
+                      <p className="text-white font-medium">{model}</p>
+                      <p className="text-white/40 text-xs mt-1">{selectedBrand}</p>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setSearchStep(1)}
+                  className="mt-6 text-white/50 hover:text-white text-sm flex items-center gap-2"
+                >
+                  ← Voltar para marcas
+                </button>
+              </div>
+            )}
+
+            {/* Step 3: Select Category */}
+            {searchStep === 3 && (
+              <div className="animate-fadeIn">
+                <h3 className="text-2xl font-bold text-center mb-2">Categoria da Peça</h3>
+                <p className="text-white/50 text-center mb-8">Que tipo de peça procura?</p>
+                
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-2">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        setSearchStep(4);
+                      }}
+                      className={`p-4 rounded-xl border text-left transition-all duration-300 hover:scale-105 flex items-center gap-3 ${
+                        selectedCategory === cat.id
+                          ? 'bg-gradient-to-br from-blue-500/20 to-purple-500/20 border-blue-500'
+                          : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
+                      }`}
+                    >
+                      <img src={cat.image} alt={cat.name} className="w-12 h-12 rounded-lg object-cover" />
+                      <div>
+                        <p className="text-white font-medium text-sm">{cat.name}</p>
+                        <p className="text-white/40 text-xs">{cat.description}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setSearchStep(2)}
+                  className="mt-6 text-white/50 hover:text-white text-sm flex items-center gap-2"
+                >
+                  ← Voltar para modelos
+                </button>
+              </div>
+            )}
+
+            {/* Step 4: Select Quality */}
+            {searchStep === 4 && (
+              <div className="animate-fadeIn">
+                <h3 className="text-2xl font-bold text-center mb-2">Qualidade da Peça</h3>
+                <p className="text-white/50 text-center mb-8">Escolha o nível de qualidade desejado</p>
+                
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                  {QUALITIES.map((quality) => (
+                    <button
+                      key={quality.id}
+                      onClick={() => setSelectedQuality(quality.id)}
+                      className={`p-6 rounded-2xl border text-left transition-all duration-300 hover:scale-105 ${
+                        selectedQuality === quality.id
+                          ? 'bg-gradient-to-br from-blue-500/20 to-purple-500/20 border-blue-500'
+                          : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
+                      }`}
+                    >
+                      <div className={`inline-block px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r ${quality.color} mb-3`}>
+                        {quality.badge}
+                      </div>
+                      <p className="text-white font-semibold text-lg">{quality.name}</p>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Search Summary */}
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 mb-6">
+                  <p className="text-white/50 text-sm mb-2">Sua busca:</p>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm">{selectedBrand}</span>
+                    <span className="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-sm">{selectedModel}</span>
+                    <span className="px-3 py-1 rounded-full bg-pink-500/20 text-pink-400 text-sm">{CATEGORIES.find(c => c.id === selectedCategory)?.name}</span>
+                    {selectedQuality && (
+                      <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-sm">{QUALITIES.find(q => q.id === selectedQuality)?.name}</span>
                     )}
                   </div>
-                  <Button
-                    onClick={() => addToCart(part)}
-                    className="w-full bg-red-600 hover:bg-red-700 text-white h-8 text-xs font-semibold"
-                    data-testid={`add-to-cart-${part.id}`}
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setSearchStep(3)}
+                    className="flex-1 py-3 rounded-xl border border-white/20 text-white/70 hover:bg-white/10 transition-all"
                   >
-                    ➕ Carrinho
+                    ← Voltar
+                  </button>
+                  <Button
+                    onClick={() => {
+                      executeSearch();
+                      setSearchStep(0);
+                    }}
+                    className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold py-6 rounded-xl transition-all duration-300 hover:scale-105"
+                  >
+                    🔍 Buscar Peças
                   </Button>
                 </div>
-              </Card>
-            ))}
               </div>
-              
-              {/* Infinite Scroll Trigger */}
-              {hasMore && (
-                <div ref={loadMoreRef} className="flex justify-center items-center py-8">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-red-600"></div>
-                  <p className="ml-4 text-slate-600 font-semibold">A carregar mais peças...</p>
-                </div>
-              )}
-              
-              {!hasMore && displayedParts.length > 0 && (
-                <div className="text-center py-8">
-                  <p className="text-slate-600 font-semibold">✓ Todas as peças carregadas ({filteredParts.length} total)</p>
-                </div>
-              )}
-            </div>
-            
-            {/* Right Sidebar Ad */}
-            <div className="hidden xl:block">
-              <CenterRightSidebarAd />
-            </div>
+            )}
           </div>
-        )}
-      </main>
+        </DialogContent>
+      </Dialog>
 
-      {/* AI Problem Search Modal */}
-      <Dialog open={showAISearch} onOpenChange={(open) => { setShowAISearch(open); if (!open) { setAiSuggestions(null); setProblemDescription(""); } }}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-2xl">🤖 Busca Inteligente de Peças</DialogTitle>
-          </DialogHeader>
-          
-          {!aiSuggestions ? (
-            <div>
-              <p className="text-slate-600 mb-6">
-                Descreva o problema do seu carro e nossa IA vai sugerir as peças que você pode precisar.
-              </p>
-              
-              <form onSubmit={handleAISearch} className="space-y-4">
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="font-medium text-lg">Qual é o problema?</label>
-                    {voiceSupported && (
-                      <Button
-                        type="button"
-                        onClick={startVoiceSearch}
-                        disabled={isListening || aiLoading}
-                        className={`bg-red-600 hover:bg-red-700 text-white px-4 py-2 font-bold ${isListening ? 'animate-pulse ring-4 ring-red-300' : ''}`}
-                        data-testid="voice-search-btn"
-                      >
-                        {isListening ? "🎤 A ouvir..." : "🎤 Usar Voz"}
-                      </Button>
+      {/* Search Results */}
+      {showSearchResults && (
+        <section className="py-16 px-4">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Resultados da Busca</h2>
+                <p className="text-white/50">{filteredParts.length} peças encontradas</p>
+              </div>
+              <Button onClick={resetSearch} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                Nova Busca
+              </Button>
+            </div>
+
+            {filteredParts.length === 0 ? (
+              <div className="text-center py-20">
+                <div className="text-6xl mb-4">🔍</div>
+                <h3 className="text-xl font-semibold text-white mb-2">Nenhuma peça encontrada</h3>
+                <p className="text-white/50">Tente ajustar os filtros ou fazer uma nova busca</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {filteredParts.map((part) => (
+                  <Card key={part.id} className="group bg-white/5 backdrop-blur-sm border-white/10 hover:border-white/30 overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10">
+                    <div className="aspect-square overflow-hidden bg-white/5">
+                      {part.images?.[0] ? (
+                        <img src={part.images[0]} alt={part.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-white/20 text-4xl">📦</div>
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <p className="text-white font-medium text-sm line-clamp-2 mb-2">{part.name}</p>
+                      <p className="text-white/50 text-xs mb-3">{part.category}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                          {formatPrice(part.price)}
+                        </span>
+                        <Button 
+                          onClick={() => addToCart(part)}
+                          size="sm"
+                          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+                        >
+                          +
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Featured Parts */}
+      {!showSearchResults && parts.length > 0 && (
+        <section className="py-16 px-4">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Peças em Destaque</h2>
+                <p className="text-white/50">Produtos mais procurados</p>
+              </div>
+              <Button onClick={() => setSearchStep(1)} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                Ver Todas
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {parts.slice(0, 10).map((part) => (
+                <Card key={part.id} className="group bg-white/5 backdrop-blur-sm border-white/10 hover:border-white/30 overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10">
+                  <div className="aspect-square overflow-hidden bg-white/5">
+                    {part.images?.[0] ? (
+                      <img src={part.images[0]} alt={part.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-white/20 text-4xl">📦</div>
                     )}
                   </div>
-                  <textarea
-                    value={problemDescription}
-                    onChange={(e) => setProblemDescription(e.target.value)}
-                    placeholder="Ex: O meu carro está a sobreaquecer, o motor está muito quente..."
-                    className="w-full px-4 py-3 border border-slate-300 rounded-md min-h-[120px] text-base"
-                    required
-                    disabled={aiLoading}
-                  />
-                </div>
-                
-                <Button 
-                  type="submit" 
-                  className="w-full h-14 text-lg bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white"
-                  disabled={aiLoading}
-                >
-                  {aiLoading ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Analisando...
+                  <div className="p-4">
+                    <p className="text-white font-medium text-sm line-clamp-2 mb-2">{part.name}</p>
+                    <p className="text-white/50 text-xs mb-3">{part.category}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                        {formatPrice(part.price)}
+                      </span>
+                      <Button 
+                        onClick={() => addToCart(part)}
+                        size="sm"
+                        className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+                      >
+                        +
+                      </Button>
                     </div>
-                  ) : (
-                    "🔍 Analisar Problema"
-                  )}
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Why Choose Us */}
+      <section className="py-20 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-white mb-4">Por que Escolher a BANKADA?</h2>
+            <p className="text-white/50">A sua confiança é a nossa prioridade</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                icon: "✓",
+                title: "Qualidade Garantida",
+                description: "Todas as peças passam por rigoroso controle de qualidade",
+                gradient: "from-emerald-500 to-teal-500"
+              },
+              {
+                icon: "⚡",
+                title: "Entrega Rápida",
+                description: "Entregamos em todo o país com rapidez e segurança",
+                gradient: "from-blue-500 to-purple-500"
+              },
+              {
+                icon: "🛡️",
+                title: "Suporte 24/7",
+                description: "Nossa equipa está sempre disponível para ajudar",
+                gradient: "from-orange-500 to-pink-500"
+              }
+            ].map((feature, idx) => (
+              <div
+                key={idx}
+                className="group p-8 rounded-3xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-white/30 transition-all duration-500 hover:scale-105"
+              >
+                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center text-2xl text-white mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                  {feature.icon}
+                </div>
+                <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
+                <p className="text-white/50">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="relative overflow-hidden rounded-3xl">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600"></div>
+            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtOS45NDEgMC0xOCA4LjA1OS0xOCAxOHM4LjA1OSAxOCAxOCAxOGM5Ljk0MSAwIDE4LTguMDU5IDE4LTE4cy04LjA1OS0xOC0xOC0xOHptMCAzMmMtNy43MzIgMC0xNC02LjI2OC0xNC0xNHM2LjI2OC0xNCAxNC0xNGM3LjczMiAwIDE0IDYuMjY4IDE0IDE0cy02LjI2OCAxNC0xNCAxNHoiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjA1Ii8+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+            
+            <div className="relative p-12 text-center">
+              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+                Pronto para Encontrar sua Peça?
+              </h2>
+              <p className="text-white/80 text-lg mb-8 max-w-xl mx-auto">
+                Junte-se a milhares de clientes satisfeitos e encontre as melhores peças para o seu veículo.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button 
+                  onClick={() => setSearchStep(1)}
+                  className="bg-white text-purple-600 hover:bg-white/90 font-semibold px-8 py-6 rounded-xl text-lg transition-all duration-300 hover:scale-105"
+                >
+                  Começar a Busca
                 </Button>
-              </form>
-              
-              <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-800">
-                  ⚠️ <strong>Importante:</strong> Estas são apenas sugestões. Sempre consulte um mecânico especializado para diagnóstico preciso.
-                </p>
+                <Button 
+                  onClick={() => navigate('/carros')}
+                  variant="outline"
+                  className="border-white/30 text-white hover:bg-white/10 font-semibold px-8 py-6 rounded-xl text-lg transition-all duration-300"
+                >
+                  Ver Carros à Venda
+                </Button>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-12 px-4 border-t border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+            <div>
+              <img 
+                src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
+                alt="BANKADA" 
+                className="h-12 w-auto rounded-lg mb-4"
+              />
+              <p className="text-white/50 text-sm">
+                O maior marketplace de peças automóveis em Angola.
+              </p>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-4">Links Rápidos</h4>
+              <ul className="space-y-2">
+                {['Início', 'Categorias', 'Sobre Nós', 'Contacto'].map((link) => (
+                  <li key={link}>
+                    <a href="#" className="text-white/50 hover:text-white text-sm transition-colors">{link}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-4">Legal</h4>
+              <ul className="space-y-2">
+                <li><a href="/privacy" className="text-white/50 hover:text-white text-sm transition-colors">Privacidade</a></li>
+                <li><a href="/terms" className="text-white/50 hover:text-white text-sm transition-colors">Termos de Uso</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-4">Contacto</h4>
+              <ul className="space-y-2 text-white/50 text-sm">
+                <li>📍 Luanda, Angola</li>
+                <li>📞 +244 923 000 000</li>
+                <li>✉️ info@bankada.ao</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-8 border-t border-white/10 text-center">
+            <p className="text-white/40 text-sm">
+              © 2025 BANKADA. Todos os direitos reservados.
+            </p>
+          </div>
+        </div>
+      </footer>
+
+      {/* Modals */}
+      {/* Cart Modal */}
+      <Dialog open={showCart} onOpenChange={setShowCart}>
+        <DialogContent className="max-w-lg bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Carrinho ({cart.length})</DialogTitle>
+          </DialogHeader>
+          {cart.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-5xl mb-4">🛒</div>
+              <p className="text-white/50">Seu carrinho está vazio</p>
+            </div>
           ) : (
-            <div className="space-y-6">
-              {/* Problem Summary */}
-              <div className="bg-blue-50 p-5 rounded-lg border-2 border-blue-300">
-                <h3 className="font-bold text-blue-900 text-lg mb-2">🔍 Problema Identificado:</h3>
-                <p className="text-blue-800 text-base">{aiSuggestions.problem_summary || problemDescription}</p>
-              </div>
-              
-              {/* Recommended Solution */}
-              {aiSuggestions.solution && (
-                <div className="bg-green-50 p-5 rounded-lg border-2 border-green-300">
-                  <h3 className="font-bold text-green-900 text-lg mb-3">✅ Solução Recomendada:</h3>
-                  <p className="text-green-800 text-base leading-relaxed">{aiSuggestions.solution}</p>
-                </div>
-              )}
-              
-              {/* Suggested Parts */}
-              {aiSuggestions.suggested_parts && aiSuggestions.suggested_parts.length > 0 && (
-                <div>
-                  <h3 className="font-bold text-xl text-slate-800 mb-4">🔧 Peças Necessárias para a Solução:</h3>
-                  <div className="space-y-3">
-                    {aiSuggestions.suggested_parts.map((part, idx) => (
-                      <div key={idx} className="p-4 border border-slate-200 rounded-lg hover:bg-slate-50">
-                        <div className="flex items-start gap-3">
-                          <div className="text-3xl">
-                            {CATEGORIES.find(c => c.id === part.category)?.icon || "🔧"}
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-slate-800">{part.name}</h4>
-                            <p className="text-sm text-slate-600 mt-1">{part.reason}</p>
-                            <span className="inline-block mt-2 px-3 py-1 bg-slate-100 text-slate-700 text-xs rounded-full">
-                              {part.category}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+            <div className="space-y-4 max-h-96 overflow-y-auto">
+              {cart.map((item) => (
+                <div key={item.id} className="flex items-center gap-4 p-4 rounded-xl bg-white/5">
+                  <div className="w-16 h-16 rounded-lg bg-white/10 flex items-center justify-center">📦</div>
+                  <div className="flex-1">
+                    <p className="text-white font-medium">{item.part_name}</p>
+                    <p className="text-white/50 text-sm">{formatPrice(item.price)}</p>
                   </div>
                 </div>
-              )}
-              
-              {/* Warning */}
-              <div className="p-5 bg-red-50 border-2 border-red-300 rounded-lg">
-                <p className="text-red-800 font-semibold text-lg mb-2">
-                  ⚠️ AVISO IMPORTANTE
-                </p>
-                <p className="text-red-700">
-                  {aiSuggestions.warning || "Estas são apenas sugestões baseadas na descrição. SEMPRE consulte um mecânico especializado antes de comprar qualquer peça. Um diagnóstico profissional é essencial para garantir a compra correta."}
-                </p>
-              </div>
-              
-              {/* Action Buttons */}
-              <div className="flex gap-3">
-                <Button
-                  onClick={() => { setAiSuggestions(null); setProblemDescription(""); }}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  Nova Pesquisa
-                </Button>
-                <Button
-                  onClick={() => { setShowAISearch(false); setAiSuggestions(null); }}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700"
-                >
-                  Ver Peças Disponíveis
-                </Button>
-              </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Orders Modal */}
+      <Dialog open={showOrders} onOpenChange={setShowOrders}>
+        <DialogContent className="max-w-lg bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Meus Pedidos</DialogTitle>
+          </DialogHeader>
+          {orders.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-5xl mb-4">📋</div>
+              <p className="text-white/50">Nenhum pedido realizado</p>
+            </div>
+          ) : (
+            <div className="space-y-4 max-h-96 overflow-y-auto">
+              {orders.map((order) => (
+                <div key={order.id} className="p-4 rounded-xl bg-white/5">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-white font-medium">#{order.id.slice(0, 8)}</span>
+                    <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs">{order.status}</span>
+                  </div>
+                  <p className="text-white/50 text-sm">{formatPrice(order.total_price)}</p>
+                </div>
+              ))}
             </div>
           )}
         </DialogContent>
@@ -1168,90 +983,33 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
       {/* Garage Modal */}
       <Dialog open={showGarageModal} onOpenChange={setShowGarageModal}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white">
           <DialogHeader>
-            <DialogTitle className="text-2xl">🚗 Minha Garagem</DialogTitle>
+            <DialogTitle className="text-xl font-bold">Minha Garagem</DialogTitle>
           </DialogHeader>
           
           {myGarage.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">🚗</div>
-              <p className="text-slate-600 mb-6">Adicione seus carros para filtrar peças facilmente</p>
-              <Button onClick={() => { setShowGarageModal(false); setShowAddCar(true); }} className="bg-red-600 hover:bg-red-700">
-                ➕ Adicionar Primeiro Carro
+            <div className="text-center py-8">
+              <div className="text-5xl mb-4">🚗</div>
+              <p className="text-white/50 mb-4">Nenhum veículo na garagem</p>
+              <Button onClick={() => setShowAddCar(true)} className="bg-gradient-to-r from-blue-500 to-purple-500">
+                + Adicionar Veículo
               </Button>
             </div>
           ) : (
-            <div>
-              <div className="flex justify-between items-center mb-6">
-                <p className="text-slate-600">Selecione um carro para filtrar as peças</p>
-                <Button onClick={() => { setShowGarageModal(false); setShowAddCar(true); }} variant="outline">
-                  ➕ Adicionar Carro
-                </Button>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                {myGarage.map((car) => (
-                  <Card
-                    key={car.id}
-                    className="p-6 cursor-pointer hover:shadow-lg transition-shadow border-2 hover:border-red-500"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="text-5xl">🚘</div>
-                      <div className="flex-1">
-                        <h3 className="text-lg font-bold text-slate-800">{car.car_name}</h3>
-                        <p className="text-slate-600">{car.car_model}</p>
-                        <p className="text-sm text-slate-500">Ano: {car.car_year}</p>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Button
-                          onClick={() => {
-                            setSelectedCar(car);
-                            setShowGarageModal(false);
-                            setSelectedCategory(null);
-                            fetchAllParts();
-                          }}
-                          className="bg-blue-600 hover:bg-blue-700 text-white"
-                          size="sm"
-                        >
-                          Ver Peças
-                        </Button>
-                        <Button
-                          onClick={(e) => { e.stopPropagation(); deleteCar(car.id); }}
-                          variant="outline"
-                          size="sm"
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          🗑️ Remover
-                        </Button>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-
-              {selectedCar && (
-                <div className="border-t pt-6">
-                  <h3 className="text-lg font-bold mb-4">Filtrar por Categoria (Opcional):</h3>
-                  <div className="grid grid-cols-4 gap-3">
-                    {CATEGORIES.map((category) => (
-                      <Card
-                        key={category.id}
-                        onClick={() => {
-                          setSelectedCategory(category.id);
-                          setShowGarageModal(false);
-                        }}
-                        className="p-4 cursor-pointer hover:shadow-lg transition-all border-2 hover:border-red-500"
-                      >
-                        <div className="text-center">
-                          <div className="text-4xl mb-2">{category.icon}</div>
-                          <h4 className="text-xs font-bold text-slate-800">{language === "pt" ? category.namePt : category.nameEn}</h4>
-                        </div>
-                      </Card>
-                    ))}
+            <div className="space-y-4">
+              {myGarage.map((car) => (
+                <div key={car.id} className="p-4 rounded-xl bg-white/5 flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center text-2xl">🚗</div>
+                  <div>
+                    <p className="text-white font-medium">{car.car_name} {car.car_model}</p>
+                    <p className="text-white/50 text-sm">{car.car_year}</p>
                   </div>
                 </div>
-              )}
+              ))}
+              <Button onClick={() => setShowAddCar(true)} variant="outline" className="w-full border-white/20 text-white">
+                + Adicionar Outro
+              </Button>
             </div>
           )}
         </DialogContent>
@@ -1259,594 +1017,109 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
       {/* Add Car Modal */}
       <Dialog open={showAddCar} onOpenChange={setShowAddCar}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white">
           <DialogHeader>
-            <DialogTitle className="text-2xl">Adicionar Novo Carro</DialogTitle>
+            <DialogTitle className="text-xl font-bold">Adicionar Veículo</DialogTitle>
           </DialogHeader>
-          <form onSubmit={addCarToGarage} className="space-y-4">
+          <div className="space-y-4">
             <div>
-              <label className="font-medium">Nome do Carro</label>
-              <Input
+              <label className="text-white/70 text-sm mb-2 block">Marca</label>
+              <select
                 value={carForm.car_name}
                 onChange={(e) => setCarForm({ ...carForm, car_name: e.target.value })}
-                placeholder="Ex: O meu Toyota"
-                className="h-12 mt-2"
-                required
-              />
+                className="w-full p-3 rounded-xl bg-white/10 border border-white/20 text-white"
+              >
+                <option value="">Selecione</option>
+                {CAR_BRANDS.map((brand) => (
+                  <option key={brand.name} value={brand.name}>{brand.name}</option>
+                ))}
+              </select>
             </div>
             <div>
-              <label className="font-medium">Modelo</label>
-              <Input
+              <label className="text-white/70 text-sm mb-2 block">Modelo</label>
+              <select
                 value={carForm.car_model}
                 onChange={(e) => setCarForm({ ...carForm, car_model: e.target.value })}
-                placeholder="Ex: Toyota Corolla"
-                className="h-12 mt-2"
-                required
-              />
+                className="w-full p-3 rounded-xl bg-white/10 border border-white/20 text-white"
+              >
+                <option value="">Selecione</option>
+                {(CAR_MODELS[carForm.car_name] || []).map((model) => (
+                  <option key={model} value={model}>{model}</option>
+                ))}
+              </select>
             </div>
             <div>
-              <label className="font-medium">Ano</label>
+              <label className="text-white/70 text-sm mb-2 block">Ano</label>
               <Input
                 value={carForm.car_year}
                 onChange={(e) => setCarForm({ ...carForm, car_year: e.target.value })}
                 placeholder="Ex: 2020"
-                className="h-12 mt-2"
-                required
+                className="bg-white/10 border-white/20 text-white"
               />
             </div>
-            <Button type="submit" className="w-full h-12 bg-red-600 hover:bg-red-700">
+            <Button onClick={addCarToGarage} className="w-full bg-gradient-to-r from-blue-500 to-purple-500">
               Adicionar
             </Button>
-          </form>
+          </div>
         </DialogContent>
       </Dialog>
 
-      {/* Cart Modal */}
-      <Dialog open={showCart} onOpenChange={setShowCart}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="cart-modal">
+      {/* AI Search Modal */}
+      <Dialog open={showAISearch} onOpenChange={setShowAISearch}>
+        <DialogContent className="max-w-lg bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white">
           <DialogHeader>
-            <DialogTitle>{t.cart}</DialogTitle>
+            <DialogTitle className="text-xl font-bold">🤖 Diagnóstico Inteligente</DialogTitle>
           </DialogHeader>
-          
-          {cart.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-slate-500">Your cart is empty</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {cart.map((item) => (
-                <div key={item.id} className="flex items-center gap-4 p-4 border border-slate-200 rounded-lg" data-testid={`cart-item-${item.id}`}>
-                  <img
-                    src={item.images && item.images[0] ? item.images[0] : "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=80&h=80&fit=crop&q=80"}
-                    alt={item.title}
-                    className="w-20 h-20 object-cover rounded"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-slate-800">{item.title}</h3>
-                    <p className="text-sm text-slate-600">{item.car_model}</p>
-                    <p className="font-bold text-blue-600 mt-1">{item.price} AOA</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => updateQuantity(item.id, -1)}
-                      data-testid={`decrease-qty-${item.id}`}
-                    >
-                      -
-                    </Button>
-                    <span className="w-8 text-center font-semibold">{item.quantity}</span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => updateQuantity(item.id, 1)}
-                      data-testid={`increase-qty-${item.id}`}
-                    >
-                      +
-                    </Button>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-red-600"
-                    onClick={() => removeFromCart(item.id)}
-                    data-testid={`remove-item-${item.id}`}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              ))}
-              
-              <div className="border-t pt-4 mt-4">
-                <div className="flex justify-between items-center text-xl font-bold mb-4">
-                  <span>{t.totalAmount}:</span>
-                  <span className="text-blue-600">{cartTotal.toFixed(2)} AOA</span>
-                </div>
-                <Button
-                  onClick={handleCheckout}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-lg"
-                  data-testid="checkout-btn"
-                >
-                  {t.checkout}
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Image Gallery Modal */}
-      <Dialog open={showImageGallery} onOpenChange={setShowImageGallery}>
-        <DialogContent className="max-w-6xl max-h-[95vh] p-0 bg-black">
-          <div className="relative">
-            {/* Close button */}
-            <button
-              onClick={() => setShowImageGallery(false)}
-              className="absolute top-4 right-4 z-50 bg-white/90 hover:bg-white rounded-full w-12 h-12 flex items-center justify-center text-black font-bold text-2xl"
+          <div className="space-y-4">
+            <p className="text-white/60 text-sm">Descreva o problema do seu veículo e nossa IA irá sugerir as peças necessárias.</p>
+            <textarea
+              value={problemDescription}
+              onChange={(e) => setProblemDescription(e.target.value)}
+              placeholder="Ex: O carro está a fazer barulho quando travo..."
+              className="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-white/40 min-h-32 resize-none"
+            />
+            <Button 
+              onClick={searchWithAI} 
+              disabled={aiLoading}
+              className="w-full bg-gradient-to-r from-blue-500 to-purple-500"
             >
-              ✕
-            </button>
+              {aiLoading ? 'Analisando...' : 'Analisar Problema'}
+            </Button>
             
-            {/* Image counter */}
-            <div className="absolute top-4 left-4 z-50 bg-black/70 text-white px-4 py-2 rounded-full font-bold">
-              {currentImageIndex + 1} / {selectedPartImages.length}
-            </div>
-            
-            {/* Main image */}
-            <div className="relative flex items-center justify-center bg-black" style={{ height: '85vh' }}>
-              <img
-                src={selectedPartImages[currentImageIndex]}
-                alt={`Image ${currentImageIndex + 1}`}
-                className="max-w-full max-h-full object-contain"
-              />
-            </div>
-            
-            {/* Navigation arrows */}
-            {selectedPartImages.length > 1 && (
-              <>
-                <button
-                  onClick={prevImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white rounded-full w-16 h-16 flex items-center justify-center text-black font-bold text-3xl shadow-2xl"
-                >
-                  ‹
-                </button>
-                <button
-                  onClick={nextImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white rounded-full w-16 h-16 flex items-center justify-center text-black font-bold text-3xl shadow-2xl"
-                >
-                  ›
-                </button>
-              </>
+            {aiSuggestions && (
+              <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                <h4 className="font-semibold mb-2">Sugestões da IA:</h4>
+                <p className="text-white/70 text-sm">{aiSuggestions.diagnosis}</p>
+              </div>
             )}
-            
-            {/* Thumbnail strip */}
-            <div className="bg-black/90 p-4 overflow-x-auto">
-              <div className="flex gap-3 justify-center">
-                {selectedPartImages.map((img, idx) => (
-                  <img
-                    key={idx}
-                    src={img}
-                    alt={`Thumbnail ${idx + 1}`}
-                    onClick={() => setCurrentImageIndex(idx)}
-                    className={`w-24 h-24 object-cover rounded cursor-pointer border-4 transition-all ${
-                      idx === currentImageIndex ? 'border-red-500 scale-110' : 'border-white/30 hover:border-white/60'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* Orders Modal */}
-      <Dialog open={showOrders} onOpenChange={setShowOrders}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="orders-modal">
-          <DialogHeader>
-            <DialogTitle>{t.orders}</DialogTitle>
-          </DialogHeader>
-          
-          {orders.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-slate-500">No orders yet</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {orders.map((order) => (
-                <Card key={order.id} className="p-4" data-testid={`order-${order.id}`}>
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <p className="text-sm text-slate-500">Order ID: {order.id.slice(0, 8)}...</p>
-                      <p className="text-sm text-slate-500">{new Date(order.created_at).toLocaleString()}</p>
-                    </div>
-                    <div className="text-right">
-                      <span className={`badge badge-${order.status}`}>{t[order.status]}</span>
-                      <p className="font-bold text-lg text-blue-600 mt-1">{order.total_amount.toFixed(2)} AOA</p>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2 mb-4">
-                    {order.items.map((item, idx) => (
-                      <div key={idx} className="text-sm text-slate-600 flex justify-between">
-                        <span>{item.title} x{item.quantity}</span>
-                        <span className="font-semibold">{(item.price * item.quantity).toFixed(2)} AOA</span>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {order.status === "pending" && (
-                    <Button
-                      onClick={() => confirmOrder(order.id)}
-                      className="w-full bg-green-600 hover:bg-green-700 text-white"
-                      data-testid={`confirm-order-${order.id}`}
-                    >
-                      {t.confirmReceipt}
-                    </Button>
-                  )}
-                </Card>
-              ))}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* 2-Step Search Modal */}
-      <Dialog open={show4StepSearch} onOpenChange={(open) => { setShow4StepSearch(open); if (!open) reset4StepSearch(); }}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-2xl">Busca Estruturada em 4 Passos</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-slate-600 mt-2 mb-4">
-            Encontre a peça perfeita respondendo 4 perguntas simples
-          </p>
-
-          {/* Progress Indicator */}
-          <div className="flex items-center justify-between mb-8">
-            {[1, 2, 3, 4].map((step) => (
-              <div key={step} className="flex-1 flex items-center">
-                <div className={`flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg ${
-                  searchStep === step ? 'bg-green-600 text-white' : 
-                  searchStep > step ? 'bg-green-200 text-green-800' : 
-                  'bg-slate-200 text-slate-500'
-                }`}>
-                  {step}
-                </div>
-                {step < 4 && (
-                  <div className={`flex-1 h-2 mx-4 ${
-                    searchStep > step ? 'bg-green-200' : 'bg-slate-200'
-                  }`} />
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Step 1: Select Car Brand & Model */}
-          {searchStep === 1 && (
-            <div className="space-y-6">
-              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
-                <h3 className="font-bold text-green-900 text-xl mb-4">Passo 1: Marca e Modelo do Carro</h3>
-                
-                <div className="space-y-4">
-                  <div>
-                    <label className="font-medium text-lg mb-2 block">Marca do Carro</label>
-                    <select
-                      value={selectedBrand}
-                      onChange={(e) => {
-                        setSelectedBrand(e.target.value);
-                        setSelectedModel("");
-                      }}
-                      className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
-                    >
-                      <option value="">Selecione a marca...</option>
-                      {CAR_BRANDS.map((brand) => (
-                        <option key={brand} value={brand}>{brand}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {selectedBrand && (
-                    <div>
-                      <label className="font-medium text-lg mb-2 block">Modelo do Carro</label>
-                      <select
-                        value={selectedModel}
-                        onChange={(e) => setSelectedModel(e.target.value)}
-                        className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg text-lg focus:border-green-500 focus:outline-none"
-                      >
-                        <option value="">Selecione o modelo...</option>
-                        {CAR_MODELS[selectedBrand]?.map((model) => (
-                          <option key={model} value={model}>{model}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex justify-end">
-                <Button
-                  onClick={handle4StepNext}
-                  disabled={!selectedBrand || !selectedModel}
-                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
-                >
-                  Próximo →
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 2: Choose Quality Type */}
-          {searchStep === 2 && (
-            <div className="space-y-6">
-              <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
-                <h3 className="font-bold text-blue-900 text-xl mb-4">Passo 2: Tipo de Qualidade</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {QUALITIES.map((quality) => (
-                    <Card
-                      key={quality.id}
-                      onClick={() => setSelectedQuality(quality.id)}
-                      className={`p-6 cursor-pointer transition-all duration-200 border-3 ${
-                        selectedQuality === quality.id
-                          ? 'border-blue-500 bg-blue-50 shadow-lg scale-105'
-                          : 'border-slate-200 hover:border-slate-400 hover:shadow-md'
-                      }`}
-                    >
-                      <div className="text-center">
-                        <div className={`text-4xl mb-3 ${selectedQuality === quality.id ? 'animate-bounce' : ''}`}>
-                          {quality.id === "Genuina" ? "💎" : 
-                           quality.id === "Primeira" ? "⭐" : 
-                           quality.id === "Segunda" ? "🔧" : "♻️"}
-                        </div>
-                        <h4 className="font-bold text-xl text-slate-800">{quality.name}</h4>
-                        <p className="text-sm text-slate-600 mt-2">
-                          {quality.id === "Genuina" ? "Original de fábrica" : 
-                           quality.id === "Primeira" ? "Alta qualidade" : 
-                           quality.id === "Segunda" ? "Qualidade padrão" : 
-                           "Peças usadas"}
-                        </p>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-between">
-                <Button
-                  onClick={handle4StepBack}
-                  variant="outline"
-                  className="px-8 py-3 text-lg"
-                >
-                  ← Voltar
-                </Button>
-                <Button
-                  onClick={handle4StepNext}
-                  disabled={!selectedQuality}
-                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
-                >
-                  Próximo →
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Select Part Category */}
-          {searchStep === 3 && (
-            <div className="space-y-6">
-              <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300">
-                <h3 className="font-bold text-purple-900 text-xl mb-4">Passo 3: Categoria da Peça</h3>
-                
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {CATEGORIES.map((category) => (
-                    <Card
-                      key={category.id}
-                      onClick={() => setSelectedSearchCategory(category.id)}
-                      className={`p-4 cursor-pointer transition-all duration-200 border-3 ${
-                        selectedSearchCategory === category.id
-                          ? 'border-purple-500 bg-purple-50 shadow-lg scale-105'
-                          : 'border-slate-200 hover:border-slate-400 hover:shadow-md'
-                      }`}
-                    >
-                      <div className="text-center">
-                        <div className={`text-4xl mb-2 ${selectedSearchCategory === category.id ? 'animate-bounce' : ''}`}>
-                          {category.icon}
-                        </div>
-                        <h4 className="text-sm font-bold text-slate-800 leading-tight">{category.name}</h4>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-between">
-                <Button
-                  onClick={handle4StepBack}
-                  variant="outline"
-                  className="px-8 py-3 text-lg"
-                >
-                  ← Voltar
-                </Button>
-                <Button
-                  onClick={handle4StepNext}
-                  disabled={!selectedSearchCategory}
-                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
-                >
-                  Ver Peças Disponíveis →
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: Results Summary */}
-          {searchStep === 4 && (
-            <div className="space-y-6">
-              <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
-                <h3 className="font-bold text-green-900 text-xl mb-4">Passo 4: Resumo da Busca</h3>
-                
-                <div className="space-y-3 text-lg">
-                  <p><strong>🚗 Carro:</strong> {selectedBrand} {selectedModel}</p>
-                  <p><strong>⭐ Qualidade:</strong> {QUALITIES.find(q => q.id === selectedQuality)?.name}</p>
-                  <p><strong>🔧 Categoria:</strong> {CATEGORIES.find(c => c.id === selectedSearchCategory)?.name}</p>
-                </div>
-                
-                <div className="mt-6 p-4 bg-white rounded-lg">
-                  <p className="text-center text-slate-700 font-medium">
-                    {loading ? "A carregar peças..." : `${filteredParts.length} peças encontradas!`}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-between">
-                <Button
-                  onClick={handle4StepBack}
-                  variant="outline"
-                  className="px-8 py-3 text-lg"
-                >
-                  ← Voltar
-                </Button>
-                <Button
-                  onClick={() => setShow4StepSearch(false)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
-                >
-                  Ver Resultados
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Bulk Upload Modal */}
-      <BulkUploadModal 
-        isOpen={showBulkUpload} 
-        onClose={() => setShowBulkUpload(false)} 
-      />
 
       {/* Part Requests Modal */}
       <PartRequestsModal
         open={showPartRequests}
         onClose={() => setShowPartRequests(false)}
         token={token}
-        userRole="buyer"
       />
 
-      {/* Microphone Permission Guide Modal */}
-      <Dialog open={showMicrophoneGuide} onOpenChange={setShowMicrophoneGuide}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-2xl flex items-center gap-3">
-              <span className="text-4xl">🎤</span>
-              Como Ativar o Microfone
-            </DialogTitle>
-          </DialogHeader>
+      {/* Bulk Upload Modal */}
+      <BulkUploadModal
+        open={showBulkUpload}
+        onClose={() => setShowBulkUpload(false)}
+        token={token}
+      />
 
-          <div className="space-y-6">
-            {/* Chrome Instructions */}
-            <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
-              <h3 className="font-bold text-lg mb-3 text-blue-900">🌐 Google Chrome / Edge</h3>
-              <ol className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <span className="font-bold">1.</span>
-                  <span>Clique no ícone <strong>🔒 cadeado</strong> ou <strong>ℹ️</strong> na barra de endereço (ao lado de "bankada.ao")</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">2.</span>
-                  <span>Encontre <strong>"Microfone"</strong> na lista de permissões</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">3.</span>
-                  <span>Selecione <strong>"Permitir"</strong></span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">4.</span>
-                  <span>Recarregue a página (pressione F5)</span>
-                </li>
-              </ol>
-            </div>
-
-            {/* Safari Instructions */}
-            <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300">
-              <h3 className="font-bold text-lg mb-3 text-purple-900">🧭 Safari (Mac)</h3>
-              <ol className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <span className="font-bold">1.</span>
-                  <span>Clique em <strong>Safari</strong> no menu superior → <strong>Preferências</strong></span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">2.</span>
-                  <span>Vá para aba <strong>Sites</strong> → <strong>Microfone</strong></span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">3.</span>
-                  <span>Encontre "bankada.ao" e selecione <strong>"Permitir"</strong></span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">4.</span>
-                  <span>Recarregue a página</span>
-                </li>
-              </ol>
-            </div>
-
-            {/* Firefox Instructions */}
-            <div className="bg-orange-50 p-6 rounded-lg border-2 border-orange-300">
-              <h3 className="font-bold text-lg mb-3 text-orange-900">🦊 Firefox</h3>
-              <ol className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <span className="font-bold">1.</span>
-                  <span>Clique no ícone <strong>🔒</strong> na barra de endereço</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">2.</span>
-                  <span>Clique em <strong>"Limpar permissões e tentar novamente"</strong></span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">3.</span>
-                  <span>Quando aparecer o popup, clique em <strong>"Permitir"</strong></span>
-                </li>
-              </ol>
-            </div>
-
-            {/* Mobile Instructions */}
-            <div className="bg-green-50 p-6 rounded-lg border-2 border-green-300">
-              <h3 className="font-bold text-lg mb-3 text-green-900">📱 Mobile (Android/iPhone)</h3>
-              <ol className="space-y-2 text-sm">
-                <li className="flex gap-2">
-                  <span className="font-bold">Android:</span>
-                  <span>Configurações → Apps → Chrome/Navegador → Permissões → Microfone → <strong>Permitir</strong></span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="font-bold">iPhone:</span>
-                  <span>Ajustes → Safari → Microfone → <strong>Permitir</strong></span>
-                </li>
-              </ol>
-            </div>
-
-            <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-300">
-              <p className="text-sm text-yellow-900">
-                <strong>💡 Dica:</strong> Depois de ativar, recarregue a página (F5 ou ↻) e tente novamente!
-              </p>
-            </div>
-
-            <div className="flex gap-3">
-              <Button
-                onClick={() => {
-                  setShowMicrophoneGuide(false);
-                  window.location.reload();
-                }}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                ↻ Recarregar Página
-              </Button>
-              <Button
-                onClick={() => setShowMicrophoneGuide(false)}
-                variant="outline"
-                className="flex-1"
-              >
-                Fechar
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Custom Styles */}
+      <style jsx global>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.5s ease-out forwards;
+        }
+      `}</style>
     </div>
   );
 };
