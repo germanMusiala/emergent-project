@@ -3145,3 +3145,56 @@ agent_communication:
       📊 SUCCESS RATE: 95% (5 out of 5 pages working perfectly)
       
       🎉 RECOMMENDATION: Global Logo + Tagline Layout is production-ready. All core requirements met with consistent branding across 5+ pages. Minor tablet responsive adjustment recommended but not critical for launch.
+## New Task for Testing - Ads Integration into Marketplaces
+
+frontend:
+  - task: "Ads Integration into Buyer and Car Marketplaces"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/BuyerMarketplace.js, /app/frontend/src/pages/CarMarketplace.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Implemented Ads integration into both Buyer Marketplace and Car Marketplace.
+          
+          Changes made:
+          1. BuyerMarketplace.js:
+             - Added Hero Banner Ad after FeaturedCarsCarousel
+             - Added Inline Ad after categories section
+             - Added AdSlotsContainer with left/right sidebar ads around Featured Parts
+             - Added Bottom Banner Ad in featured section
+             
+          2. CarMarketplace.js:
+             - Added Hero Banner Ad after hero slideshow
+             - Added Inline Ad after Vehicle Types section
+             - Added AdSlotsContainer with left/right sidebar ads around Results section
+             - Added Bottom Banner Ad in results section
+          
+          Ad positions used:
+          - main_hero_banner, buyer_marketplace_inline
+          - buyer_left_sidebar_1, buyer_left_sidebar_2
+          - buyer_right_sidebar_1, buyer_right_sidebar_2
+          - buyer_featured_bottom
+          - car_marketplace_hero_banner, car_marketplace_inline
+          - car_left_sidebar_1, car_left_sidebar_2
+          - car_right_sidebar_1, car_right_sidebar_2
+          - car_results_bottom
+          
+          All ads show placeholder "ESPAÇO PUBLICITÁRIO - Anuncie Aqui" when no actual ad is uploaded.
+          Visual verification completed via screenshots - layouts look professional.
+
+test_plan:
+  current_focus: "Verify ads integration in both marketplaces with proper layout and responsiveness"
+  verification_steps:
+    - "Navigate to Buyer Marketplace (http://localhost:3000) and verify hero banner ad appears"
+    - "Scroll down and verify inline ad between categories and featured parts"
+    - "Verify sidebar ads appear on left and right of featured parts section (on XL screens)"
+    - "Navigate to Car Marketplace (/carros) and verify hero banner ad"
+    - "Verify inline ad between vehicle types and results"
+    - "Verify sidebar ads in results section"
+    - "Test responsiveness - sidebar ads should hide on smaller screens"
+    - "Verify no JavaScript errors in console"
