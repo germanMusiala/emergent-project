@@ -693,61 +693,68 @@ function CarMarketplace({ user, token }) {
         </div>
       </section>
 
-      {/* Results Section */}
+      {/* Inline Ad - Between Vehicle Types and Results */}
+      <InlineAd position="car_marketplace_inline" className="max-w-5xl mx-auto" />
+
+      {/* Results Section with Sidebar Ads */}
       <section className="py-8 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-white">
-                {cars.length} {cars.length === 1 ? 'Veículo Encontrado' : 'Veículos Encontrados'}
-              </h2>
-              <p className="text-white/50">Os melhores carros para você</p>
-            </div>
-            <select
-              value={filters.sort_by}
-              onChange={(e) => handleFilterChange('sort_by', e.target.value)}
-              className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="newest">Mais Recentes</option>
-              <option value="price_low">Menor Preço</option>
-              <option value="price_high">Maior Preço</option>
-            </select>
-          </div>
-
-          {loading ? (
-            <div className="flex justify-center items-center h-64">
-              <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></div>
-            </div>
-          ) : cars.length === 0 ? (
-            <div className="text-center py-20">
-              <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-white/5 flex items-center justify-center">
-                <span className="text-5xl">🚗</span>
+          <AdSlotsContainer 
+            leftAds={["car_left_sidebar_1", "car_left_sidebar_2"]}
+            rightAds={["car_right_sidebar_1", "car_right_sidebar_2"]}
+          >
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-white">
+                  {cars.length} {cars.length === 1 ? 'Veículo Encontrado' : 'Veículos Encontrados'}
+                </h2>
+                <p className="text-white/50">Os melhores carros para você</p>
               </div>
-              <h3 className="text-2xl font-bold text-white mb-3">Nenhum veículo encontrado</h3>
-              <p className="text-white/50 mb-6">Tente ajustar os filtros ou seja o primeiro a anunciar!</p>
-              <Button onClick={() => setShowSellModal(true)} className="bg-gradient-to-r from-blue-500 to-purple-500">
-                Anunciar Meu Veículo
-              </Button>
+              <select
+                value={filters.sort_by}
+                onChange={(e) => handleFilterChange('sort_by', e.target.value)}
+                className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="newest">Mais Recentes</option>
+                <option value="price_low">Menor Preço</option>
+                <option value="price_high">Maior Preço</option>
+              </select>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {cars.map((car, idx) => (
-                <div
-                  key={car.id}
-                  className={`group cursor-pointer animate-fadeInUp`}
-                  style={{ animationDelay: `${idx * 50}ms` }}
-                >
-                  <div className={`relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-white/30 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:shadow-blue-500/10 ${
-                    compareList.find(c => c.id === car.id) ? 'ring-2 ring-blue-500' : ''
-                  }`}>
-                    {/* Image */}
-                    <div className="relative aspect-[4/3] overflow-hidden" onClick={() => openCarDetail(car)}>
-                      <img
-                        src={car.images?.[0] || 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&h=450&fit=crop'}
-                        alt={`${car.brand} ${car.model}`}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                        loading="lazy"
-                      />
+
+            {loading ? (
+              <div className="flex justify-center items-center h-64">
+                <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></div>
+              </div>
+            ) : cars.length === 0 ? (
+              <div className="text-center py-20">
+                <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-white/5 flex items-center justify-center">
+                  <span className="text-5xl">🚗</span>
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3">Nenhum veículo encontrado</h3>
+                <p className="text-white/50 mb-6">Tente ajustar os filtros ou seja o primeiro a anunciar!</p>
+                <Button onClick={() => setShowSellModal(true)} className="bg-gradient-to-r from-blue-500 to-purple-500">
+                  Anunciar Meu Veículo
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {cars.map((car, idx) => (
+                  <div
+                    key={car.id}
+                    className={`group cursor-pointer animate-fadeInUp`}
+                    style={{ animationDelay: `${idx * 50}ms` }}
+                  >
+                    <div className={`relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-white/30 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:shadow-blue-500/10 ${
+                      compareList.find(c => c.id === car.id) ? 'ring-2 ring-blue-500' : ''
+                    }`}>
+                      {/* Image */}
+                      <div className="relative aspect-[4/3] overflow-hidden" onClick={() => openCarDetail(car)}>
+                        <img
+                          src={car.images?.[0] || 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&h=450&fit=crop'}
+                          alt={`${car.brand} ${car.model}`}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                          loading="lazy"
+                        />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                       
                       {/* Badges */}
