@@ -844,6 +844,12 @@ function CarMarketplace({ user, token }) {
               ))}
             </div>
           )}
+
+          {/* Bottom Banner Ad in Results Section */}
+          <div className="mt-8">
+            <BannerAd position="car_results_bottom" className="rounded-xl overflow-hidden" />
+          </div>
+        </AdSlotsContainer>
         </div>
       </section>
 
