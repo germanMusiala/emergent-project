@@ -392,6 +392,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       {/* Featured Cars Carousel */}
       <FeaturedCarsCarousel />
 
+      {/* Main Hero Banner Ad */}
+      <div className="max-w-7xl mx-auto px-4 py-4">
+        <BannerAd position="main_hero_banner" className="rounded-2xl overflow-hidden" />
+      </div>
+
       {/* Hero Section */}
       <section 
         ref={heroRef}
