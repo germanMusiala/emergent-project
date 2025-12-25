@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { toast } from 'sonner';
+import AdDisplay, { BannerAd, SidebarAd, InlineAd, AdSlotsContainer } from '../components/AdDisplay';
 
 const API = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
 
