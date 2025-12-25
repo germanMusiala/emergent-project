@@ -1289,8 +1289,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "4-Step Search Flow for Buyers"
-    - "AdminDashboard - Tabs functionality"
+    - "Ads Integration Testing - Buyer Marketplace and Car Marketplace"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
