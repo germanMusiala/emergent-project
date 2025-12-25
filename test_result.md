@@ -2148,7 +2148,7 @@ agent_communication:
           1. ✅ SERVICE WORKER REGISTRATION: Successfully registered and console message confirmed
              - Service worker file exists at /service-worker.js
              - Registration code in index.js working correctly
-             - Console shows: "ServiceWorker registered: https://proauto-sales.preview.emergentagent.com/"
+             - Console shows: "ServiceWorker registered: https://vehicle-bazaar-14.preview.emergentagent.com/"
              - Caching strategy implemented for offline support
           
           2. ✅ UI STRUCTURE AND ROUTES: All pages and components properly implemented

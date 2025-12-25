@@ -10,7 +10,7 @@ import json
 from datetime import datetime
 
 class BankadaNewFeaturesTester:
-    def __init__(self, base_url="https://proauto-sales.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://vehicle-bazaar-14.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.admin_token = None
         self.super_admin_token = None
@@ -155,7 +155,7 @@ class BankadaNewFeaturesTester:
         
         # Test GET /service-worker.js - Should return the service worker script
         try:
-            url = "https://proauto-sales.preview.emergentagent.com/service-worker.js"
+            url = "https://vehicle-bazaar-14.preview.emergentagent.com/service-worker.js"
             response = requests.get(url)
             if response.status_code == 200:
                 print(f"✅ Service worker found at root path")
