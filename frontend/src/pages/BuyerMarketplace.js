@@ -505,6 +505,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </section>
 
+      {/* Inline Ad - Between Categories and Content */}
+      <InlineAd position="buyer_marketplace_inline" className="max-w-5xl mx-auto" />
+
       {/* 4-Step Search Modal */}
       <Dialog open={searchStep > 0} onOpenChange={(open) => !open && resetSearch()}>
         <DialogContent className="max-w-4xl bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white p-0 overflow-hidden">
