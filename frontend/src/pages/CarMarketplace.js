@@ -513,6 +513,11 @@ function CarMarketplace({ user, token }) {
         </div>
       </section>
 
+      {/* Hero Banner Ad */}
+      <div className="max-w-7xl mx-auto px-4 py-4">
+        <BannerAd position="car_marketplace_hero_banner" className="rounded-2xl overflow-hidden" />
+      </div>
+
       {/* Sticky Header */}
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-slate-900/80 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
