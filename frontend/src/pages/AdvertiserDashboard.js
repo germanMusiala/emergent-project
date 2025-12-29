@@ -326,98 +326,216 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
     return texts[status] || status;
   };
 
+  // Group zones by marketplace
+  const buyerMarketplaceZones = adZones.filter(z => z.marketplace === 'buyer');
+  const carMarketplaceZones = adZones.filter(z => z.marketplace === 'car');
+
+  // Get zone type icon
+  const getZoneTypeIcon = (type) => {
+    const icons = {
+      'banner': '🖼️',
+      'sidebar': '📊',
+      'inline': '📰'
+    };
+    return icons[type] || '📋';
+  };
+
+  // Get zone type label
+  const getZoneTypeLabel = (type) => {
+    const labels = {
+      'banner': 'Banner',
+      'sidebar': 'Sidebar',
+      'inline': 'Inline'
+    };
+    return labels[type] || type;
+  };
+
+  // Calculate price for duration
+  const calculatePrice = (zone, days) => {
+    const weeklyPrice = zone.price_per_week || 7500;
+    if (days === 7) return weeklyPrice;
+    if (days === 14) return Math.round(weeklyPrice * 1.8);
+    if (days === 30) return Math.round(weeklyPrice * 3.5);
+    return weeklyPrice;
+  };
+
+  // Render zone card
+  const renderZoneCard = (zone) => (
+    <Card key={zone.id} className="p-5 hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 bg-white">
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-lg">{getZoneTypeIcon(zone.zone_type)}</span>
+            <h3 className="text-base font-bold text-slate-800">{zone.zone_name}</h3>
+          </div>
+          <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
+            zone.status === 'disponivel' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+          }`}>
+            {zone.status === 'disponivel' ? '✓ Disponível' : '✗ Ocupado'}
+          </span>
+        </div>
+        <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded font-medium">
+          {getZoneTypeLabel(zone.zone_type)}
+        </span>
+      </div>
+
+      <p className="text-sm text-slate-600 mb-4 line-clamp-2">{zone.description}</p>
+
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="p-2 bg-slate-50 rounded-lg">
+          <p className="text-xs text-slate-500">Dimensões</p>
+          <p className="font-bold text-slate-800">{zone.width}x{zone.height}px</p>
+        </div>
+        <div className="p-2 bg-slate-50 rounded-lg">
+          <p className="text-xs text-slate-500">Tamanho Máx</p>
+          <p className="font-bold text-slate-800">{zone.max_file_size_kb}KB</p>
+        </div>
+      </div>
+
+      <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 mb-4">
+        <p className="text-xs text-slate-600 mb-2 font-semibold">💰 Tabela de Preços</p>
+        <div className="space-y-1">
+          <div className="flex justify-between text-sm">
+            <span>7 dias:</span>
+            <strong className="text-blue-600">{calculatePrice(zone, 7).toLocaleString()} Kzs</strong>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span>14 dias:</span>
+            <strong className="text-blue-600">{calculatePrice(zone, 14).toLocaleString()} Kzs</strong>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span>30 dias:</span>
+            <strong className="text-green-600 font-bold">{calculatePrice(zone, 30).toLocaleString()} Kzs</strong>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <Button
+          onClick={() => openPurchase(zone)}
+          disabled={zone.status !== 'disponivel'}
+          className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:opacity-50"
+        >
+          🛒 Comprar Espaço
+        </Button>
+        <Button
+          onClick={() => window.open(`/?preview_zone=${zone.zone_position}`, '_blank')}
+          variant="outline"
+          className="px-3"
+          title="Ver localização no site"
+        >
+          👁️
+        </Button>
+      </div>
+    </Card>
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Header */}
-      <header className="bg-white shadow-md border-b">
+      <header className="bg-white/10 backdrop-blur-lg border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="bankada-logo-container">
+          <div className="flex items-center gap-4">
             <img 
               src="https://customer-assets.emergentagent.com/job_motorspare-market/artifacts/4kzj2l9t_Bankada_logo.jpg" 
               alt="BANKADA" 
-              className="bankada-logo-image-compact"
+              className="h-10 object-contain rounded"
             />
-            <p className="bankada-tagline-compact">Mercado Digital de Peças Auto</p>
+            <div>
+              <h2 className="text-lg font-bold text-white">Portal de Anunciantes</h2>
+              <p className="text-sm text-white/60">{user.company_name}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-800">Portal de Anunciantes</h2>
-            <p className="text-sm text-slate-600">{user.company_name}</p>
-          </div>
-          <Button onClick={onLogout} variant="outline" className="text-red-600">
+          <Button onClick={onLogout} variant="outline" className="border-white/20 text-white hover:bg-white/10">
             Sair
           </Button>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Ad Zones Section */}
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <Card className="p-4 bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <p className="text-sm opacity-80">Zonas Disponíveis</p>
+            <p className="text-3xl font-bold">{adZones.filter(z => z.status === 'disponivel').length}</p>
+          </Card>
+          <Card className="p-4 bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <p className="text-sm opacity-80">Minhas Campanhas</p>
+            <p className="text-3xl font-bold">{myCampaigns.length}</p>
+          </Card>
+          <Card className="p-4 bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <p className="text-sm opacity-80">Campanhas Ativas</p>
+            <p className="text-3xl font-bold">{myCampaigns.filter(c => c.status === 'aprovado' || c.status === 'ativo').length}</p>
+          </Card>
+          <Card className="p-4 bg-gradient-to-br from-amber-500 to-amber-600 text-white">
+            <p className="text-sm opacity-80">Pendentes</p>
+            <p className="text-3xl font-bold">{myCampaigns.filter(c => c.status === 'pendente' || c.status === 'aguardando_pagamento').length}</p>
+          </Card>
+        </div>
+
+        {/* Buyer Marketplace Zones */}
         <section className="mb-12">
-          <h2 className="text-3xl font-bold text-slate-800 mb-6">Zonas de Anúncios Disponíveis</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {adZones.map((zone) => (
-              <Card key={zone.id} className="p-6 hover:shadow-lg transition-shadow">
-                <div className="mb-4">
-                  <h3 className="text-lg font-bold text-slate-800">{zone.zone_name}</h3>
-                  <p className="text-sm text-slate-600 mt-1">{zone.description}</p>
-                </div>
-
-                <div className="p-3 bg-blue-50 rounded-lg mb-4">
-                  <h4 className="font-semibold text-blue-900 text-sm mb-2">📐 Especificações</h4>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-slate-600">Dimensões:</span>
-                      <p className="font-bold">{zone.width}x{zone.height}px</p>
-                    </div>
-                    <div>
-                      <span className="text-slate-600">Tamanho Máx:</span>
-                      <p className="font-bold">{zone.max_file_size_kb}KB</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-slate-50 rounded-lg p-3 mb-4">
-                  <h4 className="font-semibold text-slate-800 text-sm mb-2">💰 Preços</h4>
-                  <div className="space-y-1 text-sm">
-                    <div className="flex justify-between">
-                      <span>7 dias:</span>
-                      <strong className="text-blue-600">7.500 Kzs</strong>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>14 dias:</span>
-                      <strong className="text-blue-600">14.000 Kzs</strong>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>30 dias:</span>
-                      <strong className="text-blue-600">28.000 Kzs</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => openPurchase(zone)}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700"
-                  >
-                    🛒 Comprar Espaço
-                  </Button>
-                  <Button
-                    onClick={() => window.open(`/ads/preview?zone=${zone.id}`, '_blank')}
-                    variant="outline"
-                    className="px-3"
-                    title="Pré-visualizar"
-                  >
-                    👁️
-                  </Button>
-                </div>
-              </Card>
-            ))}
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+              <span className="text-2xl">🔧</span>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-white">Marketplace de Peças</h2>
+              <p className="text-white/60">Anuncie no mercado de peças auto</p>
+            </div>
+            <span className="ml-auto px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-sm">
+              {buyerMarketplaceZones.length} zonas
+            </span>
           </div>
+          
+          {buyerMarketplaceZones.length === 0 ? (
+            <Card className="p-8 text-center bg-white/5 border-white/10">
+              <p className="text-white/50">Nenhuma zona disponível no momento</p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {buyerMarketplaceZones.map(renderZoneCard)}
+            </div>
+          )}
+        </section>
+
+        {/* Car Marketplace Zones */}
+        <section className="mb-12">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+              <span className="text-2xl">🚗</span>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-white">Marketplace de Carros</h2>
+              <p className="text-white/60">Anuncie no mercado de veículos</p>
+            </div>
+            <span className="ml-auto px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-sm">
+              {carMarketplaceZones.length} zonas
+            </span>
+          </div>
+          
+          {carMarketplaceZones.length === 0 ? (
+            <Card className="p-8 text-center bg-white/5 border-white/10">
+              <p className="text-white/50">Nenhuma zona disponível no momento</p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {carMarketplaceZones.map(renderZoneCard)}
+            </div>
+          )}
         </section>
 
         {/* My Campaigns Section */}
         <section>
-          <h2 className="text-3xl font-bold text-slate-800 mb-6">Minhas Campanhas</h2>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
+              <span className="text-2xl">📊</span>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-white">Minhas Campanhas</h2>
+              <p className="text-white/60">Gerencie seus anúncios ativos</p>
+            </div>
+          </div>
           
           {myCampaigns.length === 0 ? (
             <Card className="p-12 text-center">
