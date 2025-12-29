@@ -4583,8 +4583,6 @@ async def upload_multiple_ad_images(
     
     return {"message": f"{len(images)} imagens carregadas com sucesso", "status": "pendente"}
 
-app.include_router(api_router)
-
 # ============================================================
 # PRODUCTION-READY API ROUTES
 # ============================================================
