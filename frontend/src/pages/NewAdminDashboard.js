@@ -142,12 +142,153 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
         fetchAllCampaigns(),
         fetchTheme(),
         fetchContent(),
-        fetchDeliveryZones()
+        fetchDeliveryZones(),
+        fetchPendingImages(),
+        fetchCategoryImages(),
+        fetchProductionStats(),
+        fetchPendingDealers()
       ]);
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Fetch pending image approvals
+  const fetchPendingImages = async () => {
+    try {
+      const res = await axios.get(`${API}/api/admin/pending-images`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPendingImages(res.data);
+    } catch (error) {
+      console.error("Error fetching pending images:", error);
+    }
+  };
+
+  // Fetch category images
+  const fetchCategoryImages = async () => {
+    try {
+      const res = await axios.get(`${API}/api/admin/category-images`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCategoryImages(res.data);
+    } catch (error) {
+      console.error("Error fetching category images:", error);
+    }
+  };
+
+  // Fetch production stats
+  const fetchProductionStats = async () => {
+    try {
+      const res = await axios.get(`${API}/api/admin/production-stats`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setProductionStats(res.data);
+    } catch (error) {
+      console.error("Error fetching production stats:", error);
+    }
+  };
+
+  // Fetch pending dealers
+  const fetchPendingDealers = async () => {
+    try {
+      const res = await axios.get(`${API}/api/admin/dealers/pending`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPendingDealers(res.data);
+    } catch (error) {
+      console.error("Error fetching pending dealers:", error);
+    }
+  };
+
+  // Approve images
+  const approveImages = async (approvalId) => {
+    try {
+      await axios.post(`${API}/api/admin/approve-images/${approvalId}`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Imagens aprovadas com sucesso!");
+      fetchPendingImages();
+      fetchProductionStats();
+      setShowImageApprovalModal(false);
+    } catch (error) {
+      toast.error("Erro ao aprovar imagens");
+    }
+  };
+
+  // Reject images
+  const rejectImages = async (approvalId) => {
+    if (!imageRejectionReason.trim()) {
+      toast.error("Por favor, forneça um motivo para a rejeição");
+      return;
+    }
+    try {
+      const formData = new FormData();
+      formData.append("rejection_reason", imageRejectionReason);
+      
+      await axios.post(`${API}/api/admin/reject-images/${approvalId}`, formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Imagens rejeitadas");
+      fetchPendingImages();
+      setShowImageApprovalModal(false);
+      setImageRejectionReason("");
+    } catch (error) {
+      toast.error("Erro ao rejeitar imagens");
+    }
+  };
+
+  // Save category image
+  const saveCategoryImage = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("category_id", categoryForm.category_id);
+      formData.append("category_name", categoryForm.category_name);
+      formData.append("icon", categoryForm.icon);
+      formData.append("description", categoryForm.description);
+      formData.append("order", categoryForm.order.toString());
+      
+      if (categoryImageFile) {
+        formData.append("image", categoryImageFile);
+      }
+      
+      if (editingCategory) {
+        await axios.put(`${API}/api/admin/category-images/${categoryForm.category_id}`, formData, {
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }
+        });
+      } else {
+        if (!categoryImageFile) {
+          toast.error("Por favor, selecione uma imagem");
+          return;
+        }
+        await axios.post(`${API}/api/admin/category-images`, formData, {
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }
+        });
+      }
+      
+      toast.success("Categoria salva com sucesso!");
+      fetchCategoryImages();
+      setShowCategoryModal(false);
+      setCategoryForm({ category_id: "", category_name: "", icon: "📦", description: "", order: 0 });
+      setCategoryImageFile(null);
+      setEditingCategory(null);
+    } catch (error) {
+      toast.error("Erro ao salvar categoria");
+    }
+  };
+
+  // Initialize production data
+  const initProductionData = async () => {
+    try {
+      const res = await axios.post(`${API}/api/admin/init-production-data`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success(res.data.message);
+      fetchAllData();
+    } catch (error) {
+      toast.error("Erro ao inicializar dados");
     }
   };
 
