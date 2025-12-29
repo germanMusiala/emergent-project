@@ -538,43 +538,66 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
           </div>
           
           {myCampaigns.length === 0 ? (
-            <Card className="p-12 text-center">
-              <p className="text-slate-500">Nenhuma campanha criada ainda</p>
+            <Card className="p-12 text-center bg-white/5 border-white/10">
+              <p className="text-white/50">Nenhuma campanha criada ainda</p>
+              <p className="text-white/30 text-sm mt-2">Escolha uma zona acima para criar sua primeira campanha</p>
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              {myCampaigns.map((campaign) => (
-                <Card key={campaign.id} className="p-6">
+              {myCampaigns.map((campaign) => {
+                const zone = adZones.find(z => z.id === campaign.zone_id);
+                return (
+                <Card key={campaign.id} className="p-5 bg-white border-l-4" style={{ borderLeftColor: zone?.marketplace === 'car' ? '#8b5cf6' : '#3b82f6' }}>
                   <div className="flex justify-between items-start gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-bold">
-                          {adZones.find(z => z.id === campaign.zone_id)?.zone_name || 'Zona'}
+                        <span className="text-lg">{zone?.marketplace === 'car' ? '🚗' : '🔧'}</span>
+                        <h3 className="text-base font-bold text-slate-800">
+                          {zone?.zone_name || 'Zona'}
                         </h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(campaign.status)}`}>
                           {getStatusText(campaign.status)}
                         </span>
                       </div>
                       
-                      <div className="text-sm text-slate-600 space-y-1">
-                        <p><strong>Duração:</strong> {campaign.duration_days} dias</p>
-                        <p><strong>Valor:</strong> {campaign.amount_paid} Kzs</p>
-                        <p><strong>Referência:</strong> {campaign.payment_reference}</p>
-                        {campaign.start_date && (
-                          <p><strong>Início:</strong> {new Date(campaign.start_date).toLocaleDateString('pt-PT')}</p>
-                        )}
-                        {campaign.end_date && (
-                          <p><strong>Fim:</strong> {new Date(campaign.end_date).toLocaleDateString('pt-PT')}</p>
-                        )}
-                        {campaign.rejection_reason && (
-                          <p className="text-red-600"><strong>Razão rejeição:</strong> {campaign.rejection_reason}</p>
-                        )}
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-slate-600 mt-3">
+                        <div className="p-2 bg-slate-50 rounded">
+                          <p className="text-xs text-slate-400">Duração</p>
+                          <p className="font-semibold">{campaign.duration_days} dias</p>
+                        </div>
+                        <div className="p-2 bg-slate-50 rounded">
+                          <p className="text-xs text-slate-400">Valor</p>
+                          <p className="font-semibold">{campaign.amount_paid?.toLocaleString()} Kzs</p>
+                        </div>
+                        <div className="p-2 bg-slate-50 rounded">
+                          <p className="text-xs text-slate-400">Referência</p>
+                          <p className="font-semibold text-xs">{campaign.payment_reference}</p>
+                        </div>
+                        <div className="p-2 bg-slate-50 rounded">
+                          <p className="text-xs text-slate-400">Marketplace</p>
+                          <p className="font-semibold">{zone?.marketplace === 'car' ? 'Carros' : 'Peças'}</p>
+                        </div>
                       </div>
 
+                      {(campaign.start_date || campaign.end_date) && (
+                        <div className="flex gap-4 mt-3 text-sm">
+                          {campaign.start_date && (
+                            <p><span className="text-slate-400">Início:</span> <strong>{new Date(campaign.start_date).toLocaleDateString('pt-PT')}</strong></p>
+                          )}
+                          {campaign.end_date && (
+                            <p><span className="text-slate-400">Fim:</span> <strong>{new Date(campaign.end_date).toLocaleDateString('pt-PT')}</strong></p>
+                          )}
+                        </div>
+                      )}
+
+                      {campaign.rejection_reason && (
+                        <p className="text-red-600 text-sm mt-2"><strong>Razão rejeição:</strong> {campaign.rejection_reason}</p>
+                      )}
+
                       {/* Analytics Section */}
-                      {campaign.status === 'aprovado' && campaignAnalytics[campaign.id] && (
-                        <div className="mt-3 p-3 bg-slate-50 rounded-lg">
-                          <h4 className="font-semibold text-sm mb-2 text-slate-800">📊 Estatísticas</h4>
+                      {(campaign.status === 'aprovado' || campaign.status === 'ativo') && campaignAnalytics[campaign.id] && (
+                        <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
+                          <h4 className="font-semibold text-sm mb-2 text-slate-800">📊 Estatísticas em Tempo Real</h4>
                           <div className="grid grid-cols-3 gap-3 text-center">
                             <div>
                               <div className="text-2xl font-bold text-blue-600">
