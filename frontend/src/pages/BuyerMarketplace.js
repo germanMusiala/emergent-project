@@ -153,6 +153,31 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Animation states
   const [isVisible, setIsVisible] = useState(false);
   const heroRef = useRef(null);
+  
+  // Timed Banner Ad visibility (shows every 2 minutes for 30 seconds)
+  const [showHeroBannerAd, setShowHeroBannerAd] = useState(false);
+
+  // Timed Banner Ad effect - shows every 2 minutes
+  useEffect(() => {
+    // Show ad after initial 10 second delay
+    const initialDelay = setTimeout(() => {
+      setShowHeroBannerAd(true);
+    }, 10000);
+
+    // Set up interval to show/hide ad every 2 minutes
+    const adInterval = setInterval(() => {
+      setShowHeroBannerAd(true);
+      // Hide after 30 seconds
+      setTimeout(() => {
+        setShowHeroBannerAd(false);
+      }, 30000);
+    }, 120000); // 2 minutes
+
+    return () => {
+      clearTimeout(initialDelay);
+      clearInterval(adInterval);
+    };
+  }, []);
 
   useEffect(() => {
     setIsVisible(true);
