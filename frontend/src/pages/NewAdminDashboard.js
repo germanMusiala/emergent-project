@@ -87,6 +87,31 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   });
   const [drawnCoordinates, setDrawnCoordinates] = useState(null);
   
+  // Image Approval State
+  const [pendingImages, setPendingImages] = useState([]);
+  const [showImageApprovalModal, setShowImageApprovalModal] = useState(false);
+  const [selectedApproval, setSelectedApproval] = useState(null);
+  const [imageRejectionReason, setImageRejectionReason] = useState("");
+  
+  // Category Images State
+  const [categoryImages, setCategoryImages] = useState([]);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [categoryForm, setCategoryForm] = useState({
+    category_id: "",
+    category_name: "",
+    icon: "📦",
+    description: "",
+    order: 0
+  });
+  const [categoryImageFile, setCategoryImageFile] = useState(null);
+  
+  // Production Stats
+  const [productionStats, setProductionStats] = useState(null);
+  
+  // Dealers State  
+  const [pendingDealers, setPendingDealers] = useState([]);
+  
   // Session timeout check
   useEffect(() => {
     const checkSession = () => {
