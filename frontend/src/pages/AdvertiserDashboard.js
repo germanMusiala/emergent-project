@@ -659,7 +659,7 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
                     </div>
                   </div>
                 </Card>
-              ))}
+              )})}
             </div>
           )}
         </section>
