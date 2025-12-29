@@ -1299,14 +1299,18 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         token={token}
       />
 
-      {/* Live 3D Stage - Persistent car visualization */}
+      {/* Cinematic 3D Stage - Persistent car visualization */}
       {show3DStage && (
-        <Live3DStage
-          selectedBrand={selectedBrand || "Selecione Marca"}
+        <Cinematic3DStage
+          selectedBrand={selectedBrand || "Toyota"}
           selectedModel={selectedModel || "Selecione Modelo"}
           selectedCategory={selectedCategory}
           vehicleType={vehicleType}
           onClose={() => setShow3DStage(false)}
+          onCategorySelect={(cat) => {
+            setSelectedCategory(cat);
+            toast.success(`Categoria: ${cat}`);
+          }}
         />
       )}
 
