@@ -4568,6 +4568,483 @@ async def upload_multiple_ad_images(
 
 app.include_router(api_router)
 
+# ============================================================
+# PRODUCTION-READY API ROUTES
+# ============================================================
+
+# 3D Coordinate Mapping API
+class Car3DCoordinates(BaseModel):
+    category: str
+    x: float
+    y: float
+    z: float = 0
+    rotateY: float = 0
+    scale: float = 1.0
+    hotspotSize: int = 50
+    label: str
+
+class BrandAsset(BaseModel):
+    brand: str
+    images: dict
+    color: str
+    accent: str
+    tagline: str
+
+class CategoryImage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    category_id: str
+    category_name: str
+    image_url: str
+    icon: str = "📦"
+    description: str = ""
+    order: int = 0
+    is_active: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ImageApprovalRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    part_id: str
+    store_owner_id: str
+    store_owner_name: str
+    images: List[str]
+    status: str = "pending"  # pending, approved, rejected
+    rejection_reason: Optional[str] = None
+    reviewed_by: Optional[str] = None
+    reviewed_at: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+# --- 3D COORDINATE MAPPING ROUTES ---
+
+@api_router.get("/3d-coordinates")
+async def get_3d_coordinates():
+    """Get all 3D coordinate mappings for car components"""
+    coordinates = {
+        "Motor": {"x": 18, "y": 35, "z": 0, "rotateY": -15, "scale": 1.3, "hotspotSize": 60, "label": "Motor"},
+        "Travagem": {"x": 80, "y": 72, "z": 10, "rotateY": 15, "scale": 1.2, "hotspotSize": 50, "label": "Travões"},
+        "Suspensao": {"x": 22, "y": 78, "z": 5, "rotateY": -10, "scale": 1.15, "hotspotSize": 55, "label": "Suspensão"},
+        "Eletrico": {"x": 45, "y": 28, "z": 0, "rotateY": 0, "scale": 1.1, "hotspotSize": 45, "label": "Elétrico"},
+        "Arrefecimento": {"x": 25, "y": 42, "z": 0, "rotateY": -12, "scale": 1.2, "hotspotSize": 50, "label": "Arrefecimento"},
+        "Carrocaria": {"x": 50, "y": 50, "z": 0, "rotateY": 0, "scale": 0.95, "hotspotSize": 80, "label": "Carroçaria"},
+        "Interior": {"x": 50, "y": 45, "z": 0, "rotateY": 5, "scale": 1.05, "hotspotSize": 60, "label": "Interior"},
+        "Rodas": {"x": 75, "y": 80, "z": 8, "rotateY": 10, "scale": 1.2, "hotspotSize": 55, "label": "Rodas"},
+        "Escape": {"x": 85, "y": 58, "z": 5, "rotateY": 20, "scale": 1.1, "hotspotSize": 45, "label": "Escape"},
+        "AC": {"x": 35, "y": 38, "z": 0, "rotateY": -8, "scale": 1.1, "hotspotSize": 40, "label": "AC"},
+        "Filtros": {"x": 28, "y": 32, "z": 0, "rotateY": -10, "scale": 1.1, "hotspotSize": 35, "label": "Filtros"},
+        "Transmissao": {"x": 50, "y": 65, "z": 0, "rotateY": 0, "scale": 1.15, "hotspotSize": 50, "label": "Transmissão"}
+    }
+    return coordinates
+
+@api_router.get("/brand-assets")
+async def get_brand_assets():
+    """Get 3D assets configuration for all car brands"""
+    # Fetch custom assets from database or return defaults
+    custom_assets = await db.brand_assets.find({}, {"_id": 0}).to_list(100)
+    
+    default_assets = {
+        "Toyota": {"color": "from-red-600 to-red-800", "accent": "#EB0A1E", "tagline": "Let's Go Places"},
+        "Honda": {"color": "from-gray-700 to-gray-900", "accent": "#CC0000", "tagline": "The Power of Dreams"},
+        "BMW": {"color": "from-blue-600 to-blue-900", "accent": "#0066B1", "tagline": "The Ultimate Driving Machine"},
+        "Mercedes-Benz": {"color": "from-gray-800 to-black", "accent": "#00ADEF", "tagline": "The Best or Nothing"},
+        "Audi": {"color": "from-gray-700 to-gray-900", "accent": "#BB0A30", "tagline": "Vorsprung durch Technik"},
+        "Volkswagen": {"color": "from-blue-700 to-blue-900", "accent": "#001E50", "tagline": "Das Auto"},
+        "Ford": {"color": "from-blue-600 to-blue-800", "accent": "#003478", "tagline": "Built Ford Tough"},
+        "Nissan": {"color": "from-red-600 to-red-800", "accent": "#C3002F", "tagline": "Innovation that Excites"},
+        "Hyundai": {"color": "from-blue-500 to-blue-700", "accent": "#002C5F", "tagline": "New Thinking. New Possibilities."},
+        "Kia": {"color": "from-red-500 to-red-700", "accent": "#05141F", "tagline": "Movement that Inspires"},
+        "Volvo Trucks": {"color": "from-blue-800 to-blue-950", "accent": "#003057", "tagline": "Driving Progress"},
+        "Scania": {"color": "from-red-700 to-red-900", "accent": "#D6001C", "tagline": "King of the Road"},
+        "MAN": {"color": "from-yellow-600 to-yellow-800", "accent": "#E40521", "tagline": "Efficiency Wins"},
+        "Iveco": {"color": "from-blue-600 to-blue-800", "accent": "#00529B", "tagline": "The New Daily"}
+    }
+    
+    # Merge custom assets with defaults
+    for asset in custom_assets:
+        default_assets[asset["brand"]] = asset
+    
+    return default_assets
+
+# --- CATEGORY IMAGE MANAGEMENT ROUTES (ADMIN) ---
+
+@api_router.get("/admin/category-images")
+async def get_category_images(current_user: dict = Depends(get_current_admin)):
+    """Get all category images for management"""
+    categories = await db.category_images.find({}, {"_id": 0}).to_list(100)
+    return categories
+
+@api_router.post("/admin/category-images")
+async def create_category_image(
+    category_id: str = Form(...),
+    category_name: str = Form(...),
+    icon: str = Form("📦"),
+    description: str = Form(""),
+    order: int = Form(0),
+    image: UploadFile = File(...),
+    current_user: dict = Depends(get_current_admin)
+):
+    """Create or update category image"""
+    content = await image.read()
+    base64_image = base64.b64encode(content).decode('utf-8')
+    mime_type = image.content_type or "image/jpeg"
+    image_url = f"data:{mime_type};base64,{base64_image}"
+    
+    category_image = {
+        "id": str(uuid.uuid4()),
+        "category_id": category_id,
+        "category_name": category_name,
+        "image_url": image_url,
+        "icon": icon,
+        "description": description,
+        "order": order,
+        "is_active": True,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Upsert - update if exists, insert if not
+    await db.category_images.update_one(
+        {"category_id": category_id},
+        {"$set": category_image},
+        upsert=True
+    )
+    
+    return {"message": "Imagem da categoria atualizada com sucesso", "category": category_image}
+
+@api_router.put("/admin/category-images/{category_id}")
+async def update_category_image(
+    category_id: str,
+    category_name: Optional[str] = Form(None),
+    icon: Optional[str] = Form(None),
+    description: Optional[str] = Form(None),
+    order: Optional[int] = Form(None),
+    is_active: Optional[bool] = Form(None),
+    image: Optional[UploadFile] = File(None),
+    current_user: dict = Depends(get_current_admin)
+):
+    """Update category image"""
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    
+    if category_name is not None:
+        update_data["category_name"] = category_name
+    if icon is not None:
+        update_data["icon"] = icon
+    if description is not None:
+        update_data["description"] = description
+    if order is not None:
+        update_data["order"] = order
+    if is_active is not None:
+        update_data["is_active"] = is_active
+    
+    if image:
+        content = await image.read()
+        base64_image = base64.b64encode(content).decode('utf-8')
+        mime_type = image.content_type or "image/jpeg"
+        update_data["image_url"] = f"data:{mime_type};base64,{base64_image}"
+    
+    result = await db.category_images.update_one(
+        {"category_id": category_id},
+        {"$set": update_data}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    
+    return {"message": "Categoria atualizada com sucesso"}
+
+@api_router.delete("/admin/category-images/{category_id}")
+async def delete_category_image(category_id: str, current_user: dict = Depends(get_current_admin)):
+    """Delete category image"""
+    result = await db.category_images.delete_one({"category_id": category_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    return {"message": "Categoria removida com sucesso"}
+
+@api_router.get("/public/category-images")
+async def get_public_category_images():
+    """Get active category images for buyer marketplace"""
+    categories = await db.category_images.find(
+        {"is_active": True}, 
+        {"_id": 0}
+    ).sort("order", 1).to_list(100)
+    return categories
+
+# --- IMAGE APPROVAL WORKFLOW ROUTES ---
+
+@api_router.get("/admin/pending-images")
+async def get_pending_images(current_user: dict = Depends(get_current_admin)):
+    """Get all pending image approval requests"""
+    pending = await db.image_approvals.find(
+        {"status": "pending"},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    # Enrich with part details
+    for item in pending:
+        part = await db.parts.find_one({"id": item["part_id"]}, {"_id": 0})
+        if part:
+            item["part_details"] = {
+                "title": part.get("title"),
+                "car_brand": part.get("car_brand"),
+                "car_model": part.get("car_model"),
+                "category": part.get("category"),
+                "price": part.get("price")
+            }
+    
+    return pending
+
+@api_router.get("/admin/image-approvals")
+async def get_all_image_approvals(
+    status: Optional[str] = None,
+    current_user: dict = Depends(get_current_admin)
+):
+    """Get all image approval requests with optional status filter"""
+    query = {}
+    if status:
+        query["status"] = status
+    
+    approvals = await db.image_approvals.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return approvals
+
+@api_router.post("/admin/approve-images/{approval_id}")
+async def approve_images(approval_id: str, current_user: dict = Depends(get_current_admin)):
+    """Approve merchant image upload"""
+    approval = await db.image_approvals.find_one({"id": approval_id})
+    if not approval:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    # Update approval status
+    await db.image_approvals.update_one(
+        {"id": approval_id},
+        {
+            "$set": {
+                "status": "approved",
+                "reviewed_by": current_user.get("email"),
+                "reviewed_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    # Update part with approved images
+    await db.parts.update_one(
+        {"id": approval["part_id"]},
+        {
+            "$set": {
+                "images": approval["images"],
+                "images_approved": True,
+                "images_approved_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    return {"message": "Imagens aprovadas com sucesso"}
+
+@api_router.post("/admin/reject-images/{approval_id}")
+async def reject_images(
+    approval_id: str,
+    rejection_reason: str = Form(...),
+    current_user: dict = Depends(get_current_admin)
+):
+    """Reject merchant image upload"""
+    approval = await db.image_approvals.find_one({"id": approval_id})
+    if not approval:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    
+    await db.image_approvals.update_one(
+        {"id": approval_id},
+        {
+            "$set": {
+                "status": "rejected",
+                "rejection_reason": rejection_reason,
+                "reviewed_by": current_user.get("email"),
+                "reviewed_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    # Notify store owner (would send email/notification in production)
+    
+    return {"message": "Imagens rejeitadas", "reason": rejection_reason}
+
+# --- STORE OWNER IMAGE UPLOAD WITH APPROVAL ---
+
+@api_router.post("/store-owner/parts-with-approval")
+async def create_part_with_approval(
+    car_brand: str = Form(...),
+    car_model: str = Form(...),
+    part_type: str = Form(...),
+    category: str = Form(...),
+    title: str = Form(...),
+    description: str = Form(""),
+    price: float = Form(...),
+    quality: str = Form("Primeira Linha"),
+    images: List[UploadFile] = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """Create part listing with images pending approval"""
+    if current_user["role"] != "store_owner":
+        raise HTTPException(status_code=403, detail="Only store owners can add parts")
+    
+    if len(images) < 3:
+        raise HTTPException(status_code=400, detail="Mínimo 3 imagens obrigatórias")
+    
+    # Process images
+    image_urls = []
+    for img in images:
+        content = await img.read()
+        base64_image = base64.b64encode(content).decode('utf-8')
+        mime_type = img.content_type or "image/jpeg"
+        image_urls.append(f"data:{mime_type};base64,{base64_image}")
+    
+    # Create part with images pending
+    part_id = str(uuid.uuid4())
+    part = {
+        "id": part_id,
+        "store_owner_id": current_user["id"],
+        "store_owner_name": current_user["name"],
+        "car_brand": car_brand,
+        "car_model": car_model,
+        "part_type": part_type,
+        "category": category,
+        "title": title,
+        "name": title,
+        "description": description,
+        "price": price,
+        "quality": quality,
+        "images": [],  # Images pending approval
+        "images_pending": image_urls,
+        "images_approved": False,
+        "status": "pending_images",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.parts.insert_one(part)
+    
+    # Create image approval request
+    approval_request = {
+        "id": str(uuid.uuid4()),
+        "part_id": part_id,
+        "store_owner_id": current_user["id"],
+        "store_owner_name": current_user["name"],
+        "images": image_urls,
+        "status": "pending",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.image_approvals.insert_one(approval_request)
+    
+    return {
+        "message": "Peça criada com sucesso. Imagens aguardando aprovação.",
+        "part_id": part_id,
+        "approval_id": approval_request["id"]
+    }
+
+# --- PRODUCTION STATS AND MONITORING ---
+
+@api_router.get("/admin/production-stats")
+async def get_production_stats(current_user: dict = Depends(get_current_admin)):
+    """Get production-ready statistics for the platform"""
+    stats = {
+        "users": {
+            "total": await db.users.count_documents({}),
+            "buyers": await db.users.count_documents({"role": "buyer"}),
+            "store_owners": await db.users.count_documents({"role": "store_owner"}),
+            "admins": await db.admin_users.count_documents({})
+        },
+        "parts": {
+            "total": await db.parts.count_documents({}),
+            "pending_images": await db.parts.count_documents({"images_approved": False}),
+            "active": await db.parts.count_documents({"status": "active"})
+        },
+        "orders": {
+            "total": await db.orders.count_documents({}),
+            "pending": await db.orders.count_documents({"status": "pending"}),
+            "completed": await db.orders.count_documents({"status": "completed"})
+        },
+        "ads": {
+            "total_zones": await db.ad_zones.count_documents({}),
+            "active_campaigns": await db.ad_campaigns.count_documents({"status": "aprovado"}),
+            "pending_approval": await db.ad_campaigns.count_documents({"status": "pendente"})
+        },
+        "image_approvals": {
+            "pending": await db.image_approvals.count_documents({"status": "pending"}),
+            "approved": await db.image_approvals.count_documents({"status": "approved"}),
+            "rejected": await db.image_approvals.count_documents({"status": "rejected"})
+        },
+        "dealers": {
+            "total": await db.car_dealers.count_documents({}),
+            "verified": await db.car_dealers.count_documents({"verification_status": "verified"}),
+            "pending": await db.car_dealers.count_documents({"verification_status": "pending"})
+        },
+        "cars": {
+            "total": await db.cars.count_documents({}),
+            "active": await db.cars.count_documents({"status": "active"})
+        },
+        "advertisers": {
+            "total": await db.advertisers.count_documents({})
+        },
+        "platform_health": {
+            "status": "operational",
+            "last_checked": datetime.now(timezone.utc).isoformat()
+        }
+    }
+    return stats
+
+# --- INITIALIZE PRODUCTION DATA ---
+
+@api_router.post("/admin/init-production-data")
+async def initialize_production_data(current_user: dict = Depends(get_current_admin)):
+    """Initialize all production-ready data"""
+    results = {}
+    
+    # Initialize default category images
+    default_categories = [
+        {"category_id": "Motor", "category_name": "Motor e Transmissão", "icon": "⚙️", "order": 1},
+        {"category_id": "Travagem", "category_name": "Sistema de Travagem", "icon": "🔴", "order": 2},
+        {"category_id": "Suspensao", "category_name": "Suspensão e Direção", "icon": "🔧", "order": 3},
+        {"category_id": "Eletrico", "category_name": "Sistema Elétrico", "icon": "⚡", "order": 4},
+        {"category_id": "Arrefecimento", "category_name": "Arrefecimento", "icon": "❄️", "order": 5},
+        {"category_id": "Carrocaria", "category_name": "Carroçaria", "icon": "🚗", "order": 6},
+        {"category_id": "Interior", "category_name": "Interior", "icon": "🪑", "order": 7},
+        {"category_id": "Rodas", "category_name": "Rodas e Pneus", "icon": "🛞", "order": 8},
+        {"category_id": "Escape", "category_name": "Sistema de Escape", "icon": "💨", "order": 9},
+        {"category_id": "AC", "category_name": "Ar Condicionado", "icon": "🌡️", "order": 10},
+        {"category_id": "Filtros", "category_name": "Filtros e Óleos", "icon": "🛢️", "order": 11}
+    ]
+    
+    cat_count = 0
+    for cat in default_categories:
+        existing = await db.category_images.find_one({"category_id": cat["category_id"]})
+        if not existing:
+            cat["id"] = str(uuid.uuid4())
+            cat["image_url"] = ""
+            cat["description"] = f"Peças de {cat['category_name']}"
+            cat["is_active"] = True
+            cat["created_at"] = datetime.now(timezone.utc).isoformat()
+            cat["updated_at"] = datetime.now(timezone.utc).isoformat()
+            await db.category_images.insert_one(cat)
+            cat_count += 1
+    
+    results["categories_created"] = cat_count
+    
+    # Ensure indexes exist
+    await db.parts.create_index([("car_brand", 1), ("car_model", 1)])
+    await db.parts.create_index([("category", 1)])
+    await db.parts.create_index([("store_owner_id", 1)])
+    await db.parts.create_index([("images_approved", 1)])
+    await db.image_approvals.create_index([("status", 1)])
+    await db.image_approvals.create_index([("store_owner_id", 1)])
+    await db.ad_campaigns.create_index([("status", 1)])
+    await db.ad_campaigns.create_index([("zone_id", 1)])
+    await db.users.create_index([("phone", 1)], unique=True)
+    await db.users.create_index([("role", 1)])
+    
+    results["indexes_created"] = True
+    results["message"] = "Dados de produção inicializados com sucesso"
+    
+    return results
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
