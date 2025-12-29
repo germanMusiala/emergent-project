@@ -10,6 +10,7 @@ import { API, translations } from "@/App";
 import BulkUploadModal from "@/components/BulkUploadModal";
 import PartRequestsModal from "@/components/PartRequestsModal";
 import FeaturedCarsCarousel from "@/components/FeaturedCarsCarousel";
+import ProvinceHeroBanner from "@/components/ProvinceHeroBanner";
 import AdDisplay, { BannerAd, SidebarAd, InlineAd, AdSlotsContainer } from "@/components/AdDisplay";
 
 // Real car parts images for categories
