@@ -2114,6 +2114,138 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           </button>
         </div>
       )}
+
+      {/* Image Rejection Modal */}
+      <Dialog open={showImageApprovalModal} onOpenChange={setShowImageApprovalModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Rejeitar Imagens</DialogTitle>
+          </DialogHeader>
+          
+          {selectedApproval && (
+            <div className="space-y-4">
+              {/* Preview Images */}
+              <div className="grid grid-cols-3 gap-2">
+                {selectedApproval.images?.map((img, idx) => (
+                  <img key={idx} src={img} alt={`Image ${idx + 1}`} className="w-full aspect-square object-cover rounded" />
+                ))}
+              </div>
+              
+              <div>
+                <p className="font-medium mb-1">Peça: {selectedApproval.part_details?.title}</p>
+                <p className="text-sm text-slate-500">Loja: {selectedApproval.store_owner_name}</p>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium mb-2">Motivo da Rejeição *</label>
+                <textarea
+                  value={imageRejectionReason}
+                  onChange={(e) => setImageRejectionReason(e.target.value)}
+                  placeholder="Descreva o motivo da rejeição (ex: baixa qualidade, imagem irrelevante, etc.)"
+                  className="w-full p-3 border rounded-lg resize-none h-24"
+                />
+              </div>
+              
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowImageApprovalModal(false)}>
+                  Cancelar
+                </Button>
+                <Button 
+                  onClick={() => rejectImages(selectedApproval.id)}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  Confirmar Rejeição
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Category Edit Modal */}
+      <Dialog open={showCategoryModal} onOpenChange={setShowCategoryModal}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editingCategory ? 'Editar Categoria' : 'Nova Categoria'}</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">ID da Categoria *</label>
+                <Input
+                  value={categoryForm.category_id}
+                  onChange={(e) => setCategoryForm({...categoryForm, category_id: e.target.value})}
+                  placeholder="ex: Motor"
+                  disabled={!!editingCategory}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Nome de Exibição *</label>
+                <Input
+                  value={categoryForm.category_name}
+                  onChange={(e) => setCategoryForm({...categoryForm, category_name: e.target.value})}
+                  placeholder="ex: Motor e Transmissão"
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Ícone</label>
+                <Input
+                  value={categoryForm.icon}
+                  onChange={(e) => setCategoryForm({...categoryForm, icon: e.target.value})}
+                  placeholder="ex: ⚙️"
+                />
+                <p className="text-xs text-slate-500 mt-1">Use um emoji</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Ordem</label>
+                <Input
+                  type="number"
+                  value={categoryForm.order}
+                  onChange={(e) => setCategoryForm({...categoryForm, order: parseInt(e.target.value) || 0})}
+                />
+              </div>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium mb-1">Descrição</label>
+              <Input
+                value={categoryForm.description}
+                onChange={(e) => setCategoryForm({...categoryForm, description: e.target.value})}
+                placeholder="Descrição da categoria"
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium mb-1">Imagem da Categoria</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setCategoryImageFile(e.target.files?.[0] || null)}
+                className="w-full p-2 border rounded-lg"
+              />
+              {editingCategory?.image_url && !categoryImageFile && (
+                <div className="mt-2">
+                  <p className="text-xs text-slate-500 mb-1">Imagem atual:</p>
+                  <img src={editingCategory.image_url} alt="Current" className="h-20 object-cover rounded" />
+                </div>
+              )}
+            </div>
+            
+            <div className="flex gap-2 justify-end pt-4">
+              <Button variant="outline" onClick={() => setShowCategoryModal(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={saveCategoryImage} className="bg-blue-600 hover:bg-blue-700">
+                {editingCategory ? 'Atualizar' : 'Criar'} Categoria
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
