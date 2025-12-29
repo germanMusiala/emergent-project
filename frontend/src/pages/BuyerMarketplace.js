@@ -1298,6 +1298,17 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         token={token}
       />
 
+      {/* Live 3D Stage - Persistent car visualization */}
+      {show3DStage && selectedBrand && (
+        <Live3DStage
+          selectedBrand={selectedBrand}
+          selectedModel={selectedModel || "Selecione"}
+          selectedCategory={selectedCategory}
+          vehicleType={vehicleType}
+          onClose={() => setShow3DStage(false)}
+        />
+      )}
+
       {/* Custom Styles */}
       <style jsx global>{`
         @keyframes fadeIn {
@@ -1306,6 +1317,20 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         }
         .animate-fadeIn {
           animation: fadeIn 0.5s ease-out forwards;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(255,255,255,0.05);
+          border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255,255,255,0.2);
+          border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(255,255,255,0.3);
         }
       `}</style>
     </div>
