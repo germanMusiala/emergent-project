@@ -87,7 +87,7 @@ const AdvertiserDashboard = ({ user, token, onLogout }) => {
 
   const openPurchase = (zone) => {
     setSelectedZone(zone);
-    setPurchaseForm({ duration_days: 7, ad_url: "" });
+    setPurchaseForm({ duration_days: 7, ad_url: "", budget: 0, target_regions: [], target_car_models: [] });
     setShowPurchaseModal(true);
   };
 
