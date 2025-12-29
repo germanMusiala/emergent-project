@@ -12,6 +12,7 @@ import PartRequestsModal from "@/components/PartRequestsModal";
 import FeaturedCarsCarousel from "@/components/FeaturedCarsCarousel";
 import ProvinceHeroBanner from "@/components/ProvinceHeroBanner";
 import AdDisplay, { BannerAd, SidebarAd, InlineAd, AdSlotsContainer } from "@/components/AdDisplay";
+import Live3DStage, { SearchablePartsList, ANGOLA_CAR_BRANDS, ALL_BRANDS, CAR_PARTS_LIST } from "@/components/Live3DStage";
 
 // Real car parts images for categories
 const CATEGORIES = [
