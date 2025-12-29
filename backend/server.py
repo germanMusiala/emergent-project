@@ -520,6 +520,23 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=401, detail="User not found")
     return user
 
+async def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Get current admin user from token"""
+    token = credentials.credentials
+    payload = decode_token(token)
+    
+    # Check admin_users collection first
+    admin = await db.admin_users.find_one({"id": payload["user_id"]}, {"_id": 0})
+    if admin:
+        return admin
+    
+    # Also check users collection for admin role
+    user = await db.users.find_one({"id": payload["user_id"], "role": "admin"}, {"_id": 0})
+    if user:
+        return user
+    
+    raise HTTPException(status_code=403, detail="Admin access required")
+
 def auto_adjust_image(image_data: str) -> str:
     """
     Automatically adjust and optimize uploaded images:
