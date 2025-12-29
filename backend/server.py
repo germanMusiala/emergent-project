@@ -182,6 +182,8 @@ class AdZone(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     zone_name: str  # e.g., "Zona 1 - Banner Principal"
     zone_position: str  # e.g., "homepage_top", "sidebar_1", etc.
+    marketplace: str = "buyer"  # buyer, car - which marketplace this zone belongs to
+    zone_type: str = "banner"  # banner, sidebar, inline - type of ad placement
     price_per_week: float  # Between 7000-8000 Kzs
     width: int = 300  # Width in pixels
     height: int = 250  # Height in pixels
