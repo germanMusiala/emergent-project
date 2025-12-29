@@ -1419,6 +1419,256 @@ async def initialize_admin():
     await db.admin_users.insert_one(admin)
     return {"message": "Admin user created successfully"}
 
+# Initialize predefined ad zones for both marketplaces
+@api_router.post("/admin/init-ad-zones")
+async def initialize_ad_zones():
+    """Initialize predefined ad zones for Buyer and Car Marketplaces"""
+    
+    # Check if zones already exist
+    existing_count = await db.ad_zones.count_documents({})
+    if existing_count > 0:
+        return {"message": f"Ad zones already initialized ({existing_count} zones exist)"}
+    
+    # Predefined zones matching marketplace positions
+    predefined_zones = [
+        # ========== BUYER MARKETPLACE ZONES ==========
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Banner Principal - Peças",
+            "zone_position": "main_hero_banner",
+            "marketplace": "buyer",
+            "zone_type": "banner",
+            "description": "Banner principal exibido abaixo do carrossel de carros em destaque. Alta visibilidade, primeiro contato do usuário.",
+            "width": 1200,
+            "height": 300,
+            "max_file_size_kb": 500,
+            "price_per_week": 8000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Anúncio Central - Categorias",
+            "zone_position": "buyer_marketplace_inline",
+            "marketplace": "buyer",
+            "zone_type": "inline",
+            "description": "Anúncio inline exibido entre as categorias de peças e a seção de peças em destaque.",
+            "width": 970,
+            "height": 250,
+            "max_file_size_kb": 400,
+            "price_per_week": 7000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Esquerda Superior - Peças",
+            "zone_position": "buyer_left_sidebar_1",
+            "marketplace": "buyer",
+            "zone_type": "sidebar",
+            "description": "Banner lateral esquerdo superior na seção de peças em destaque. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 5000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Esquerda Inferior - Peças",
+            "zone_position": "buyer_left_sidebar_2",
+            "marketplace": "buyer",
+            "zone_type": "sidebar",
+            "description": "Banner lateral esquerdo inferior na seção de peças em destaque. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 4500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Direita Superior - Peças",
+            "zone_position": "buyer_right_sidebar_1",
+            "marketplace": "buyer",
+            "zone_type": "sidebar",
+            "description": "Banner lateral direito superior na seção de peças em destaque. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 5000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Direita Inferior - Peças",
+            "zone_position": "buyer_right_sidebar_2",
+            "marketplace": "buyer",
+            "zone_type": "sidebar",
+            "description": "Banner lateral direito inferior na seção de peças em destaque. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 4500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Banner Inferior - Peças Destaque",
+            "zone_position": "buyer_featured_bottom",
+            "marketplace": "buyer",
+            "zone_type": "banner",
+            "description": "Banner horizontal exibido no final da seção de peças em destaque.",
+            "width": 970,
+            "height": 90,
+            "max_file_size_kb": 200,
+            "price_per_week": 5500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        
+        # ========== CAR MARKETPLACE ZONES ==========
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Banner Principal - Carros",
+            "zone_position": "car_marketplace_hero_banner",
+            "marketplace": "car",
+            "zone_type": "banner",
+            "description": "Banner principal exibido abaixo do slideshow de carros. Posição premium com máxima visibilidade.",
+            "width": 1200,
+            "height": 300,
+            "max_file_size_kb": 500,
+            "price_per_week": 9000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Anúncio Central - Tipos de Veículos",
+            "zone_position": "car_marketplace_inline",
+            "marketplace": "car",
+            "zone_type": "inline",
+            "description": "Anúncio inline exibido entre os tipos de veículos e os resultados da pesquisa.",
+            "width": 970,
+            "height": 250,
+            "max_file_size_kb": 400,
+            "price_per_week": 7500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Esquerda Superior - Carros",
+            "zone_position": "car_left_sidebar_1",
+            "marketplace": "car",
+            "zone_type": "sidebar",
+            "description": "Banner lateral esquerdo superior na listagem de carros. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 5500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Esquerda Inferior - Carros",
+            "zone_position": "car_left_sidebar_2",
+            "marketplace": "car",
+            "zone_type": "sidebar",
+            "description": "Banner lateral esquerdo inferior na listagem de carros. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 5000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Direita Superior - Carros",
+            "zone_position": "car_right_sidebar_1",
+            "marketplace": "car",
+            "zone_type": "sidebar",
+            "description": "Banner lateral direito superior na listagem de carros. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 5500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Direita Inferior - Carros",
+            "zone_position": "car_right_sidebar_2",
+            "marketplace": "car",
+            "zone_type": "sidebar",
+            "description": "Banner lateral direito inferior na listagem de carros. Visível em telas grandes.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 5000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Banner Inferior - Resultados Carros",
+            "zone_position": "car_results_bottom",
+            "marketplace": "car",
+            "zone_type": "banner",
+            "description": "Banner horizontal exibido no final da listagem de carros.",
+            "width": 970,
+            "height": 90,
+            "max_file_size_kb": 200,
+            "price_per_week": 6000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+    ]
+    
+    # Insert all zones
+    await db.ad_zones.insert_many(predefined_zones)
+    
+    return {
+        "message": f"Initialized {len(predefined_zones)} ad zones successfully",
+        "buyer_marketplace_zones": len([z for z in predefined_zones if z["marketplace"] == "buyer"]),
+        "car_marketplace_zones": len([z for z in predefined_zones if z["marketplace"] == "car"])
+    }
+
 # Helper function for super admin check
 async def get_super_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
     token = credentials.credentials
