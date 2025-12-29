@@ -683,34 +683,61 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
             {searchStep === 1 && (
               <div className="animate-fadeIn">
                 <h3 className="text-2xl font-bold text-center mb-2">Selecione a Marca</h3>
-                <p className="text-white/50 text-center mb-8">Escolha a marca do seu veículo</p>
+                <p className="text-white/50 text-center mb-4">Escolha a marca do seu veículo</p>
                 
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-4 max-h-96 overflow-y-auto pr-2">
-                  {CAR_BRANDS.map((brand) => (
+                {/* Brand Type Filter */}
+                <div className="flex flex-wrap justify-center gap-2 mb-6">
+                  {[
+                    { id: "all", label: "Todas", icon: "🚗" },
+                    { id: "passenger", label: "Passageiros", icon: "🚗" },
+                    { id: "truck", label: "Camiões", icon: "🚛" },
+                    { id: "commercial", label: "Comerciais/Vans", icon: "🚐" },
+                    { id: "pickup", label: "Pickups", icon: "🛻" },
+                  ].map((type) => (
+                    <button
+                      key={type.id}
+                      onClick={() => setBrandTypeFilter(type.id)}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                        brandTypeFilter === type.id
+                          ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
+                          : 'bg-white/10 text-white/70 hover:bg-white/20'
+                      }`}
+                    >
+                      {type.icon} {type.label}
+                    </button>
+                  ))}
+                </div>
+                
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
+                  {filteredBrands.map((brand) => (
                     <button
                       key={brand.name}
                       onClick={() => {
                         setSelectedBrand(brand.name);
+                        setVehicleType(brand.type === "truck" ? "truck" : brand.type === "commercial" ? "van" : brand.type === "pickup" ? "pickup" : "sedan");
                         setSearchStep(2);
+                        setShow3DStage(true);
                       }}
-                      className={`group p-4 rounded-xl border transition-all duration-300 hover:scale-105 ${
+                      className={`group p-3 rounded-xl border transition-all duration-300 hover:scale-105 ${
                         selectedBrand === brand.name
                           ? 'bg-gradient-to-br from-blue-500/20 to-purple-500/20 border-blue-500'
                           : 'bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10'
                       }`}
                     >
-                      <div className="aspect-video flex items-center justify-center mb-2 bg-white rounded-lg p-2">
-                        <img
-                          src={brand.logo}
-                          alt={brand.name}
-                          className="max-h-8 max-w-full object-contain"
-                          onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.innerHTML = `<span class="text-slate-800 font-bold">${brand.name}</span>`; }}
-                        />
+                      <div className="w-12 h-12 mx-auto mb-2 flex items-center justify-center bg-white/10 rounded-xl text-2xl">
+                        {brand.logo}
                       </div>
-                      <p className="text-white/80 text-sm font-medium text-center">{brand.name}</p>
+                      <p className="text-white/80 text-xs font-medium text-center truncate">{brand.name}</p>
+                      {brand.popular && (
+                        <span className="block text-center text-[10px] text-blue-400 mt-1">Popular</span>
+                      )}
                     </button>
                   ))}
                 </div>
+                
+                <p className="text-center text-white/40 text-sm mt-4">
+                  {filteredBrands.length} marcas disponíveis
+                </p>
               </div>
             )}
 
@@ -721,7 +748,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
                 <p className="text-white/50 text-center mb-8">Modelos disponíveis para {selectedBrand}</p>
                 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-2">
-                  {(CAR_MODELS[selectedBrand] || []).map((model) => (
+                  {(CAR_MODELS[selectedBrand] || CAR_MODELS["Outro"] || []).map((model) => (
                     <button
                       key={model}
                       onClick={() => {
