@@ -203,6 +203,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [selectedQuality, setSelectedQuality] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [showSearchResults, setShowSearchResults] = useState(false);
+  const [brandTypeFilter, setBrandTypeFilter] = useState("all"); // all, passenger, truck, commercial, pickup
+  
+  // Live 3D Stage
+  const [show3DStage, setShow3DStage] = useState(false);
+  const [vehicleType, setVehicleType] = useState("sedan");
   
   // Virtual Garage
   const [myGarage, setMyGarage] = useState([]);
@@ -222,6 +227,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Animation states
   const [isVisible, setIsVisible] = useState(false);
   const heroRef = useRef(null);
+  
+  // Filter brands by type
+  const filteredBrands = brandTypeFilter === "all" 
+    ? CAR_BRANDS 
+    : CAR_BRANDS.filter(b => b.type === brandTypeFilter);
   
   // Timed Banner Ad visibility (shows every 2 minutes for 30 seconds)
   const [showHeroBannerAd, setShowHeroBannerAd] = useState(false);
