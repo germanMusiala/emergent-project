@@ -390,13 +390,16 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </header>
 
-      {/* Featured Cars Carousel */}
-      <FeaturedCarsCarousel />
+      {/* Province Hero Banner - 18 Provinces of Angola */}
+      <ProvinceHeroBanner onSearch={() => setSearchStep(1)} />
 
       {/* Main Hero Banner Ad */}
       <div className="max-w-7xl mx-auto px-4 py-4">
         <BannerAd position="main_hero_banner" className="rounded-2xl overflow-hidden" />
       </div>
+
+      {/* Featured Cars Carousel */}
+      <FeaturedCarsCarousel />
 
       {/* Hero Section */}
       <section 
