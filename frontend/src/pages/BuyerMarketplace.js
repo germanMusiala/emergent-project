@@ -205,8 +205,8 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [brandTypeFilter, setBrandTypeFilter] = useState("all"); // all, passenger, truck, commercial, pickup
   
-  // Live 3D Stage
-  const [show3DStage, setShow3DStage] = useState(false);
+  // Live 3D Stage - show by default
+  const [show3DStage, setShow3DStage] = useState(true);
   const [vehicleType, setVehicleType] = useState("sedan");
   
   // Virtual Garage
