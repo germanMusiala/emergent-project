@@ -5060,6 +5060,9 @@ async def initialize_production_data(current_user: dict = Depends(get_current_ad
     
     return results
 
+# Include all routes
+app.include_router(api_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
