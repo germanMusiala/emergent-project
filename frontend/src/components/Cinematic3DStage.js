@@ -473,5 +473,5 @@ const Cinematic3DStage = ({
   );
 };
 
-export { CAR_BRAND_3D_ASSETS, CAR_3D_COORDINATES };
+export { CAR_BRAND_3D_ASSETS };
 export default Cinematic3DStage;
