@@ -820,12 +820,324 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-8">
-            <TabsTrigger value="anuncios">📢 Gestão de Anúncios</TabsTrigger>
-            <TabsTrigger value="tema">🎨 Editor de Tema</TabsTrigger>
-            <TabsTrigger value="conteudo">📝 Controle de Conteúdo</TabsTrigger>
-            <TabsTrigger value="entregas">🚚 Zonas de Entrega</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-6 mb-8">
+            <TabsTrigger value="dashboard">📊 Dashboard</TabsTrigger>
+            <TabsTrigger value="anuncios">📢 Anúncios</TabsTrigger>
+            <TabsTrigger value="imagens">🖼️ Imagens</TabsTrigger>
+            <TabsTrigger value="categorias">📁 Categorias</TabsTrigger>
+            <TabsTrigger value="tema">🎨 Tema</TabsTrigger>
+            <TabsTrigger value="entregas">🚚 Entregas</TabsTrigger>
           </TabsList>
+
+          {/* 📊 PRODUCTION DASHBOARD */}
+          <TabsContent value="dashboard">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                  Painel de Produção
+                </h2>
+                <Button onClick={initProductionData} variant="outline">
+                  🔧 Inicializar Dados
+                </Button>
+              </div>
+
+              {productionStats && (
+                <>
+                  {/* Quick Stats Grid */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <Card className={`p-4 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      <p className="text-sm text-slate-500">Total Usuários</p>
+                      <p className="text-3xl font-bold text-blue-600">{productionStats.users?.total || 0}</p>
+                      <p className="text-xs text-slate-400">{productionStats.users?.buyers || 0} compradores</p>
+                    </Card>
+                    <Card className={`p-4 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      <p className="text-sm text-slate-500">Lojas</p>
+                      <p className="text-3xl font-bold text-green-600">{productionStats.users?.store_owners || 0}</p>
+                      <p className="text-xs text-slate-400">lojistas ativos</p>
+                    </Card>
+                    <Card className={`p-4 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      <p className="text-sm text-slate-500">Peças</p>
+                      <p className="text-3xl font-bold text-purple-600">{productionStats.parts?.total || 0}</p>
+                      <p className="text-xs text-slate-400">{productionStats.parts?.active || 0} ativas</p>
+                    </Card>
+                    <Card className={`p-4 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      <p className="text-sm text-slate-500">Pedidos</p>
+                      <p className="text-3xl font-bold text-amber-600">{productionStats.orders?.total || 0}</p>
+                      <p className="text-xs text-slate-400">{productionStats.orders?.pending || 0} pendentes</p>
+                    </Card>
+                    <Card className={`p-4 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      <p className="text-sm text-slate-500">Campanhas</p>
+                      <p className="text-3xl font-bold text-red-600">{productionStats.ads?.active_campaigns || 0}</p>
+                      <p className="text-xs text-slate-400">{productionStats.ads?.pending_approval || 0} pendentes</p>
+                    </Card>
+                    <Card className={`p-4 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      <p className="text-sm text-slate-500">Carros</p>
+                      <p className="text-3xl font-bold text-cyan-600">{productionStats.cars?.total || 0}</p>
+                      <p className="text-xs text-slate-400">{productionStats.dealers?.verified || 0} dealers</p>
+                    </Card>
+                  </div>
+
+                  {/* Pending Actions */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <Card className={`p-6 ${darkMode ? 'bg-slate-800' : 'bg-white'} border-l-4 border-l-amber-500`}>
+                      <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
+                        🖼️ Imagens Pendentes
+                        {productionStats.image_approvals?.pending > 0 && (
+                          <span className="px-2 py-0.5 bg-amber-500 text-white rounded-full text-xs">
+                            {productionStats.image_approvals.pending}
+                          </span>
+                        )}
+                      </h3>
+                      <p className="text-4xl font-bold text-amber-600">{productionStats.image_approvals?.pending || 0}</p>
+                      <p className="text-sm text-slate-500 mt-2">
+                        {productionStats.image_approvals?.approved || 0} aprovadas • {productionStats.image_approvals?.rejected || 0} rejeitadas
+                      </p>
+                      <Button 
+                        onClick={() => setActiveTab("imagens")} 
+                        className="mt-4 w-full"
+                        variant={productionStats.image_approvals?.pending > 0 ? "default" : "outline"}
+                      >
+                        Ver Pendentes →
+                      </Button>
+                    </Card>
+
+                    <Card className={`p-6 ${darkMode ? 'bg-slate-800' : 'bg-white'} border-l-4 border-l-blue-500`}>
+                      <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
+                        📢 Anúncios Pendentes
+                        {productionStats.ads?.pending_approval > 0 && (
+                          <span className="px-2 py-0.5 bg-blue-500 text-white rounded-full text-xs">
+                            {productionStats.ads.pending_approval}
+                          </span>
+                        )}
+                      </h3>
+                      <p className="text-4xl font-bold text-blue-600">{productionStats.ads?.pending_approval || 0}</p>
+                      <p className="text-sm text-slate-500 mt-2">
+                        {productionStats.ads?.active_campaigns || 0} campanhas ativas
+                      </p>
+                      <Button 
+                        onClick={() => setActiveTab("anuncios")} 
+                        className="mt-4 w-full"
+                        variant={productionStats.ads?.pending_approval > 0 ? "default" : "outline"}
+                      >
+                        Ver Anúncios →
+                      </Button>
+                    </Card>
+
+                    <Card className={`p-6 ${darkMode ? 'bg-slate-800' : 'bg-white'} border-l-4 border-l-green-500`}>
+                      <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
+                        🚗 Dealers Pendentes
+                        {productionStats.dealers?.pending > 0 && (
+                          <span className="px-2 py-0.5 bg-green-500 text-white rounded-full text-xs">
+                            {productionStats.dealers.pending}
+                          </span>
+                        )}
+                      </h3>
+                      <p className="text-4xl font-bold text-green-600">{productionStats.dealers?.pending || 0}</p>
+                      <p className="text-sm text-slate-500 mt-2">
+                        {productionStats.dealers?.verified || 0} verificados
+                      </p>
+                      <Button className="mt-4 w-full" variant="outline">
+                        Ver Dealers →
+                      </Button>
+                    </Card>
+                  </div>
+
+                  {/* Platform Status */}
+                  <Card className={`p-6 ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                    <h3 className="font-bold text-lg mb-4">🟢 Status da Plataforma</h3>
+                    <div className="flex items-center gap-4">
+                      <div className="w-4 h-4 rounded-full bg-green-500 animate-pulse"></div>
+                      <span className="font-medium text-green-600">Operacional</span>
+                      <span className="text-slate-500">•</span>
+                      <span className="text-slate-500 text-sm">
+                        Última verificação: {new Date(productionStats.platform_health?.last_checked).toLocaleString('pt-PT')}
+                      </span>
+                    </div>
+                  </Card>
+                </>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* 🖼️ IMAGE APPROVAL WORKFLOW */}
+          <TabsContent value="imagens">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                  Aprovação de Imagens
+                </h2>
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-500">{pendingImages.length} pendentes</span>
+                  <Button onClick={fetchPendingImages} variant="outline" size="sm">
+                    🔄 Atualizar
+                  </Button>
+                </div>
+              </div>
+
+              {pendingImages.length === 0 ? (
+                <Card className={`p-12 text-center ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                  <p className="text-5xl mb-4">✅</p>
+                  <p className="text-lg font-medium">Nenhuma imagem pendente de aprovação</p>
+                  <p className="text-slate-500">Todas as imagens foram revisadas</p>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {pendingImages.map((approval) => (
+                    <Card key={approval.id} className={`overflow-hidden ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                      {/* Image Preview Grid */}
+                      <div className="aspect-video bg-slate-100 relative">
+                        <div className="grid grid-cols-2 gap-1 p-1 h-full">
+                          {approval.images?.slice(0, 4).map((img, idx) => (
+                            <img 
+                              key={idx}
+                              src={img}
+                              alt={`Preview ${idx + 1}`}
+                              className="w-full h-full object-cover rounded"
+                            />
+                          ))}
+                        </div>
+                        {approval.images?.length > 4 && (
+                          <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/60 text-white text-xs rounded">
+                            +{approval.images.length - 4} mais
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="font-bold">{approval.part_details?.title || "Peça"}</p>
+                          <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs">
+                            Pendente
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-500 mb-1">
+                          {approval.part_details?.car_brand} {approval.part_details?.car_model}
+                        </p>
+                        <p className="text-sm text-slate-500">
+                          Loja: {approval.store_owner_name}
+                        </p>
+                        <p className="text-xs text-slate-400 mt-2">
+                          {new Date(approval.created_at).toLocaleString('pt-PT')}
+                        </p>
+
+                        <div className="flex gap-2 mt-4">
+                          <Button
+                            onClick={() => approveImages(approval.id)}
+                            className="flex-1 bg-green-600 hover:bg-green-700"
+                            size="sm"
+                          >
+                            ✓ Aprovar
+                          </Button>
+                          <Button
+                            onClick={() => {
+                              setSelectedApproval(approval);
+                              setShowImageApprovalModal(true);
+                            }}
+                            variant="outline"
+                            className="flex-1 border-red-300 text-red-600 hover:bg-red-50"
+                            size="sm"
+                          >
+                            ✗ Rejeitar
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* 📁 CATEGORY IMAGE MANAGEMENT */}
+          <TabsContent value="categorias">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                  Gestão de Categorias
+                </h2>
+                <Button 
+                  onClick={() => {
+                    setEditingCategory(null);
+                    setCategoryForm({ category_id: "", category_name: "", icon: "📦", description: "", order: 0 });
+                    setShowCategoryModal(true);
+                  }}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  + Nova Categoria
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {categoryImages.map((cat) => (
+                  <Card key={cat.id} className={`overflow-hidden ${darkMode ? 'bg-slate-800' : 'bg-white'}`}>
+                    <div className="aspect-video bg-gradient-to-br from-slate-100 to-slate-200 relative">
+                      {cat.image_url ? (
+                        <img src={cat.image_url} alt={cat.category_name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-6xl">
+                          {cat.icon}
+                        </div>
+                      )}
+                      <div className="absolute top-2 right-2 flex gap-1">
+                        <span className={`px-2 py-0.5 rounded text-xs ${cat.is_active ? 'bg-green-500 text-white' : 'bg-slate-500 text-white'}`}>
+                          {cat.is_active ? 'Ativo' : 'Inativo'}
+                        </span>
+                        <span className="px-2 py-0.5 bg-blue-500 text-white rounded text-xs">
+                          #{cat.order}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-2xl">{cat.icon}</span>
+                        <h3 className="font-bold">{cat.category_name}</h3>
+                      </div>
+                      <p className="text-sm text-slate-500 mb-4">{cat.description || "Sem descrição"}</p>
+                      
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => {
+                            setEditingCategory(cat);
+                            setCategoryForm({
+                              category_id: cat.category_id,
+                              category_name: cat.category_name,
+                              icon: cat.icon,
+                              description: cat.description || "",
+                              order: cat.order
+                            });
+                            setShowCategoryModal(true);
+                          }}
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                        >
+                          ✏️ Editar
+                        </Button>
+                        <Button
+                          onClick={async () => {
+                            try {
+                              await axios.delete(`${API}/api/admin/category-images/${cat.category_id}`, {
+                                headers: { Authorization: `Bearer ${token}` }
+                              });
+                              toast.success("Categoria removida");
+                              fetchCategoryImages();
+                            } catch (error) {
+                              toast.error("Erro ao remover categoria");
+                            }
+                          }}
+                          variant="outline"
+                          size="sm"
+                          className="border-red-300 text-red-600 hover:bg-red-50"
+                        >
+                          🗑️
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </TabsContent>
 
           {/* 1️⃣ GESTÃO DE ANÚNCIOS */}
           <TabsContent value="anuncios">
