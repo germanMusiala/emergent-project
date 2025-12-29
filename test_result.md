@@ -3393,3 +3393,57 @@ test_plan:
     - "Verify sidebar ads in results section"
     - "Test responsiveness - sidebar ads should hide on smaller screens"
     - "Verify no JavaScript errors in console"
+
+## New Task for Testing - Province Hero Banner
+
+frontend:
+  - task: "Province Hero Banner for Buyer Marketplace"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/ProvinceHeroBanner.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Implemented Province Hero Banner featuring all 18 provinces of Angola.
+          
+          Features:
+          1. Auto-rotating carousel (6 second intervals)
+          2. Each province displays:
+             - Province name and icon
+             - Capital city and famous landmark
+             - Description of the province
+             - Tourist background image
+             - Customer satisfaction quote specific to province
+             - Number of satisfied customers
+             - Stats card (Active Customers, Satisfaction %, Delivery Time, Partner Stores)
+             - Most sold car parts icons
+          
+          3. Navigation controls:
+             - Left/right arrows for manual navigation
+             - Dot indicators (18 dots)
+             - Province dropdown selector
+             - Pause on hover
+          
+          4. CTA buttons:
+             - "Procurar Peças em [Province]"
+             - "Ver Lojas Locais"
+          
+          Provinces included:
+          Luanda, Benguela, Huambo, Huíla, Cabinda, Namibe, Cunene, 
+          Cuando Cubango, Moxico, Lunda Norte, Lunda Sul, Malanje,
+          Cuanza Norte, Cuanza Sul, Bengo, Uíge, Zaire, Bié
+
+test_plan:
+  current_focus: "Verify Province Hero Banner displays correctly with all 18 provinces"
+  verification_steps:
+    - "Navigate to Buyer Marketplace and verify hero banner displays"
+    - "Verify province information is shown (name, capital, landmark, description)"
+    - "Verify customer quote and satisfaction numbers"
+    - "Verify auto-rotation works (changes every 6 seconds)"
+    - "Verify manual navigation with arrows"
+    - "Verify province dropdown selector"
+    - "Verify responsive design on different screen sizes"
