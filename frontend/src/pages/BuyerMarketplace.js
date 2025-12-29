@@ -1299,14 +1299,25 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       />
 
       {/* Live 3D Stage - Persistent car visualization */}
-      {show3DStage && selectedBrand && (
+      {show3DStage && (
         <Live3DStage
-          selectedBrand={selectedBrand}
-          selectedModel={selectedModel || "Selecione"}
+          selectedBrand={selectedBrand || "Selecione Marca"}
+          selectedModel={selectedModel || "Selecione Modelo"}
           selectedCategory={selectedCategory}
           vehicleType={vehicleType}
           onClose={() => setShow3DStage(false)}
         />
+      )}
+
+      {/* 3D Stage Toggle Button - Always visible */}
+      {!show3DStage && (
+        <button
+          onClick={() => setShow3DStage(true)}
+          className="fixed bottom-4 right-4 z-40 px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl shadow-lg shadow-blue-500/25 flex items-center gap-2 transition-all hover:scale-105"
+        >
+          <span className="text-xl">🚗</span>
+          <span className="font-medium">Vista 3D</span>
+        </button>
       )}
 
       {/* Custom Styles */}
