@@ -418,10 +418,26 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       {/* Province Hero Banner - 18 Provinces of Angola */}
       <ProvinceHeroBanner onSearch={() => setSearchStep(1)} />
 
-      {/* Main Hero Banner Ad */}
-      <div className="max-w-7xl mx-auto px-4 py-4">
-        <BannerAd position="main_hero_banner" className="rounded-2xl overflow-hidden" />
-      </div>
+      {/* Main Hero Banner Ad - Appears every 2 minutes */}
+      {showHeroBannerAd && (
+        <div className="max-w-7xl mx-auto px-4 py-4 animate-fadeIn">
+          <div className="relative">
+            <BannerAd position="main_hero_banner" className="rounded-2xl overflow-hidden" />
+            {/* Close button */}
+            <button 
+              onClick={() => setShowHeroBannerAd(false)}
+              className="absolute top-2 right-2 w-8 h-8 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center text-white text-sm transition-colors z-10"
+              title="Fechar anúncio"
+            >
+              ✕
+            </button>
+            {/* Timer indicator */}
+            <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/50 rounded text-white text-xs">
+              Anúncio
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Featured Cars Carousel */}
       <FeaturedCarsCarousel />
