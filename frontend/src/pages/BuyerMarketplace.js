@@ -632,6 +632,25 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       {/* Inline Ad - Between Categories and Content */}
       <InlineAd position="buyer_marketplace_inline" className="max-w-5xl mx-auto" />
 
+      {/* Searchable Parts List */}
+      <section className="py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <SearchablePartsList 
+            selectedCategory={selectedCategory}
+            onSelectPart={(part) => {
+              setSelectedCategory(part.category);
+              setSearchQuery(part.name);
+              setSearchStep(1);
+              // Show 3D stage when user selects a part
+              if (selectedBrand) {
+                setShow3DStage(true);
+              }
+              toast.success(`Pesquisando: ${part.name}`);
+            }}
+          />
+        </div>
+      </section>
+
       {/* 4-Step Search Modal */}
       <Dialog open={searchStep > 0} onOpenChange={(open) => !open && resetSearch()}>
         <DialogContent className="max-w-4xl bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white p-0 overflow-hidden">
