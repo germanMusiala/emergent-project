@@ -628,6 +628,9 @@ const ProvinceHeroBanner = ({ onSearch }) => {
         @keyframes float {
           0%, 100% { transform: translateY(0) rotate(0deg); }
           50% { transform: translateY(-20px) rotate(10deg); }
+        .animate-float-slow {
+          animation: float 6s ease-in-out infinite;
+        }
         }
         .animate-float {
           animation: float 4s ease-in-out infinite;
