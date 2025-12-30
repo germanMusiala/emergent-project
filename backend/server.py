@@ -1676,6 +1676,72 @@ async def initialize_ad_zones():
             "created_at": datetime.now(timezone.utc).isoformat()
         }
     ]
+,
+        # ========== NEW ZONES (USER REQUEST) ==========
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Esquerda Extra - Peças",
+            "zone_position": "buyer_left_sidebar_extra",
+            "marketplace": "buyer",
+            "zone_type": "sidebar",
+            "description": "Banner lateral extra na esquerda.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 4000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Sidebar Direita Extra - Peças",
+            "zone_position": "buyer_right_sidebar_extra",
+            "marketplace": "buyer",
+            "zone_type": "sidebar",
+            "description": "Banner lateral extra na direita.",
+            "width": 160,
+            "height": 600,
+            "max_file_size_kb": 300,
+            "price_per_week": 4000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Banner Rodapé - Home",
+            "zone_position": "buyer_footer_banner",
+            "marketplace": "buyer",
+            "zone_type": "banner",
+            "description": "Banner largo no rodapé da página principal.",
+            "width": 1200,
+            "height": 200,
+            "max_file_size_kb": 600,
+            "price_per_week": 6500,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "zone_name": "Grid Interstitial - Peças",
+            "zone_position": "buyer_grid_interstitial",
+            "marketplace": "buyer",
+            "zone_type": "inline",
+            "description": "Anúncio quadrado inserido no meio da grelha de produtos.",
+            "width": 300,
+            "height": 250,
+            "max_file_size_kb": 300,
+            "price_per_week": 5000,
+            "allowed_formats": ["JPG", "PNG", "WEBP"],
+            "status": "disponivel",
+            "approval_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
     
     # Insert all zones
     await db.ad_zones.insert_many(predefined_zones)
