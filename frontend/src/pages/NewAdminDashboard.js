@@ -112,6 +112,20 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   // Dealers State  
   const [pendingDealers, setPendingDealers] = useState([]);
   
+  // Province Settings State
+  const [provinces, setProvinces] = useState([]);
+  const [provinceSettings, setProvinceSettings] = useState({
+    autoRotate: true,
+    rotationInterval: 6000,
+    showStats: true,
+    showQuote: true
+  });
+  const [editingProvince, setEditingProvince] = useState(null);
+  const [showProvinceModal, setShowProvinceModal] = useState(false);
+  const [provinceForm, setProvinceForm] = useState({});
+  const [provinceImageFile, setProvinceImageFile] = useState(null);
+  const [provinceImagePreview, setProvinceImagePreview] = useState(null);
+
   // Session timeout check
   useEffect(() => {
     const checkSession = () => {
