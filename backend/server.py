@@ -5463,16 +5463,11 @@ async def init_province_settings(current_user: dict = Depends(get_current_admin)
     
     # Initialize provinces
     for prov in DEFAULT_PROVINCES:
-        full_province = {
-            **prov,
-            "image": f"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=600&fit=crop",
-            "description": f"Descubra as melhores peças auto em {prov['name']}",
-            "quote": f"Clientes em {prov['name']} confiam na BANKADA!",
-            "customers": f"{(prov['id'] * 1000 + 2000)}+",
-            "satisfaction": 90 + (prov['id'] % 10),
-            "deliveryDays": f"{1 + (prov['id'] % 3)}-{3 + (prov['id'] % 4)}",
-            "stores": 10 + (prov['id'] * 2)
-        }
+        full_province = {**prov}
+        # Only add default image if not present
+        if "image" not in full_province:
+             full_province["image"] = "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=600&fit=crop"
+        
         await db.province_settings.update_one(
             {"type": "province", "data.id": prov["id"]},
             {"$set": {
