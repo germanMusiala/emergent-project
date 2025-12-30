@@ -5638,6 +5638,12 @@ async def update_province(
         base64_image = base64.b64encode(content).decode('utf-8')
         mime_type = image.content_type or "image/jpeg"
         province_data["image"] = f"data:{mime_type};base64,{base64_image}"
+    # Handle part image upload
+    if part_image:
+        content = await part_image.read()
+        base64_image = base64.b64encode(content).decode('utf-8')
+        mime_type = part_image.content_type or "image/jpeg"
+        province_data["part_image"] = f"data:{mime_type};base64,{base64_image}"
     
     await db.province_settings.update_one(
         {"type": "province", "data.id": province_id},
