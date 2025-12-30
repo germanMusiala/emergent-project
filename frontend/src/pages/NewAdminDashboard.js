@@ -1572,6 +1572,237 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
           </div>
         </TabsContent>
 
+          {/* 🇦🇴 GESTÃO DE PROVÍNCIAS */}
+          <TabsContent value="provincias">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>
+                  Gestão do Banner de Províncias
+                </h2>
+                <div className="flex gap-2">
+                  <Button onClick={() => fetchProvinceSettings()} variant="outline" size="sm">
+                    🔄 Atualizar
+                  </Button>
+                </div>
+              </div>
+
+              {/* General Settings Card */}
+              <Card className={`p-6 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
+                <h3 className={`text-lg font-bold mb-4 ${darkMode ? 'text-white' : 'text-slate-800'}`}>⚙️ Configurações Gerais</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <Label className="cursor-pointer flex-1">Rotação Automática</Label>
+                    <input 
+                      type="checkbox" 
+                      checked={provinceSettings.autoRotate}
+                      onChange={(e) => setProvinceSettings({...provinceSettings, autoRotate: e.target.checked})}
+                      className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <Label className="cursor-pointer flex-1">Mostrar Estatísticas</Label>
+                    <input 
+                      type="checkbox" 
+                      checked={provinceSettings.showStats}
+                      onChange={(e) => setProvinceSettings({...provinceSettings, showStats: e.target.checked})}
+                      className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <Label className="cursor-pointer flex-1">Mostrar Citações</Label>
+                    <input 
+                      type="checkbox" 
+                      checked={provinceSettings.showQuote}
+                      onChange={(e) => setProvinceSettings({...provinceSettings, showQuote: e.target.checked})}
+                      className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <Label>Intervalo (ms)</Label>
+                    <div className="flex gap-2">
+                      <Input 
+                        type="number" 
+                        value={provinceSettings.rotationInterval}
+                        onChange={(e) => setProvinceSettings({...provinceSettings, rotationInterval: parseInt(e.target.value)})}
+                      />
+                      <Button onClick={updateProvinceGeneralSettings}>Salvar</Button>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Provinces Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {provinces.map((province) => (
+                  <Card key={province.id} className={`overflow-hidden ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'} ${!province.isActive ? 'opacity-60 grayscale' : ''}`}>
+                    <div className="relative h-48">
+                      <img 
+                        src={province.image} 
+                        alt={province.name} 
+                        className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                      <div className="absolute bottom-4 left-4 text-white">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-2xl">{province.icon}</span>
+                          <h3 className="text-xl font-bold">{province.name}</h3>
+                        </div>
+                        <p className="text-white/80 text-sm">{province.capital}</p>
+                      </div>
+                      <div className="absolute top-4 right-4">
+                        <span className={`px-2 py-1 rounded text-xs font-bold ${province.isActive ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}`}>
+                          {province.isActive ? 'ATIVO' : 'INATIVO'}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div className="p-4 space-y-4">
+                      <div>
+                        <p className="text-xs text-slate-500 uppercase font-bold mb-1">Descrição</p>
+                        <p className={`text-sm line-clamp-2 ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                          {province.description}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className={`p-2 rounded ${darkMode ? 'bg-slate-700' : 'bg-slate-50'}`}>
+                          <p className="text-xs text-slate-500">Clientes</p>
+                          <p className="font-bold">{province.customers}</p>
+                        </div>
+                        <div className={`p-2 rounded ${darkMode ? 'bg-slate-700' : 'bg-slate-50'}`}>
+                          <p className="text-xs text-slate-500">Lojas</p>
+                          <p className="font-bold">{province.stores}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 pt-2">
+                        <Button 
+                          onClick={() => handleProvinceEdit(province)}
+                          className="flex-1" 
+                          variant="outline"
+                        >
+                          ✏️ Editar
+                        </Button>
+                        <Button 
+                          onClick={() => toggleProvinceVisibility(province.id)}
+                          className={`flex-1 ${province.isActive ? 'text-red-500 hover:bg-red-50' : 'text-green-500 hover:bg-green-50'}`}
+                          variant="outline"
+                        >
+                          {province.isActive ? '🚫 Desativar' : '✅ Ativar'}
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Edit Province Modal */}
+          <Dialog open={showProvinceModal} onOpenChange={setShowProvinceModal}>
+            <DialogContent className={`max-w-2xl max-h-[90vh] overflow-y-auto ${darkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white'}`}>
+              <DialogHeader>
+                <DialogTitle>Editar Província: {editingProvince?.name}</DialogTitle>
+              </DialogHeader>
+              
+              <div className="space-y-4 py-4">
+                {/* Image Upload */}
+                <div>
+                  <Label>Imagem de Capa</Label>
+                  <div className="mt-2 relative h-48 rounded-lg overflow-hidden border-2 border-dashed border-slate-300 group cursor-pointer">
+                    {provinceImagePreview ? (
+                      <img src={provinceImagePreview} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="flex items-center justify-center h-full text-slate-400">
+                        Clique para alterar imagem
+                      </div>
+                    )}
+                    <input 
+                      type="file" 
+                      onChange={handleProvinceImageSelect}
+                      accept="image/*"
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                    />
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white font-bold">
+                      Alterar Imagem
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Capital</Label>
+                    <Input 
+                      value={provinceForm.capital || ''} 
+                      onChange={(e) => setProvinceForm({...provinceForm, capital: e.target.value})}
+                      className={darkMode ? 'bg-slate-800' : ''}
+                    />
+                  </div>
+                  <div>
+                    <Label>Marco (Landmark)</Label>
+                    <Input 
+                      value={provinceForm.landmark || ''} 
+                      onChange={(e) => setProvinceForm({...provinceForm, landmark: e.target.value})}
+                      className={darkMode ? 'bg-slate-800' : ''}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label>Descrição</Label>
+                  <Input 
+                    value={provinceForm.description || ''} 
+                    onChange={(e) => setProvinceForm({...provinceForm, description: e.target.value})}
+                    className={darkMode ? 'bg-slate-800' : ''}
+                  />
+                </div>
+
+                <div>
+                  <Label>Citação (Quote)</Label>
+                  <Input 
+                    value={provinceForm.quote || ''} 
+                    onChange={(e) => setProvinceForm({...provinceForm, quote: e.target.value})}
+                    className={darkMode ? 'bg-slate-800' : ''}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label>Clientes</Label>
+                    <Input 
+                      value={provinceForm.customers || ''} 
+                      onChange={(e) => setProvinceForm({...provinceForm, customers: e.target.value})}
+                      className={darkMode ? 'bg-slate-800' : ''}
+                    />
+                  </div>
+                  <div>
+                    <Label>Lojas</Label>
+                    <Input 
+                      type="number"
+                      value={provinceForm.stores || ''} 
+                      onChange={(e) => setProvinceForm({...provinceForm, stores: parseInt(e.target.value)})}
+                      className={darkMode ? 'bg-slate-800' : ''}
+                    />
+                  </div>
+                  <div>
+                    <Label>Satisfação (%)</Label>
+                    <Input 
+                      type="number"
+                      value={provinceForm.satisfaction || ''} 
+                      onChange={(e) => setProvinceForm({...provinceForm, satisfaction: parseInt(e.target.value)})}
+                      className={darkMode ? 'bg-slate-800' : ''}
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button variant="outline" onClick={() => setShowProvinceModal(false)}>Cancelar</Button>
+                  <Button onClick={saveProvince} className="bg-blue-600 hover:bg-blue-700">Salvar Alterações</Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
           {/* 2️⃣ EDITOR DE TEMA */}
           <TabsContent value="tema">
             <Card className={`p-6 ${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
