@@ -943,6 +943,7 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
             <TabsTrigger value="anuncios">📢 Anúncios</TabsTrigger>
             <TabsTrigger value="imagens">🖼️ Imagens</TabsTrigger>
             <TabsTrigger value="categorias">📁 Categorias</TabsTrigger>
+            <TabsTrigger value="provincias">🇦🇴 Províncias</TabsTrigger>
             <TabsTrigger value="tema">🎨 Tema</TabsTrigger>
             <TabsTrigger value="entregas">🚚 Entregas</TabsTrigger>
           </TabsList>
