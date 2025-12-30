@@ -235,9 +235,11 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
     : CAR_BRANDS.filter(b => b.type === brandTypeFilter);
   
   // Timed Banner Ad visibility (shows every 2 minutes for 30 seconds)
-  const [showHeroBannerAd, setShowHeroBannerAd] = useState(false);
+  // Changed to always true per user request to "Show ad banner"
+  const [showHeroBannerAd, setShowHeroBannerAd] = useState(true);
 
-  // Timed Banner Ad effect - shows every 2 minutes
+  /*
+  // Timed Banner Ad effect - disabled for now to keep banner visible
   useEffect(() => {
     // Show ad after initial 10 second delay
     const initialDelay = setTimeout(() => {
@@ -258,6 +260,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       clearInterval(adInterval);
     };
   }, []);
+  */
 
   useEffect(() => {
     setIsVisible(true);
