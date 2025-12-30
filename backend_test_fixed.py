@@ -108,8 +108,8 @@ class BankadaAPITester:
 
     def test_admin_stats(self):
         """Test admin stats endpoint"""
-        if not self.admin_token:
-            print("❌ Admin token not available")
+        if not self.super_admin_token:
+            print("❌ Super Admin token not available")
             return False
         
         success, response = self.run_test(
@@ -117,7 +117,7 @@ class BankadaAPITester:
             "GET",
             "admin/stats",
             200,
-            token=self.admin_token
+            token=self.super_admin_token
         )
         if success:
             print(f"Stats: {response}")
@@ -125,8 +125,8 @@ class BankadaAPITester:
 
     def test_admin_users(self):
         """Test admin users endpoint"""
-        if not self.admin_token:
-            print("❌ Admin token not available")
+        if not self.super_admin_token:
+            print("❌ Super Admin token not available")
             return False
         
         success, response = self.run_test(
@@ -134,7 +134,7 @@ class BankadaAPITester:
             "GET",
             "admin/users",
             200,
-            token=self.admin_token
+            token=self.super_admin_token
         )
         if success:
             print(f"Found {len(response)} users")
