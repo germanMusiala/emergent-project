@@ -4717,12 +4717,12 @@ def test_quality_field_feature(tester):
         return all_success
 
     def test_quality_field_feature(self):
-    """Test Quality Field Feature - POST /api/parts/create with quality field"""
-    print("🔍 Testing Quality Field Feature...")
-    
-    # First login as store owner
-    if not tester.store_owner_token:
-        if not tester.test_store_owner_login():
+        """Test Quality Field Feature - POST /api/parts/create with quality field"""
+        print("🔍 Testing Quality Field Feature...")
+        
+        # First login as store owner
+        if not self.store_owner_token:
+            if not self.test_store_owner_login():
             print("❌ Failed to login as store owner")
             return False
     
