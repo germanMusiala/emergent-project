@@ -1742,6 +1742,7 @@ async def initialize_ad_zones():
         }
     
     # Insert all zones
+    ]
     await db.ad_zones.insert_many(predefined_zones)
     
     return {
