@@ -3,6 +3,9 @@ import asyncio
 from motor.motor_asyncio import AsyncIOMotorClient
 from datetime import datetime, timezone
 import uuid
+from dotenv import load_dotenv
+
+load_dotenv('/app/backend/.env')
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
