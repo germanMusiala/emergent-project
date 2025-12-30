@@ -202,6 +202,19 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
       });
       setProductionStats(res.data);
     } catch (error) {
+  // Fetch province settings
+  const fetchProvinceSettings = async () => {
+    try {
+      const res = await axios.get(`${API}/api/admin/province-settings`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setProvinces(res.data.provinces);
+      setProvinceSettings(res.data.settings);
+    } catch (error) {
+      console.error("Error fetching province settings:", error);
+    }
+  };
+
       console.error("Error fetching production stats:", error);
     }
   };
