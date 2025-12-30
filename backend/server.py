@@ -5083,6 +5083,7 @@ class ProvinceData(BaseModel):
     deliveryDays: str = "2-4"
     stores: int = 20
     icon: str
+    part_image: Optional[str] = None
     isActive: bool = True
 
 
