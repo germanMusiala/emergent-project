@@ -5044,10 +5044,10 @@ async def initialize_production_data(current_user: dict = Depends(get_current_ad
     results["categories_created"] = cat_count
     
     # Ensure indexes exist
-    await db.parts.create_index([("car_brand", 1), ("car_model", 1)])
-    await db.parts.create_index([("category", 1)])
-    await db.parts.create_index([("store_owner_id", 1)])
-    await db.parts.create_index([("images_approved", 1)])
+    await db.car_parts.create_index([("car_brand", 1), ("car_model", 1)])
+    await db.car_parts.create_index([("category", 1)])
+    await db.car_parts.create_index([("store_owner_id", 1)])
+    await db.car_parts.create_index([("images_approved", 1)])
     await db.image_approvals.create_index([("status", 1)])
     await db.image_approvals.create_index([("store_owner_id", 1)])
     await db.ad_campaigns.create_index([("status", 1)])
