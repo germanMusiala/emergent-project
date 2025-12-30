@@ -2256,13 +2256,6 @@ class BankadaAPITester:
             print(f"Found {len(ads)} advertisements")
         
         return success1 and success2 and success3
-            if all_pending:
-                print(f"✅ All returned campaigns have pending status")
-            else:
-                print(f"❌ Some campaigns have non-pending status")
-                return False
-        
-        return success1 and success2
 
     def test_service_worker_verification(self):
         """Test service worker endpoint"""
