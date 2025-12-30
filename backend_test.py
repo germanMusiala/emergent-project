@@ -5705,36 +5705,166 @@ if __name__ == "__main__":
         
         return all_success
 
+    # ============================================================================
+    # REVIEW REQUEST VERIFICATION TESTS
+    # ============================================================================
+
+    def test_new_ad_zones_verification(self):
+        """Test verification of 4 new ad zones as requested"""
+        print("\n🎯 TESTING NEW AD ZONES VERIFICATION")
+        print("=" * 60)
+        
+        # Step 1: Initialize admin and login
+        if not self.test_admin_init():
+            return False
+        
+        if not self.test_super_admin_login():
+            return False
+        
+        # Step 2: Get all ad zones
+        success, zones = self.run_test(
+            "Get All Ad Zones",
+            "GET",
+            "admin/ad-zones",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if not success:
+            print("❌ Failed to retrieve ad zones")
+            return False
+        
+        print(f"✅ Retrieved {len(zones)} ad zones from database")
+        
+        # Step 3: Look for the 4 specific new zones
+        required_zones = [
+            "Sidebar Esquerda Extra",
+            "Sidebar Direita Extra", 
+            "Banner Rodapé",
+            "Grid Interstitial"
+        ]
+        
+        found_zones = {}
+        for zone in zones:
+            zone_name = zone.get('zone_name', '')
+            for required_zone in required_zones:
+                if required_zone in zone_name:
+                    found_zones[required_zone] = zone
+                    print(f"✅ Found zone: {zone_name}")
+                    print(f"   - Status: {zone.get('status', 'N/A')}")
+                    print(f"   - Zone ID: {zone.get('id', 'N/A')}")
+                    print(f"   - Position: {zone.get('zone_position', 'N/A')}")
+                    print(f"   - Price: {zone.get('price_per_week', 'N/A')} Kzs/week")
+        
+        # Step 4: Verify all 4 zones were found
+        missing_zones = []
+        for required_zone in required_zones:
+            if required_zone not in found_zones:
+                missing_zones.append(required_zone)
+        
+        if missing_zones:
+            print(f"❌ Missing zones: {missing_zones}")
+            return False
+        
+        print(f"✅ All 4 required zones found!")
+        
+        # Step 5: Verify they have "status": "disponivel"
+        status_check_passed = True
+        for zone_name, zone_data in found_zones.items():
+            status = zone_data.get('status', '')
+            if status == 'disponivel':
+                print(f"✅ {zone_name}: status = 'disponivel' ✓")
+            else:
+                print(f"❌ {zone_name}: status = '{status}' (expected 'disponivel')")
+                status_check_passed = False
+        
+        return status_check_passed
+    
+    def test_bulk_search_endpoint(self):
+        """Test /api/buyer/bulk-search endpoint"""
+        print("\n🔍 TESTING BULK SEARCH ENDPOINT")
+        print("=" * 40)
+        
+        # Test 1: Check endpoint exists (should return 400 if no file, or 401/400 instead of 404)
+        success1, response1 = self.run_test(
+            "Bulk Search - No File (Check Endpoint Exists)",
+            "POST",
+            "buyer/bulk-search",
+            400  # Should return 400 for missing file, not 404
+        )
+        
+        if not success1:
+            # Try with 401 (unauthorized) which is also acceptable
+            success1_alt, response1_alt = self.run_test(
+                "Bulk Search - Check 401 Response",
+                "POST", 
+                "buyer/bulk-search",
+                401
+            )
+            if success1_alt:
+                print("✅ Endpoint exists (returns 401 - unauthorized)")
+                success1 = True
+            else:
+                print("❌ Endpoint might not exist (returns 404)")
+        else:
+            print("✅ Endpoint exists (returns 400 - bad request)")
+        
+        # Test 2: Try with buyer token if available
+        if self.buyer_token:
+            success2, response2 = self.run_test(
+                "Bulk Search - With Buyer Token (No File)",
+                "POST",
+                "buyer/bulk-search", 
+                400,  # Should return 400 for missing file
+                token=self.buyer_token
+            )
+            if success2:
+                print("✅ Endpoint accessible with buyer token (returns 400 for missing file)")
+            else:
+                print("⚠️ Endpoint behavior with buyer token unclear")
+        else:
+            print("⚠️ No buyer token available for authenticated test")
+            success2 = True  # Don't fail the test for this
+        
+        return success1
+
+    def run_verification_tests_only(self):
+        """Run only the verification tests for the review request"""
+        print("🎯 RUNNING VERIFICATION TESTS FOR REVIEW REQUEST")
+        print("=" * 60)
+        
+        verification_tests = [
+            ("New Ad Zones Verification", self.test_new_ad_zones_verification),
+            ("Bulk Search Endpoint", self.test_bulk_search_endpoint),
+        ]
+        
+        for test_name, test_func in verification_tests:
+            try:
+                print(f"\n🧪 Running: {test_name}")
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - PASSED")
+                else:
+                    print(f"❌ {test_name} - FAILED")
+            except Exception as e:
+                print(f"💥 {test_name} - CRASHED: {str(e)}")
+        
+        # Final summary
+        self.print_summary()
+
 if __name__ == "__main__":
     tester = BankadaAPITester()
     
-    # Test the new features specifically mentioned in the review request
-    print("🎯 TESTING BANKADA NEW FEATURES")
+    # Run verification tests for the review request
+    print("🎯 TESTING BANKADA AD ZONES VERIFICATION")
     print("=" * 60)
-    print("Testing newly implemented features:")
-    print("1. Car Marketplace APIs (Critical)")
-    print("2. Dealer Registration System (NEW)")
-    print("3. Multi-Image Ads Upload (NEW)")
+    print("Testing specific requirements from review request:")
+    print("1. Check /api/admin/ad-zones (admin token required)")
+    print("2. Look for 'Sidebar Esquerda Extra', 'Sidebar Direita Extra', 'Banner Rodapé', 'Grid Interstitial'")
+    print("3. Verify they have 'status': 'disponivel'")
+    print("4. Verify /api/buyer/bulk-search endpoint exists")
     print("=" * 60)
     
-    success = tester.test_new_features_comprehensive()
-    
-    if success:
-        print("\n🎉 ALL NEW FEATURES TESTS PASSED!")
-        print("\n✅ SUCCESS CRITERIA VERIFICATION:")
-        print("✅ Car Marketplace APIs working (featured cars, search, create, compare)")
-        print("✅ Dealer Registration System working (register, profile, admin verification)")
-        print("✅ Multi-Image Ads Upload working (max 5 images per campaign)")
-        print("✅ All endpoints return proper responses")
-        print("✅ Authentication and authorization working correctly")
-    else:
-        print("\n❌ SOME NEW FEATURES TESTS FAILED!")
-    
-    if tester.failed_tests:
-        print("\n❌ Failed tests:")
-        for failed in tester.failed_tests:
-            print(f"  - {failed}")
-    
-    print("\n" + "="*60)
+    success = tester.run_verification_tests_only()
     
     sys.exit(0 if success else 1)
