@@ -5060,6 +5060,234 @@ async def initialize_production_data(current_user: dict = Depends(get_current_ad
     
     return results
 
+# ============================================================
+# PROVINCE BANNER SETTINGS ROUTES
+# ============================================================
+
+class ProvinceSettings(BaseModel):
+    autoRotate: bool = True
+    rotationInterval: int = 6000
+    showStats: bool = True
+    showQuote: bool = True
+
+class ProvinceData(BaseModel):
+    id: int
+    name: str
+    capital: str
+    image: str
+    landmark: str
+    description: str
+    quote: str
+    customers: str
+    satisfaction: int = 95
+    deliveryDays: str = "2-4"
+    stores: int = 20
+    icon: str
+    isActive: bool = True
+
+# Default 21 provinces of Angola
+DEFAULT_PROVINCES = [
+    {"id": 1, "name": "Luanda", "capital": "Luanda", "landmark": "Fortaleza de São Miguel", "icon": "🏙️", "isActive": True},
+    {"id": 2, "name": "Benguela", "capital": "Benguela", "landmark": "Praia Morena", "icon": "🏖️", "isActive": True},
+    {"id": 3, "name": "Huambo", "capital": "Huambo", "landmark": "Planalto Central", "icon": "🌾", "isActive": True},
+    {"id": 4, "name": "Huíla", "capital": "Lubango", "landmark": "Serra da Leba", "icon": "⛰️", "isActive": True},
+    {"id": 5, "name": "Cabinda", "capital": "Cabinda", "landmark": "Floresta do Maiombe", "icon": "🌴", "isActive": True},
+    {"id": 6, "name": "Namibe", "capital": "Moçâmedes", "landmark": "Deserto do Namibe", "icon": "🏜️", "isActive": True},
+    {"id": 7, "name": "Cunene", "capital": "Ondjiva", "landmark": "Quedas do Ruacaná", "icon": "💧", "isActive": True},
+    {"id": 8, "name": "Cuando Cubango", "capital": "Menongue", "landmark": "Rio Cubango", "icon": "🦁", "isActive": True},
+    {"id": 9, "name": "Moxico", "capital": "Luena", "landmark": "Nascente do Zambeze", "icon": "🌊", "isActive": True},
+    {"id": 10, "name": "Lunda Norte", "capital": "Dundo", "landmark": "Minas de Diamantes", "icon": "💎", "isActive": True},
+    {"id": 11, "name": "Lunda Sul", "capital": "Saurimo", "landmark": "Museu do Dundo", "icon": "🎭", "isActive": True},
+    {"id": 12, "name": "Malanje", "capital": "Malanje", "landmark": "Pedras Negras", "icon": "🪨", "isActive": True},
+    {"id": 13, "name": "Cuanza Norte", "capital": "N'dalatando", "landmark": "Plantações de Café", "icon": "☕", "isActive": True},
+    {"id": 14, "name": "Cuanza Sul", "capital": "Sumbe", "landmark": "Barragem de Cambambe", "icon": "⚡", "isActive": True},
+    {"id": 15, "name": "Bengo", "capital": "Caxito", "landmark": "Quedas do Dande", "icon": "🌿", "isActive": True},
+    {"id": 16, "name": "Uíge", "capital": "Uíge", "landmark": "Floresta do Uíge", "icon": "🌳", "isActive": True},
+    {"id": 17, "name": "Zaire", "capital": "M'banza Kongo", "landmark": "Reino do Kongo", "icon": "👑", "isActive": True},
+    {"id": 18, "name": "Bié", "capital": "Kuito", "landmark": "Planalto do Bié", "icon": "❤️", "isActive": True},
+    {"id": 19, "name": "Icolo e Bengo", "capital": "Catete", "landmark": "Vale do Bengo", "icon": "🌱", "isActive": True},
+    {"id": 20, "name": "Cuanza", "capital": "Dondo", "landmark": "Rio Cuanza", "icon": "🏞️", "isActive": True},
+    {"id": 21, "name": "Luanda Sul", "capital": "Viana", "landmark": "Zona Industrial", "icon": "🏭", "isActive": True}
+]
+
+@api_router.get("/public/province-settings")
+async def get_public_province_settings():
+    """Get province banner settings for public display"""
+    settings_doc = await db.province_settings.find_one({"type": "settings"}, {"_id": 0})
+    provinces_doc = await db.province_settings.find({"type": "province"}, {"_id": 0}).to_list(50)
+    
+    return {
+        "settings": settings_doc.get("data") if settings_doc else {
+            "autoRotate": True,
+            "rotationInterval": 6000,
+            "showStats": True,
+            "showQuote": True
+        },
+        "provinces": [p.get("data") for p in provinces_doc] if provinces_doc else []
+    }
+
+@api_router.get("/admin/province-settings")
+async def get_admin_province_settings(current_user: dict = Depends(get_current_admin)):
+    """Get all province settings for admin management"""
+    settings_doc = await db.province_settings.find_one({"type": "settings"}, {"_id": 0})
+    provinces = await db.province_settings.find({"type": "province"}, {"_id": 0}).to_list(50)
+    
+    # If no provinces in DB, return defaults
+    province_list = [p.get("data") for p in provinces] if provinces else DEFAULT_PROVINCES
+    
+    return {
+        "settings": settings_doc.get("data") if settings_doc else {
+            "autoRotate": True,
+            "rotationInterval": 6000,
+            "showStats": True,
+            "showQuote": True
+        },
+        "provinces": province_list,
+        "totalProvinces": len(province_list)
+    }
+
+@api_router.post("/admin/province-settings/init")
+async def init_province_settings(current_user: dict = Depends(get_current_admin)):
+    """Initialize default province settings"""
+    # Initialize settings
+    await db.province_settings.update_one(
+        {"type": "settings"},
+        {"$set": {
+            "type": "settings",
+            "data": {
+                "autoRotate": True,
+                "rotationInterval": 6000,
+                "showStats": True,
+                "showQuote": True
+            },
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }},
+        upsert=True
+    )
+    
+    # Initialize provinces
+    for prov in DEFAULT_PROVINCES:
+        full_province = {
+            **prov,
+            "image": f"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=600&fit=crop",
+            "description": f"Descubra as melhores peças auto em {prov['name']}",
+            "quote": f"Clientes em {prov['name']} confiam na BANKADA!",
+            "customers": f"{(prov['id'] * 1000 + 2000)}+",
+            "satisfaction": 90 + (prov['id'] % 10),
+            "deliveryDays": f"{1 + (prov['id'] % 3)}-{3 + (prov['id'] % 4)}",
+            "stores": 10 + (prov['id'] * 2)
+        }
+        await db.province_settings.update_one(
+            {"type": "province", "data.id": prov["id"]},
+            {"$set": {
+                "type": "province",
+                "data": full_province,
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }},
+            upsert=True
+        )
+    
+    return {"message": f"Inicializadas configurações para {len(DEFAULT_PROVINCES)} províncias"}
+
+@api_router.put("/admin/province-settings/general")
+async def update_province_general_settings(
+    autoRotate: bool = Form(True),
+    rotationInterval: int = Form(6000),
+    showStats: bool = Form(True),
+    showQuote: bool = Form(True),
+    current_user: dict = Depends(get_current_admin)
+):
+    """Update general province banner settings"""
+    await db.province_settings.update_one(
+        {"type": "settings"},
+        {"$set": {
+            "type": "settings",
+            "data": {
+                "autoRotate": autoRotate,
+                "rotationInterval": rotationInterval,
+                "showStats": showStats,
+                "showQuote": showQuote
+            },
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }},
+        upsert=True
+    )
+    return {"message": "Configurações atualizadas com sucesso"}
+
+@api_router.put("/admin/province/{province_id}")
+async def update_province(
+    province_id: int,
+    name: Optional[str] = Form(None),
+    capital: Optional[str] = Form(None),
+    landmark: Optional[str] = Form(None),
+    description: Optional[str] = Form(None),
+    quote: Optional[str] = Form(None),
+    customers: Optional[str] = Form(None),
+    satisfaction: Optional[int] = Form(None),
+    deliveryDays: Optional[str] = Form(None),
+    stores: Optional[int] = Form(None),
+    icon: Optional[str] = Form(None),
+    isActive: Optional[bool] = Form(None),
+    image: Optional[UploadFile] = File(None),
+    current_user: dict = Depends(get_current_admin)
+):
+    """Update a province's settings"""
+    # Get existing province data
+    existing = await db.province_settings.find_one({"type": "province", "data.id": province_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Província não encontrada")
+    
+    province_data = existing.get("data", {})
+    
+    # Update fields if provided
+    if name is not None: province_data["name"] = name
+    if capital is not None: province_data["capital"] = capital
+    if landmark is not None: province_data["landmark"] = landmark
+    if description is not None: province_data["description"] = description
+    if quote is not None: province_data["quote"] = quote
+    if customers is not None: province_data["customers"] = customers
+    if satisfaction is not None: province_data["satisfaction"] = satisfaction
+    if deliveryDays is not None: province_data["deliveryDays"] = deliveryDays
+    if stores is not None: province_data["stores"] = stores
+    if icon is not None: province_data["icon"] = icon
+    if isActive is not None: province_data["isActive"] = isActive
+    
+    # Handle image upload
+    if image:
+        content = await image.read()
+        base64_image = base64.b64encode(content).decode('utf-8')
+        mime_type = image.content_type or "image/jpeg"
+        province_data["image"] = f"data:{mime_type};base64,{base64_image}"
+    
+    await db.province_settings.update_one(
+        {"type": "province", "data.id": province_id},
+        {"$set": {
+            "data": province_data,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": f"Província {province_data.get('name')} atualizada com sucesso"}
+
+@api_router.delete("/admin/province/{province_id}/toggle")
+async def toggle_province_visibility(province_id: int, current_user: dict = Depends(get_current_admin)):
+    """Toggle province active status"""
+    existing = await db.province_settings.find_one({"type": "province", "data.id": province_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Província não encontrada")
+    
+    current_status = existing.get("data", {}).get("isActive", True)
+    
+    await db.province_settings.update_one(
+        {"type": "province", "data.id": province_id},
+        {"$set": {
+            "data.isActive": not current_status,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": f"Província {'desactivada' if current_status else 'activada'} com sucesso"}
+
 # Include all routes
 app.include_router(api_router)
 
