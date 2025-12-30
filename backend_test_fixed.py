@@ -2258,6 +2258,28 @@ class BankadaAPITester:
         return success1 and success2 and success3
 
     def test_service_worker_verification(self):
+    def print_results(self):
+        """Print final test results"""
+        print("\n" + "=" * 60)
+        print("📊 FINAL TEST RESULTS")
+        print("=" * 60)
+        print(f"Tests run: {self.tests_run}")
+        print(f"Tests passed: {self.tests_passed}")
+        print(f"Tests failed: {len(self.failed_tests)}")
+        
+        if self.tests_run > 0:
+            success_rate = (self.tests_passed / self.tests_run) * 100
+            print(f"Success rate: {success_rate:.1f}%")
+        
+        if self.failed_tests:
+            print("\n❌ Failed tests:")
+            for failed_test in self.failed_tests:
+                print(f"  - {failed_test}")
+        
+        if self.tests_passed == self.tests_run:
+            print("\n🎉 ALL TESTS PASSED!")
+        else:
+            print(f"\n⚠️ {len(self.failed_tests)} tests failed")
         """Test service worker endpoint"""
         print("\n🔧 TESTING SERVICE WORKER VERIFICATION")
         print("=" * 60)
