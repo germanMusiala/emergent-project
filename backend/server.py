@@ -4842,7 +4842,7 @@ async def approve_images(approval_id: str, current_user: dict = Depends(get_curr
     )
     
     # Update part with approved images
-    await db.parts.update_one(
+    await db.car_parts.update_one(
         {"id": approval["part_id"]},
         {
             "$set": {
