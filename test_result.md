@@ -1265,11 +1265,11 @@ frontend:
 
   - task: "AdminDashboard - Tabs (Users, Parts, Transactions, Settings)"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/src/pages/AdminDashboard.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
@@ -1282,6 +1282,45 @@ frontend:
           - Settings: Theme settings (color, hero image), Advertisement management (add/delete ads)
           
           Needs testing for full functionality
+      - working: false
+        agent: "testing"
+        comment: |
+          ❌ ADMIN DASHBOARD TABS TESTING COMPLETED - MIXED RESULTS
+          
+          🎯 TESTING FOCUS: AdminDashboard tabs backend endpoints functionality
+          
+          📊 COMPREHENSIVE TESTING RESULTS (5/11 tests passed - 45.5%):
+          
+          ✅ WORKING ENDPOINTS:
+          - ✅ Admin Authentication: Super admin login working correctly
+          - ✅ Parts Management: GET /api/car-parts (all, pending, approved) - 3/3 tests passed
+          - ✅ Parts filtering by status working correctly
+          - ✅ Found 19 total parts (10 pending, 9 approved)
+          
+          ❌ FAILING ENDPOINTS (Authentication Issues):
+          - ❌ Dashboard Stats: GET /api/admin/stats returns 401 "User not found"
+          - ❌ Users Management: GET /api/admin/users returns 401 "User not found"  
+          - ❌ Transactions: GET /api/transactions returns 401 "User not found"
+          - ❌ Settings: GET /api/admin/settings returns 401 "User not found"
+          - ❌ Settings Update: PATCH /api/admin/settings returns 401 "User not found"
+          - ❌ Advertisements: GET /api/admin/advertisements returns 401 "User not found"
+          
+          🔍 ROOT CAUSE ANALYSIS:
+          - Super admin authentication working (admin@bankada7.ao / Angola2025!!!)
+          - JWT token generated successfully
+          - Some endpoints work with super_admin token (car-parts)
+          - Other endpoints fail with "User not found" error
+          - Inconsistent authentication handling between endpoints
+          
+          🔧 TECHNICAL ISSUES IDENTIFIED:
+          1. Authentication mismatch: Some endpoints expect old admin role vs super_admin role
+          2. Token validation inconsistency across different admin endpoints
+          3. User lookup failing for certain admin operations
+          
+          📊 SUCCESS RATE: 45.5% (5/11 tests passed)
+          
+          ⚠️ CRITICAL: Admin dashboard functionality partially broken due to authentication issues.
+          Main agent needs to fix authentication handling for admin endpoints.
 
   - task: "NewAdminDashboard - Ad Campaign Approval/Rejection"
     implemented: true
