@@ -763,6 +763,96 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
   
   const handlePriceUpdate = async () => {
     try {
+  // ============================================================================
+  // PROVINCE FUNCTIONS
+  // ============================================================================
+
+  const handleProvinceEdit = (province) => {
+    setEditingProvince(province);
+    setProvinceForm({
+      ...province,
+      image: province.image || ""
+    });
+    setProvinceImagePreview(province.image);
+    setProvinceImageFile(null);
+    setShowProvinceModal(true);
+  };
+
+  const handleProvinceImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) { // 2MB limit
+      toast.error("Imagem muito grande! Máximo 2MB");
+      return;
+    }
+
+    setProvinceImageFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setProvinceImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const saveProvince = async () => {
+    try {
+      const formData = new FormData();
+      Object.keys(provinceForm).forEach(key => {
+        if (key !== 'image' && provinceForm[key] !== null) {
+          formData.append(key, provinceForm[key]);
+        }
+      });
+
+      if (provinceImageFile) {
+        formData.append("image", provinceImageFile);
+      }
+
+      await axios.put(`${API}/api/admin/province/${editingProvince.id}`, formData, {
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data"
+        }
+      });
+
+      toast.success("Província atualizada com sucesso!");
+      setShowProvinceModal(false);
+      fetchProvinceSettings();
+    } catch (error) {
+      toast.error("Erro ao atualizar província");
+      console.error(error);
+    }
+  };
+
+  const toggleProvinceVisibility = async (provinceId) => {
+    try {
+      await axios.delete(`${API}/api/admin/province/${provinceId}/toggle`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Visibilidade alterada!");
+      fetchProvinceSettings();
+    } catch (error) {
+      toast.error("Erro ao alterar visibilidade");
+    }
+  };
+
+  const updateProvinceGeneralSettings = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("autoRotate", provinceSettings.autoRotate);
+      formData.append("rotationInterval", provinceSettings.rotationInterval);
+      formData.append("showStats", provinceSettings.showStats);
+      formData.append("showQuote", provinceSettings.showQuote);
+
+      await axios.put(`${API}/api/admin/province-settings/general`, formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success("Configurações gerais atualizadas!");
+    } catch (error) {
+      toast.error("Erro ao atualizar configurações");
+    }
+  };
+
       await axios.patch(
         `${API}/admin/ad-zones/${editingZone.id}/price?price_per_week=${newPrice}`,
         {},
