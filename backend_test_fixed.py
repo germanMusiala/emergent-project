@@ -4958,3 +4958,10 @@ def test_quality_field_feature(tester):
         
         return all_success
 
+
+if __name__ == '__main__':
+    tester = BankadaAPITester()
+    success = tester.test_admin_dashboard_tabs()
+    print(f'\nTest completed. Success: {success}')
+    tester.print_results()
+
