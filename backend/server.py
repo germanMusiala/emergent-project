@@ -4968,9 +4968,9 @@ async def get_production_stats(current_user: dict = Depends(get_current_admin)):
             "admins": await db.admin_users.count_documents({})
         },
         "parts": {
-            "total": await db.parts.count_documents({}),
-            "pending_images": await db.parts.count_documents({"images_approved": False}),
-            "active": await db.parts.count_documents({"status": "active"})
+            "total": await db.car_parts.count_documents({}),
+            "pending_images": await db.car_parts.count_documents({"images_approved": False}),
+            "active": await db.car_parts.count_documents({"status": "active"})
         },
         "orders": {
             "total": await db.orders.count_documents({}),
