@@ -1674,9 +1674,7 @@ async def initialize_ad_zones():
             "status": "disponivel",
             "approval_status": "pending",
             "created_at": datetime.now(timezone.utc).isoformat()
-        }
-    ]
-,
+        },
         # ========== NEW ZONES (USER REQUEST) ==========
         {
             "id": str(uuid.uuid4()),
