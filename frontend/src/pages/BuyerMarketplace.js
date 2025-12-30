@@ -6,16 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import axios from "axios";
-import { API, translations } from "@/App";
+import { API } from "@/App";
 import BulkUploadModal from "@/components/BulkUploadModal";
 import PartRequestsModal from "@/components/PartRequestsModal";
 import FeaturedCarsCarousel from "@/components/FeaturedCarsCarousel";
 import ProvinceHeroBanner from "@/components/ProvinceHeroBanner";
-import AdDisplay, { BannerAd, SidebarAd, InlineAd, AdSlotsContainer } from "@/components/AdDisplay";
-import Cinematic3DStage from "@/components/Cinematic3DStage";
-import Live3DStage, { SearchablePartsList, ANGOLA_CAR_BRANDS, ALL_BRANDS, CAR_PARTS_LIST } from "@/components/Live3DStage";
+import AdDisplay, { BannerAd, InlineAd, AdSlotsContainer } from "@/components/AdDisplay";
+import { SearchablePartsList, CAR_PARTS_LIST } from "@/components/Live3DStage";
+import { CAR_DATABASE, GENERIC_CAR_IMAGE } from "@/data/CarDatabase";
 
-// ... (CATEGORIES array with Real Images - reused from previous context or I'll redefine it here to be safe)
+// Real car parts images for categories (Keep existing)
 const CATEGORIES = [
   { 
     id: "Motor", 
@@ -86,50 +86,6 @@ const QUALITIES = [
   { id: "Ocasiao", name: "Ocasião", color: "from-slate-500 to-slate-600", badge: "Used" }
 ];
 
-// Reusing CAR_BRANDS structure but importing constants would be better. 
-// For this file I'll access the exported constants from Live3DStage if possible, 
-// but since I'm overwriting, I'll just use the flat list logic.
-import { CAR_MODELS as IMPORTED_CAR_MODELS } from "@/components/Live3DStage"; 
-// Wait, I didn't export CAR_MODELS in Live3DStage.js. 
-// I'll assume they are there or I need to redefine. 
-// To be safe and quick, I will redefine CAR_MODELS here or fetch from API if I had one.
-// I'll redefine CAR_MODELS to ensure it works.
-
-const CAR_MODELS = {
-  "Toyota": ["Corolla", "Camry", "RAV4", "Hilux", "Land Cruiser", "Yaris", "Prado", "Fortuner", "Hiace", "Dyna", "Outro"],
-  "Honda": ["Civic", "Accord", "CR-V", "HR-V", "Fit", "City", "Pilot", "Outro"],
-  "BMW": ["Série 3", "Série 5", "X3", "X5", "Série 1", "X1", "Série 7", "Outro"],
-  "Mercedes-Benz": ["Classe C", "Classe E", "GLC", "GLE", "Classe A", "Classe S", "Sprinter", "Actros", "Outro"],
-  "Nissan": ["Patrol", "X-Trail", "Qashqai", "Sentra", "Navara", "NP300", "Outro"],
-  "Ford": ["Ranger", "F-150", "Explorer", "Focus", "Transit", "Mustang", "Outro"],
-  "Volkswagen": ["Golf", "Polo", "Tiguan", "Passat", "Touareg", "Amarok", "Transporter", "Outro"],
-  "Hyundai": ["Tucson", "Santa Fe", "Elantra", "i30", "Creta", "H350", "HD78", "Outro"],
-  "Kia": ["Sportage", "Sorento", "Cerato", "Rio", "Soul", "K2700", "Outro"],
-  "Audi": ["A4", "A6", "Q5", "Q7", "A3", "Q3", "Outro"],
-  "Mitsubishi": ["Pajero", "L200", "Outlander", "ASX", "Lancer", "Canter", "Fuso", "Outro"],
-  "Mazda": ["CX-5", "Mazda 3", "Mazda 6", "CX-9", "BT-50", "Outro"],
-  "Chevrolet": ["Cruze", "Captiva", "Trailblazer", "S10", "Onix", "Outro"],
-  "Peugeot": ["208", "308", "3008", "5008", "Partner", "Boxer", "Outro"],
-  "Renault": ["Clio", "Megane", "Duster", "Koleos", "Master", "Kangoo", "Outro"],
-  "Fiat": ["Punto", "500", "Tipo", "Ducato", "Doblo", "Outro"],
-  "Jeep": ["Wrangler", "Grand Cherokee", "Cherokee", "Compass", "Renegade", "Outro"],
-  "Land Rover": ["Range Rover", "Discovery", "Defender", "Evoque", "Sport", "Outro"],
-  "Volvo Trucks": ["FH", "FM", "FMX", "FE", "FL", "Outro"],
-  "Scania": ["R Series", "S Series", "G Series", "P Series", "Outro"],
-  "MAN": ["TGX", "TGS", "TGM", "TGL", "Outro"],
-  "Iveco": ["Stralis", "Trakker", "Eurocargo", "Daily", "Outro"],
-  "Hino": ["500 Series", "700 Series", "300 Series", "Outro"],
-  "Isuzu Trucks": ["N Series", "F Series", "C Series", "D-Max", "Outro"],
-  "Dongfeng": ["DFL", "Tianlong", "Kingrun", "Outro"],
-  "Sinotruk": ["Howo", "Steyr", "Sitrak", "Outro"],
-  "Foton": ["Auman", "Aumark", "Tunland", "View", "Outro"],
-  "JAC": ["N Series", "T6", "Sunray", "J Series", "Outro"],
-  "Chery": ["Tiggo", "Arrizo", "QQ", "Outro"],
-  "Geely": ["Coolray", "Emgrand", "Azkarra", "Outro"],
-  "BYD": ["Tang", "Han", "Song", "Yuan", "Outro"],
-  "Outro": ["Outro"]
-};
-
 const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) => {
   const navigate = useNavigate();
   const [parts, setParts] = useState([]);
@@ -146,13 +102,9 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   const [searchStep, setSearchStep] = useState(0);
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedModel, setSelectedModel] = useState("");
-  const [selectedQuality, setSelectedQuality] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedQuality, setSelectedQuality] = useState("");
   const [showSearchResults, setShowSearchResults] = useState(false);
-  const [brandTypeFilter, setBrandTypeFilter] = useState("all");
-  
-  // Live 3D Stage - embedded state
-  const [vehicleType, setVehicleType] = useState("sedan");
   
   // Virtual Garage
   const [myGarage, setMyGarage] = useState([]);
@@ -172,18 +124,6 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
   // Animation states
   const [isVisible, setIsVisible] = useState(false);
   const heroRef = useRef(null);
-  
-  // Filter brands by type
-  const filteredBrands = brandTypeFilter === "all" 
-    ? ALL_BRANDS 
-    : ALL_BRANDS.filter(b => {
-        // Map types logic roughly
-        if (brandTypeFilter === 'passenger' && ANGOLA_CAR_BRANDS.passenger.includes(b)) return true;
-        if (brandTypeFilter === 'truck' && ANGOLA_CAR_BRANDS.trucks.includes(b)) return true;
-        if (brandTypeFilter === 'commercial' && ANGOLA_CAR_BRANDS.commercial.includes(b)) return true;
-        if (brandTypeFilter === 'pickup' && ANGOLA_CAR_BRANDS.pickups.includes(b)) return true;
-        return false;
-      });
   
   // Always show banner ad
   const [showHeroBannerAd, setShowHeroBannerAd] = useState(true);
@@ -267,7 +207,7 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       if (selectedModel) params.append("model", selectedModel);
       if (selectedCategory) params.append("category", selectedCategory);
       if (selectedQuality) params.append("quality", selectedQuality);
-      if (searchQuery) params.append("q", searchQuery); // Send raw query too
+      if (searchQuery) params.append("q", searchQuery);
       
       const response = await axios.get(`${API}/parts/search?${params.toString()}`);
       setFilteredParts(response.data);
@@ -325,14 +265,6 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   const formatPrice = (price) => {
     return new Intl.NumberFormat('pt-AO').format(price) + ' Kzs';
-  };
-
-  // Helper to determine vehicle type from brand name (simple heuristic)
-  const getVehicleType = (brandName) => {
-    if (ANGOLA_CAR_BRANDS.trucks.find(b => b.name === brandName)) return 'truck';
-    if (ANGOLA_CAR_BRANDS.commercial.find(b => b.name === brandName)) return 'van';
-    if (ANGOLA_CAR_BRANDS.pickups.find(b => b.name === brandName)) return 'pickup';
-    return 'sedan';
   };
 
   return (
@@ -495,137 +427,202 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </section>
 
-      {/* Search Modal - Enhanced with Embedded 3D Stage */}
+      {/* Enhanced Visual Search Modal */}
       <Dialog open={searchStep > 0} onOpenChange={(open) => !open && resetSearch()}>
-        <DialogContent className="max-w-6xl w-full h-[80vh] bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white p-0 overflow-hidden flex flex-col">
+        <DialogContent className="max-w-6xl w-full h-[85vh] bg-slate-900/95 backdrop-blur-2xl border border-white/10 text-white p-0 overflow-hidden flex flex-col">
           {/* Progress Bar */}
           <div className="h-1 bg-white/10 shrink-0">
             <div className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500" style={{ width: `${(searchStep / 4) * 100}%` }}></div>
           </div>
 
-          <div className="flex flex-1 overflow-hidden">
-            {/* LEFT SIDE: 3D STAGE (Embedded) - Only visible in Steps 1 & 2 */}
-            {(searchStep === 1 || searchStep === 2) && (
-              <div className="hidden lg:block w-1/3 border-r border-white/10 relative bg-slate-950">
-                <div className="absolute inset-0">
-                  <Live3DStage 
-                    selectedBrand={selectedBrand || "Toyota"} 
-                    selectedModel={selectedModel || "Corolla"}
-                    vehicleType={vehicleType}
-                    embedded={true}
-                  />
-                </div>
-                <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-md p-4 rounded-xl border border-white/10">
-                  <p className="text-white/60 text-xs uppercase font-bold mb-1">Veículo Selecionado</p>
-                  <h3 className="text-xl font-bold text-white">{selectedBrand || "Selecione a Marca"}</h3>
-                  <p className="text-blue-400">{selectedModel || "..."}</p>
-                </div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
+            <div className="max-w-5xl mx-auto">
+              {/* Step Indicators */}
+              <div className="flex justify-center gap-6 mb-8">
+                {[
+                  { id: 1, label: "Marca" },
+                  { id: 2, label: "Modelo" },
+                  { id: 3, label: "Categoria" },
+                  { id: 4, label: "Qualidade" }
+                ].map((step) => (
+                  <div key={step.id} className="flex items-center gap-2">
+                    <div className={`flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm transition-all duration-300 ${searchStep >= step.id ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : 'bg-white/10 text-white/40'}`}>
+                      {searchStep > step.id ? '✓' : step.id}
+                    </div>
+                    <span className={`text-sm ${searchStep >= step.id ? 'text-white' : 'text-white/40'}`}>{step.label}</span>
+                  </div>
+                ))}
               </div>
-            )}
 
-            {/* RIGHT SIDE: Content */}
-            <div className={`flex-1 overflow-y-auto custom-scrollbar p-8 ${searchStep > 2 ? 'w-full' : ''}`}>
-              <div className="max-w-3xl mx-auto">
-                {/* Step Indicators */}
-                <div className="flex justify-center gap-3 mb-8">
-                  {[1, 2, 3, 4].map((step) => (
-                    <div key={step} className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold text-sm transition-all duration-300 ${searchStep >= step ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg' : 'bg-white/10 text-white/40'}`}>
-                      {searchStep > step ? '✓' : step}
-                    </div>
-                  ))}
+              {/* Step 1: Select Brand (Visual Grid) */}
+              {searchStep === 1 && (
+                <div className="animate-fadeIn">
+                  <h3 className="text-2xl font-bold text-center mb-2">Selecione a Marca do Veículo</h3>
+                  <p className="text-white/50 text-center mb-8">Escolha a marca do seu carro para continuar</p>
+                  
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {Object.entries(CAR_DATABASE.brands).map(([name, brand]) => (
+                      <button
+                        key={name}
+                        onClick={() => {
+                          setSelectedBrand(name);
+                          setSearchStep(2);
+                        }}
+                        className="group relative overflow-hidden rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/50 transition-all duration-300 aspect-[4/3]"
+                      >
+                        {/* Background Hero Image */}
+                        <div className="absolute inset-0">
+                          <img 
+                            src={brand.heroImage || GENERIC_CAR_IMAGE} 
+                            alt={name}
+                            className="w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent"></div>
+                        </div>
+                        
+                        {/* Brand Logo & Name */}
+                        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 z-10">
+                          <img 
+                            src={brand.logo} 
+                            alt={name}
+                            className="w-12 h-12 object-contain mb-2 drop-shadow-lg"
+                          />
+                          <p className="text-white font-bold text-lg drop-shadow-md">{name}</p>
+                        </div>
+                      </button>
+                    ))}
+                    {/* Fallback for other brands without specific images */}
+                    {Object.keys(CAR_DATABASE.brands).length < 15 && (
+                      <button className="p-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center">
+                        <span className="text-white/60">Outras Marcas</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
+              )}
 
-                {/* Step 1: Select Brand */}
-                {searchStep === 1 && (
-                  <div className="animate-fadeIn">
-                    <h3 className="text-2xl font-bold text-center mb-2">Selecione a Marca</h3>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                      {ALL_BRANDS.map((brand) => (
-                        <button
-                          key={brand.name}
-                          onClick={() => {
-                            setSelectedBrand(brand.name);
-                            setVehicleType(getVehicleType(brand.name));
-                            setSearchStep(2);
-                          }}
-                          className={`group p-3 rounded-xl border transition-all duration-300 hover:scale-105 ${selectedBrand === brand.name ? 'bg-blue-500/20 border-blue-500' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}
-                        >
-                          <div className="text-2xl mb-2 text-center">{brand.logo}</div>
-                          <p className="text-white/80 text-xs font-medium text-center truncate">{brand.name}</p>
-                        </button>
-                      ))}
-                    </div>
+              {/* Step 2: Select Model (Visual Grid) */}
+              {searchStep === 2 && (
+                <div className="animate-fadeIn">
+                  <h3 className="text-2xl font-bold text-center mb-2">Qual é o seu {selectedBrand}?</h3>
+                  <p className="text-white/50 text-center mb-8">Selecione o modelo visualmente</p>
+                  
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {/* Get models from CAR_DATABASE or fallback */}
+                    {(CAR_DATABASE.brands[selectedBrand]?.models || []).map((model) => (
+                      <button
+                        key={model.name}
+                        onClick={() => {
+                          setSelectedModel(model.name);
+                          setSearchStep(3);
+                        }}
+                        className="group relative overflow-hidden rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/50 transition-all duration-300 aspect-video text-left"
+                      >
+                        <img 
+                          src={model.image || GENERIC_CAR_IMAGE} 
+                          alt={model.name}
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <div className="absolute bottom-0 left-0 right-0 p-4">
+                          <p className="text-white font-bold text-lg">{model.name}</p>
+                          <p className="text-white/60 text-xs">Selecionar este modelo →</p>
+                        </div>
+                      </button>
+                    ))}
                   </div>
-                )}
 
-                {/* Step 2: Select Model */}
-                {searchStep === 2 && (
-                  <div className="animate-fadeIn">
-                    <h3 className="text-2xl font-bold text-center mb-2">Selecione o Modelo ({selectedBrand})</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {(CAR_MODELS[selectedBrand] || CAR_MODELS["Outro"] || []).map((model) => (
-                        <button
-                          key={model}
-                          onClick={() => { setSelectedModel(model); setSearchStep(3); }}
-                          className="p-4 rounded-xl border text-left hover:bg-white/10 border-white/10"
-                        >
-                          <p className="text-white font-medium">{model}</p>
-                        </button>
-                      ))}
-                    </div>
-                    <button onClick={() => setSearchStep(1)} className="mt-6 text-white/50 hover:text-white text-sm">← Voltar</button>
+                  <button 
+                    onClick={() => setSearchStep(1)}
+                    className="mt-8 text-white/50 hover:text-white flex items-center gap-2 mx-auto"
+                  >
+                    ← Escolher outra marca
+                  </button>
+                </div>
+              )}
+
+              {/* Step 3: Select Category (Visual Grid) */}
+              {searchStep === 3 && (
+                <div className="animate-fadeIn">
+                  <h3 className="text-2xl font-bold text-center mb-2">O que você procura?</h3>
+                  <p className="text-white/50 text-center mb-8">Peças para {selectedBrand} {selectedModel}</p>
+                  
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          setSelectedCategory(cat.id);
+                          setSearchStep(4);
+                        }}
+                        className="group relative overflow-hidden rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/50 transition-all duration-300 aspect-square"
+                      >
+                        <img 
+                          src={cat.image} 
+                          alt={cat.name}
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        <div className="absolute bottom-0 left-0 right-0 p-3">
+                          <p className="text-white font-bold text-sm leading-tight">{cat.name}</p>
+                        </div>
+                      </button>
+                    ))}
                   </div>
-                )}
+                  
+                  <button 
+                    onClick={() => setSearchStep(2)}
+                    className="mt-8 text-white/50 hover:text-white flex items-center gap-2 mx-auto"
+                  >
+                    ← Escolher outro modelo
+                  </button>
+                </div>
+              )}
 
-                {/* Step 3: Select Category (Full Width) */}
-                {searchStep === 3 && (
-                  <div className="animate-fadeIn">
-                    <h3 className="text-2xl font-bold text-center mb-8">Categoria da Peça</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {CATEGORIES.map((cat) => (
-                        <button
-                          key={cat.id}
-                          onClick={() => { setSelectedCategory(cat.id); setSearchStep(4); }}
-                          className="p-4 rounded-xl border text-left hover:bg-white/10 border-white/10 flex items-center gap-3"
-                        >
-                          <img src={cat.image} alt={cat.name} className="w-12 h-12 rounded-lg object-cover" />
-                          <div>
-                            <p className="text-white font-medium text-sm">{cat.name}</p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                    <button onClick={() => setSearchStep(2)} className="mt-6 text-white/50 hover:text-white text-sm">← Voltar</button>
-                  </div>
-                )}
-
-                {/* Step 4: Quality */}
-                {searchStep === 4 && (
-                  <div className="animate-fadeIn">
-                    <h3 className="text-2xl font-bold text-center mb-8">Qualidade da Peça</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      {QUALITIES.map((quality) => (
-                        <button
-                          key={quality.id}
-                          onClick={() => setSelectedQuality(quality.id)}
-                          className="p-6 rounded-2xl border text-left hover:scale-105 border-white/10 bg-white/5"
-                        >
+              {/* Step 4: Quality (Cards) */}
+              {searchStep === 4 && (
+                <div className="animate-fadeIn max-w-2xl mx-auto">
+                  <h3 className="text-2xl font-bold text-center mb-2">Preferência de Qualidade</h3>
+                  <p className="text-white/50 text-center mb-8">Escolha o tipo de peça que deseja</p>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {QUALITIES.map((quality) => (
+                      <button
+                        key={quality.id}
+                        onClick={() => setSelectedQuality(quality.id)}
+                        className="p-6 rounded-2xl border text-left transition-all duration-300 hover:scale-105 border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-between group"
+                      >
+                        <div>
                           <div className={`inline-block px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r ${quality.color} mb-3`}>
                             {quality.badge}
                           </div>
-                          <p className="text-white font-semibold text-lg">{quality.name}</p>
-                        </button>
-                      ))}
-                    </div>
-                    
-                    <div className="flex gap-3 mt-8">
-                      <Button onClick={() => { executeSearch(); setSearchStep(0); }} className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 h-12 text-lg">
-                        🔍 Buscar Peças
-                      </Button>
-                    </div>
+                          <p className="text-white font-bold text-lg">{quality.name}</p>
+                        </div>
+                        <div className="text-2xl opacity-0 group-hover:opacity-100 transition-opacity">→</div>
+                      </button>
+                    ))}
                   </div>
-                )}
-              </div>
+                  
+                  <div className="mt-8 flex gap-4">
+                    <Button 
+                      onClick={() => setSearchStep(3)}
+                      variant="outline"
+                      className="flex-1 border-white/20 text-white hover:bg-white/10"
+                    >
+                      ← Voltar
+                    </Button>
+                    <Button 
+                      onClick={() => {
+                        executeSearch();
+                        setSearchStep(0);
+                      }}
+                      className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold"
+                    >
+                      🔍 Ver Resultados
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </DialogContent>
@@ -640,21 +637,34 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               rightAds={["buyer_right_sidebar_1", "buyer_right_sidebar_extra"]}
             >
               <div className="flex justify-between items-center mb-8">
-                <h2 className="text-2xl font-bold text-white">Resultados: {filteredParts.length} peças</h2>
-                <Button onClick={resetSearch} variant="outline">Nova Busca</Button>
+                <div>
+                  <h2 className="text-2xl font-bold text-white">Resultados da Busca</h2>
+                  <p className="text-white/50 text-sm mt-1">
+                    {selectedBrand} {selectedModel} • {CATEGORIES.find(c => c.id === selectedCategory)?.name || 'Todas Categorias'}
+                  </p>
+                </div>
+                <Button onClick={resetSearch} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                  Nova Busca
+                </Button>
               </div>
+              
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {filteredParts.map((part) => (
-                  <Card key={part.id} className="group bg-white/5 border-white/10 hover:border-white/30 overflow-hidden">
+                  <Card key={part.id} className="group bg-white/5 border-white/10 hover:border-white/30 overflow-hidden transition-all hover:scale-105">
                     <div className="aspect-square overflow-hidden bg-white/5 relative">
-                      <img src={part.images?.[0] || "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=200&h=200&fit=crop"} className="w-full h-full object-cover" />
-                      <div className="absolute top-2 right-2 bg-black/60 text-white px-2 py-1 rounded text-xs">{part.quality}</div>
+                      <img 
+                        src={part.images?.[0] || "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=200&h=200&fit=crop"} 
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                      />
+                      <div className="absolute top-2 right-2 bg-black/60 text-white px-2 py-1 rounded text-xs backdrop-blur-sm">
+                        {part.quality}
+                      </div>
                     </div>
                     <div className="p-4">
-                      <p className="text-white font-medium text-sm line-clamp-2">{part.title || part.name}</p>
-                      <div className="flex justify-between items-center mt-2">
+                      <p className="text-white font-medium text-sm line-clamp-2 mb-2">{part.title || part.name}</p>
+                      <div className="flex justify-between items-center">
                         <span className="text-lg font-bold text-blue-400">{formatPrice(part.price)}</span>
-                        <Button onClick={() => addToCart(part)} size="sm">+</Button>
+                        <Button onClick={() => addToCart(part)} size="sm" className="h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700 p-0">+</Button>
                       </div>
                     </div>
                   </Card>
@@ -670,11 +680,13 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       <PartRequestsModal open={showPartRequests} onClose={() => setShowPartRequests(false)} token={token} />
       <Dialog open={showGarageModal} onOpenChange={setShowGarageModal}>
         <DialogContent className="bg-slate-900 border-white/10 text-white">
-          {/* Garage Content (Simplified) */}
-          <div className="text-center">Minha Garagem (Em Breve)</div>
+          <div className="text-center py-8">
+            <div className="text-4xl mb-4">🚗</div>
+            <h3 className="text-xl font-bold mb-2">Minha Garagem</h3>
+            <p className="text-white/50">Gerencie seus veículos aqui para buscas mais rápidas.</p>
+          </div>
         </DialogContent>
       </Dialog>
-      {/* Other modals... */}
     </div>
   );
 };
