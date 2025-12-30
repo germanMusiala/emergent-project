@@ -461,6 +461,21 @@ const ProvinceHeroBanner = ({ onSearch }) => {
             {currentProvince.description}
           </p>
 
+          {/* Car Part Image Overlay */}
+          {currentProvince.part_image && (
+            <div className={`absolute right-4 top-1/2 -translate-y-1/2 w-64 h-64 md:w-80 md:h-80 z-20 pointer-events-none transition-all duration-700 delay-300 ${isAnimating ? 'opacity-0 translate-x-[50px] rotate-12' : 'opacity-100 translate-x-0 rotate-0'}`}>
+              <div className="relative w-full h-full animate-float-slow">
+                <img 
+                  src={currentProvince.part_image} 
+                  alt="Peça Auto" 
+                  className="w-full h-full object-contain drop-shadow-2xl filter brightness-110 contrast-110"
+                />
+                {/* Glow effect behind part */}
+                <div className="absolute inset-0 bg-blue-500/20 blur-3xl rounded-full -z-10"></div>
+              </div>
+            </div>
+          )}
+
           {/* Quote Card */}
           {settings.showQuote && (
             <div className="relative mb-6">
