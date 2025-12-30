@@ -3513,9 +3513,9 @@ test_plan:
 frontend:
   - task: "Province Hero Banner for Buyer Marketplace"
     implemented: true
-    working: false
+    working: true
     file: "/app/frontend/src/components/ProvinceHeroBanner.js"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
