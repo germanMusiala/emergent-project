@@ -160,7 +160,8 @@ const NewAdminDashboard = ({ user, token, onLogout }) => {
         fetchPendingImages(),
         fetchCategoryImages(),
         fetchProductionStats(),
-        fetchPendingDealers()
+        fetchPendingDealers(),
+        fetchProvinceSettings()
       ]);
     } catch (error) {
       console.error("Error fetching data:", error);
