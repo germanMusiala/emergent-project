@@ -1508,6 +1508,128 @@ class BankadaAPITester:
         return self.test_ai_ad_zone_spec_generation()
 
     # ============================================================================
+    # PROVINCE BANNER CONTENT TESTS
+    # ============================================================================
+
+    def test_province_settings_public(self):
+        """Test public province settings endpoint"""
+        success, response = self.run_test(
+            "Public Province Settings",
+            "GET",
+            "public/province-settings",
+            200
+        )
+        if success:
+            print(f"Province settings response: {response}")
+            
+            # Verify response structure
+            if 'settings' in response and 'provinces' in response:
+                print(f"✅ Response has correct structure")
+                
+                # Check if provinces have rich data
+                provinces = response.get('provinces', [])
+                if len(provinces) > 0:
+                    luanda_province = None
+                    for province in provinces:
+                        if province.get('name') == 'Luanda':
+                            luanda_province = province
+                            break
+                    
+                    if luanda_province:
+                        print(f"✅ Found Luanda province data")
+                        
+                        # Check for rich data fields
+                        required_fields = ['name', 'image', 'quote', 'customers', 'satisfaction', 'landmark']
+                        missing_fields = []
+                        
+                        for field in required_fields:
+                            if field not in luanda_province:
+                                missing_fields.append(field)
+                        
+                        if not missing_fields:
+                            print(f"✅ Luanda province has all required rich data fields")
+                            print(f"   - Quote: {luanda_province.get('quote', 'N/A')}")
+                            print(f"   - Image: {luanda_province.get('image', 'N/A')[:50]}...")
+                            print(f"   - Customers: {luanda_province.get('customers', 'N/A')}")
+                            print(f"   - Satisfaction: {luanda_province.get('satisfaction', 'N/A')}%")
+                            print(f"   - Landmark: {luanda_province.get('landmark', 'N/A')}")
+                        else:
+                            print(f"❌ Luanda province missing fields: {missing_fields}")
+                            return False
+                    else:
+                        print(f"❌ Luanda province not found in response")
+                        return False
+                else:
+                    print(f"❌ No provinces found in response")
+                    return False
+            else:
+                print(f"❌ Response missing required structure")
+                return False
+        
+        return success
+
+    def test_province_banner_content(self):
+        """Test Province Banner content verification"""
+        print("\n🏛️ TESTING PROVINCE BANNER CONTENT")
+        print("=" * 60)
+        
+        # Test 1: Public province settings endpoint
+        success1 = self.test_province_settings_public()
+        
+        # Test 2: Initialize province settings if needed
+        if not self.super_admin_token:
+            if not self.test_super_admin_login():
+                print("❌ Cannot test admin province endpoints without admin token")
+                return success1
+        
+        success2, response2 = self.run_test(
+            "Initialize Province Settings",
+            "POST",
+            "admin/province-settings/init",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success2:
+            print(f"✅ Province settings initialized: {response2.get('message', 'No message')}")
+        
+        # Test 3: Get admin province settings
+        success3, response3 = self.run_test(
+            "Admin Province Settings",
+            "GET",
+            "admin/province-settings",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success3:
+            provinces = response3.get('provinces', [])
+            print(f"✅ Admin endpoint returned {len(provinces)} provinces")
+            
+            # Verify Luanda province has rich data
+            luanda_found = False
+            for province in provinces:
+                if province.get('name') == 'Luanda':
+                    luanda_found = True
+                    print(f"✅ Luanda province found with rich data:")
+                    print(f"   - Quote: {province.get('quote', 'N/A')}")
+                    print(f"   - Image URL: {province.get('image', 'N/A')[:50]}...")
+                    print(f"   - Customers: {province.get('customers', 'N/A')}")
+                    print(f"   - Satisfaction: {province.get('satisfaction', 'N/A')}%")
+                    print(f"   - Landmark: {province.get('landmark', 'N/A')}")
+                    print(f"   - Icon: {province.get('icon', 'N/A')}")
+                    break
+            
+            if not luanda_found:
+                print(f"❌ Luanda province not found in admin response")
+                success3 = False
+        
+        # Test 4: Verify public endpoint returns RICH data after initialization
+        success4 = self.test_province_settings_public()
+        
+        return success1 and success2 and success3 and success4
+
+    # ============================================================================
     # ADVERTISER TARGETING & BUDGET FEATURES TESTS
     # ============================================================================
 
