@@ -4723,12 +4723,12 @@ def test_quality_field_feature(tester):
         # First login as store owner
         if not self.store_owner_token:
             if not self.test_store_owner_login():
-            print("❌ Failed to login as store owner")
-            return False
-    
-    # Test creating part with quality field
-    url = f"{tester.base_url}/car-parts"
-    headers = {'Authorization': f'Bearer {tester.store_owner_token}'}
+                print("❌ Failed to login as store owner")
+                return False
+        
+        # Test creating part with quality field
+        url = f"{self.base_url}/car-parts"
+        headers = {'Authorization': f'Bearer {self.store_owner_token}'}
         
         # Create form data for part creation
         form_data = {
