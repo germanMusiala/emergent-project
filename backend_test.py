@@ -2098,6 +2098,164 @@ class BankadaAPITester:
                 campaign.get('status') in ['pendente', 'pagamento_confirmado', 'aguardando_pagamento'] 
                 for campaign in pending_campaigns
             )
+    # ============================================================================
+    # ADMIN DASHBOARD TABS TESTING
+    # ============================================================================
+
+    def test_admin_dashboard_tabs(self):
+        """Test AdminDashboard tabs functionality - Backend endpoints"""
+        print("\n🎯 TESTING ADMIN DASHBOARD TABS - BACKEND ENDPOINTS")
+        print("=" * 60)
+        
+        # Step 1: Initialize and login admin
+        if not self.test_admin_init():
+            return False
+        
+        if not self.test_super_admin_login():
+            return False
+        
+        # Step 2: Test all admin dashboard backend endpoints
+        dashboard_tests = [
+            ("📊 Dashboard Stats", self.test_admin_stats),
+            ("👥 Users Management", self.test_admin_users),
+            ("🔧 Parts Management", self.test_admin_parts_management),
+            ("💰 Transactions", self.test_admin_transactions),
+            ("⚙️ Settings", self.test_admin_settings_complete),
+        ]
+        
+        all_success = True
+        for test_name, test_func in dashboard_tests:
+            print(f"\n{test_name}")
+            print("-" * 40)
+            try:
+                success = test_func()
+                if success:
+                    print(f"✅ {test_name} - ALL TESTS PASSED")
+                else:
+                    print(f"❌ {test_name} - SOME TESTS FAILED")
+                    all_success = False
+            except Exception as e:
+                print(f"❌ {test_name} - CRASHED: {str(e)}")
+                all_success = False
+        
+        return all_success
+
+    def test_admin_parts_management(self):
+        """Test admin parts management endpoints"""
+        if not self.super_admin_token:
+            return False
+        
+        # Test 1: Get all parts
+        success1, parts = self.run_test(
+            "Get All Parts",
+            "GET",
+            "car-parts",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success1:
+            print(f"Found {len(parts)} total parts")
+            
+            # Test filtering by status
+            success2, pending_parts = self.run_test(
+                "Get Pending Parts",
+                "GET",
+                "car-parts?status=pending",
+                200,
+                token=self.super_admin_token
+            )
+            
+            success3, approved_parts = self.run_test(
+                "Get Approved Parts",
+                "GET",
+                "car-parts?status=approved",
+                200,
+                token=self.super_admin_token
+            )
+            
+            if success2 and success3:
+                print(f"Pending parts: {len(pending_parts)}, Approved parts: {len(approved_parts)}")
+            
+            return success1 and success2 and success3
+        
+        return False
+
+    def test_admin_transactions(self):
+        """Test admin transactions endpoints"""
+        if not self.super_admin_token:
+            return False
+        
+        # Test 1: Get all transactions
+        success1, transactions = self.run_test(
+            "Get All Transactions",
+            "GET",
+            "transactions",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success1:
+            print(f"Found {len(transactions)} transactions")
+            
+            # Check transaction structure
+            if len(transactions) > 0:
+                transaction = transactions[0]
+                required_fields = ['id', 'order_id', 'store_owner_id', 'amount', 'status']
+                missing_fields = [field for field in required_fields if field not in transaction]
+                
+                if not missing_fields:
+                    print("✅ Transaction structure is correct")
+                else:
+                    print(f"⚠️ Missing transaction fields: {missing_fields}")
+            
+            return True
+        
+        return False
+
+    def test_admin_settings_complete(self):
+        """Test complete admin settings functionality"""
+        if not self.super_admin_token:
+            return False
+        
+        # Test 1: Get current settings
+        success1, settings = self.run_test(
+            "Get Settings",
+            "GET",
+            "admin/settings",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success1:
+            print(f"Current settings: {settings}")
+        
+        # Test 2: Update settings
+        success2, response2 = self.run_test(
+            "Update Settings",
+            "PATCH",
+            "admin/settings",
+            200,
+            data={
+                "heroImage": "https://example.com/new-hero.jpg",
+                "primaryColor": "#1e40af"
+            },
+            token=self.super_admin_token
+        )
+        
+        # Test 3: Get advertisements
+        success3, ads = self.run_test(
+            "Get Advertisements",
+            "GET",
+            "admin/advertisements",
+            200,
+            token=self.super_admin_token
+        )
+        
+        if success3:
+            print(f"Found {len(ads)} advertisements")
+        
+        return success1 and success2 and success3
             if all_pending:
                 print(f"✅ All returned campaigns have pending status")
             else:
