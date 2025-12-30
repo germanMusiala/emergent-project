@@ -1614,6 +1614,34 @@ test_plan:
           and buyer website can display active ads with proper image data.
 
 agent_communication:
+  - agent: "testing"
+    message: |
+      ❌ ADMIN DASHBOARD BACKEND TESTING COMPLETED - AUTHENTICATION ISSUES FOUND
+      
+      🎯 TESTING FOCUS: AdminDashboard tabs backend endpoints
+      
+      📊 RESULTS SUMMARY:
+      - ✅ Parts Management: Working correctly (3/3 tests passed)
+      - ❌ Dashboard Stats: 401 "User not found" error
+      - ❌ Users Management: 401 "User not found" error  
+      - ❌ Transactions: 401 "User not found" error
+      - ❌ Settings Management: 401 "User not found" error
+      - ❌ Advertisements: 401 "User not found" error
+      
+      🔍 ROOT CAUSE:
+      - Super admin authentication working (admin@bankada7.ao)
+      - JWT token generated successfully
+      - Inconsistent authentication handling between endpoints
+      - Some endpoints work with super_admin token, others fail with "User not found"
+      
+      🔧 REQUIRED FIXES:
+      1. Fix authentication handling for admin endpoints (/api/admin/stats, /api/admin/users, /api/transactions, /api/admin/settings, /api/admin/advertisements)
+      2. Ensure consistent token validation across all admin endpoints
+      3. Verify user lookup logic for admin operations
+      
+      📊 SUCCESS RATE: 45.5% (5/11 tests passed)
+      
+      ⚠️ CRITICAL: Admin dashboard functionality partially broken. Main agent needs to fix authentication issues before frontend testing.
   - agent: "main"
     message: |
       ✅ BOLD PROMINENT LOGO - ENHANCED FOR VISUAL BALANCE
