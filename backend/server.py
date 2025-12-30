@@ -5607,8 +5607,8 @@ async def update_province(
     icon: Optional[str] = Form(None),
     isActive: Optional[bool] = Form(None),
     image: Optional[UploadFile] = File(None),
-    current_user: dict = Depends(get_current_admin)
     part_image: Optional[UploadFile] = File(None),
+    current_user: dict = Depends(get_current_admin)
 ):
     """Update a province's settings"""
     # Get existing province data
