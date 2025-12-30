@@ -217,8 +217,8 @@ class BankadaAPITester:
 
     def test_admin_settings(self):
         """Test admin settings"""
-        if not self.admin_token:
-            print("❌ Admin token not available")
+        if not self.super_admin_token:
+            print("❌ Super Admin token not available")
             return False
         
         success, response = self.run_test(
@@ -226,14 +226,14 @@ class BankadaAPITester:
             "GET",
             "admin/settings",
             200,
-            token=self.admin_token
+            token=self.super_admin_token
         )
         return success
 
     def test_admin_advertisements(self):
         """Test admin advertisements"""
-        if not self.admin_token:
-            print("❌ Admin token not available")
+        if not self.super_admin_token:
+            print("❌ Super Admin token not available")
             return False
         
         success, response = self.run_test(
@@ -241,7 +241,7 @@ class BankadaAPITester:
             "GET",
             "admin/advertisements",
             200,
-            token=self.admin_token
+            token=self.super_admin_token
         )
         return success
 
