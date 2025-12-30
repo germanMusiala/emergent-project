@@ -2257,7 +2257,6 @@ class BankadaAPITester:
         
         return success1 and success2 and success3
 
-    def test_service_worker_verification(self):
     def print_results(self):
         """Print final test results"""
         print("\n" + "=" * 60)
