@@ -40,6 +40,14 @@ class DatabaseContentAnalyzer:
                     model = part.get('car_model', 'Unknown')
                     category = part.get('category', 'Other')
                     
+                    # Handle None values
+                    if brand is None:
+                        brand = 'Unknown'
+                    if model is None:
+                        model = 'Unknown'
+                    if category is None:
+                        category = 'Other'
+                    
                     brand_models[brand].add(model)
                     brand_counts[brand] += 1
                     categories[category] += 1
