@@ -11,8 +11,8 @@ export const CAR_DATABASE = {
         { name: "Hilux", image: "https://images.unsplash.com/photo-1629897048514-3dd7211dc753?w=500&h=300&fit=crop" },
         { name: "Corolla", image: "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=500&h=300&fit=crop" },
         { name: "Land Cruiser", image: "https://images.unsplash.com/photo-1594502184342-28efcb7a3a63?w=500&h=300&fit=crop" },
-        { name: "Prado", image: "https://images.unsplash.com/photo-1594502184342-28efcb7a3a63?w=500&h=300&fit=crop" }, // Placeholder similar to LC
-        { name: "Yaris", image: "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=500&h=300&fit=crop" }, // Placeholder
+        { name: "Prado", image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=500&h=300&fit=crop" },
+        { name: "Yaris", image: "https://images.unsplash.com/photo-1609526381923-38814a160b21?w=500&h=300&fit=crop" }, // Placeholder
         { name: "Hiace", image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500&h=300&fit=crop" },
         { name: "Fortuner", image: "https://images.unsplash.com/photo-1629897048514-3dd7211dc753?w=500&h=300&fit=crop" }
       ]
@@ -30,11 +30,11 @@ export const CAR_DATABASE = {
     },
     "Mitsubishi": {
       logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Mitsubishi_logo.svg/1200px-Mitsubishi_logo.svg.png",
-      heroImage: "https://images.unsplash.com/photo-1626077778727-482110521e4e?w=500&h=300&fit=crop", // L200 style
+      heroImage: "https://images.unsplash.com/photo-1626077778727-482110521e4e?w=500&h=300&fit=crop", // L200
       models: [
         { name: "L200", image: "https://images.unsplash.com/photo-1626077778727-482110521e4e?w=500&h=300&fit=crop" },
-        { name: "Pajero", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" }, // SUV placeholder
-        { name: "Outlander", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" },
+        { name: "Pajero", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" },
+        { name: "Outlander", image: "https://images.unsplash.com/photo-1605218427306-0343d613808d?w=500&h=300&fit=crop" },
         { name: "Canter", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }
       ]
     },
@@ -83,7 +83,7 @@ export const CAR_DATABASE = {
     },
     "Nissan": {
       logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Nissan_logo.png/1200px-Nissan_logo.png",
-      heroImage: "https://images.unsplash.com/photo-1571127236794-81c0bbfe1ce3?w=500&h=300&fit=crop", // Patrol style
+      heroImage: "https://images.unsplash.com/photo-1571127236794-81c0bbfe1ce3?w=500&h=300&fit=crop", // Patrol
       models: [
         { name: "Patrol", image: "https://images.unsplash.com/photo-1571127236794-81c0bbfe1ce3?w=500&h=300&fit=crop" },
         { name: "Navara", image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=500&h=300&fit=crop" },
@@ -93,7 +93,7 @@ export const CAR_DATABASE = {
     },
     "Volkswagen": {
       logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Volkswagen_logo_2019.svg/1200px-Volkswagen_logo_2019.svg.png",
-      heroImage: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=500&h=300&fit=crop", // Amarok style
+      heroImage: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=500&h=300&fit=crop", // Amarok
       models: [
         { name: "Amarok", image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=500&h=300&fit=crop" },
         { name: "Polo", image: "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?w=500&h=300&fit=crop" },
@@ -116,7 +116,8 @@ export const CAR_DATABASE = {
       heroImage: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=500&h=300&fit=crop",
       models: [
         { name: "Spark", image: "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?w=500&h=300&fit=crop" },
-        { name: "N300", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }
+        { name: "N300", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" },
+        { name: "Captiva", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" }
       ]
     },
     "Honda": {
@@ -144,6 +145,106 @@ export const CAR_DATABASE = {
         { name: "FH", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" },
         { name: "FMX", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }
       ]
+    },
+    // --- NEW BRANDS ADDED BELOW ---
+    "Peugeot": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Peugeot_Logo.svg/1200px-Peugeot_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&h=300&fit=crop", // Placeholder
+      models: [
+        { name: "208", image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&h=300&fit=crop" },
+        { name: "3008", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Renault": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Renault_2007_logo.svg/1200px-Renault_2007_logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1503376763036-066120622c74?w=500&h=300&fit=crop",
+      models: [
+        { name: "Clio", image: "https://images.unsplash.com/photo-1503376763036-066120622c74?w=500&h=300&fit=crop" },
+        { name: "Duster", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" },
+        { name: "Master", image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Fiat": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Fiat_Logo_2006.svg/1200px-Fiat_Logo_2006.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?w=500&h=300&fit=crop",
+      models: [
+        { name: "Ducato", image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500&h=300&fit=crop" },
+        { name: "500", image: "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Jeep": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Jeep_Logo.svg/1200px-Jeep_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop",
+      models: [
+        { name: "Wrangler", image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&h=300&fit=crop" },
+        { name: "Grand Cherokee", image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Isuzu Trucks": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Isuzu_Motors_Logo.svg/1200px-Isuzu_Motors_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=500&h=300&fit=crop",
+      models: [
+        { name: "D-Max", image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=500&h=300&fit=crop" },
+        { name: "N Series", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Chery": {
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/2/22/Chery_logo.svg/1200px-Chery_logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&h=300&fit=crop",
+      models: [
+        { name: "Tiggo", image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Geely": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Geely_Logo.svg/1200px-Geely_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&h=300&fit=crop",
+      models: [
+        { name: "Coolray", image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&h=300&fit=crop" }
+      ]
+    },
+    "JAC": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/JAC_Motors_Logo.svg/1200px-JAC_Motors_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=500&h=300&fit=crop",
+      models: [
+        { name: "T6", image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=500&h=300&fit=crop" },
+        { name: "Sunray", image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Foton": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Foton_Motor_Logo.svg/1200px-Foton_Motor_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop",
+      models: [
+        { name: "Tunland", image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=500&h=300&fit=crop" },
+        { name: "Auman", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Scania": {
+      logo: "https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Scania_Logo_2017.svg/1200px-Scania_Logo_2017.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop",
+      models: [{ name: "R Series", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }]
+    },
+    "MAN": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/MAN_Logo.svg/1200px-MAN_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop",
+      models: [{ name: "TGX", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }]
+    },
+    "Iveco": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Iveco_logo.svg/1200px-Iveco_logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop",
+      models: [
+        { name: "Daily", image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500&h=300&fit=crop" },
+        { name: "Stralis", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }
+      ]
+    },
+    "Dongfeng": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Dongfeng_Motor_logo.svg/1200px-Dongfeng_Motor_logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop",
+      models: [{ name: "DFL", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }]
+    },
+    "Sinotruk": {
+      logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Sinotruk_Logo.svg/1200px-Sinotruk_Logo.svg.png",
+      heroImage: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop",
+      models: [{ name: "Howo", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=500&h=300&fit=crop" }]
     }
   }
 };
