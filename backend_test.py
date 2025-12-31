@@ -6128,6 +6128,7 @@ if __name__ == "__main__":
         print("=" * 60)
         
         verification_tests = [
+            ("Visual Selection Flow Backend Support", self.test_visual_selection_flow_backend_support),
             ("New Ad Zones Verification", self.test_new_ad_zones_verification),
             ("Bulk Search Endpoint", self.test_bulk_search_endpoint),
         ]
@@ -6150,13 +6151,14 @@ if __name__ == "__main__":
     tester = BankadaAPITester()
     
     # Run verification tests for the review request
-    print("🎯 TESTING BANKADA AD ZONES VERIFICATION")
+    print("🎯 TESTING VISUAL SELECTION FLOW BACKEND SUPPORT")
     print("=" * 60)
-    print("Testing specific requirements from review request:")
-    print("1. Check /api/admin/ad-zones (admin token required)")
-    print("2. Look for 'Sidebar Esquerda Extra', 'Sidebar Direita Extra', 'Banner Rodapé', 'Grid Interstitial'")
-    print("3. Verify they have 'status': 'disponivel'")
-    print("4. Verify /api/buyer/bulk-search endpoint exists")
+    print("Testing backend support for Visual Selection Flow:")
+    print("1. Check if backend has data for target brands (Volvo, Scania, MAN, Chery, Geely, JAC, Foton)")
+    print("2. Verify brand filtering works correctly")
+    print("3. Check model availability for each brand")
+    print("4. Test fallback behavior for unknown brands")
+    print("5. Verify 'Other' category support")
     print("=" * 60)
     
     success = tester.run_verification_tests_only()
