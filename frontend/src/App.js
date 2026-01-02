@@ -344,6 +344,9 @@ function App() {
             </ProtectedRoute>
           } />
 
+          {/* Redirect legacy/alias route */}
+          <Route path="/store-owner" element={<Navigate to="/store" />} />
+
           {/* Legal Pages - Public Access */}
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
