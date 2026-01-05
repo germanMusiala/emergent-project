@@ -60,6 +60,32 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
           </div>
         </div>
 
+        {/* Login Tabs */}
+        <div className="flex mb-6 border-b border-slate-200">
+          <button
+            className={`flex-1 pb-3 text-sm font-medium transition-colors relative ${
+              isLogin ? "text-blue-600" : "text-slate-500 hover:text-slate-700"
+            }`}
+            onClick={() => setIsLogin(true)}
+          >
+            {t.login}
+            {isLogin && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+            )}
+          </button>
+          <button
+            className={`flex-1 pb-3 text-sm font-medium transition-colors relative ${
+              !isLogin ? "text-blue-600" : "text-slate-500 hover:text-slate-700"
+            }`}
+            onClick={() => setIsLogin(false)}
+          >
+            {t.register}
+            {!isLogin && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+            )}
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <Label htmlFor="phone" className="text-slate-700 font-medium">{t.phone}</Label>
