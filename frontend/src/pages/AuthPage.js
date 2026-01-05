@@ -162,17 +162,6 @@ const AuthPage = ({ onLogin, language, toggleLanguage }) => {
           </Button>
         </form>
 
-        <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-blue-600 hover:text-blue-700 font-medium text-sm"
-            data-testid="toggle-auth-mode-btn"
-          >
-            {isLogin ? `${t.register}?` : `${t.login}?`}
-          </button>
-        </div>
-
         {/* Admin Access Link */}
         <div className="mt-6 pt-6 border-t border-slate-200">
           <a
