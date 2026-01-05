@@ -136,6 +136,25 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               </div>
             </div>
 
+            {/* Navigation - Restored & Visible */}
+            <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar mx-2 md:mx-4">
+              {[
+                { label: "Buscar Peças", action: () => setSearchStep(1), icon: "🔍" },
+                { label: "Carros", action: () => navigate('/carros'), icon: "🚗" },
+                { label: "Minha Garagem", action: () => setShowGarageModal(true), icon: "🏠" },
+                { label: "IA Diagnóstico", action: () => setShowAISearch(true), icon: "🤖" }
+              ].map((item, idx) => (
+                <button
+                  key={idx}
+                  onClick={item.action}
+                  className="px-3 py-2 text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-300 whitespace-nowrap flex items-center gap-1.5"
+                >
+                  <span>{item.icon}</span>
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
             <div className="flex items-center gap-4">
               <Button onClick={() => setShowBulkUpload(true)} variant="outline" className="border-white/20 text-white hover:bg-white/10 hidden md:flex">
                 📄 Upload Lista
