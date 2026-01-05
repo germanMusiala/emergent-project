@@ -182,9 +182,8 @@ class AdvertiserAnalyticsTest:
         success_renewal, renewal = self.run_test(
             "Campaign Renewal",
             "POST",
-            f"advertiser/campaigns/{campaign_id}/renew",
+            f"advertiser/campaigns/{campaign_id}/renew?duration_days=14",
             200,
-            data={"duration_days": 14},
             token=self.advertiser_token
         )
         
