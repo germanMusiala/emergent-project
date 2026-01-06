@@ -55,59 +55,61 @@ const AdvancedSearchBar = ({ onSearch }) => {
         </div>
       </div>
 
-      {/* Vehicle Fitment Bar & Quality Filter */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        {/* Brand */}
-        <select
-          value={brand}
-          onChange={(e) => {
-            setBrand(e.target.value);
-            setModel(""); // Reset model when brand changes
-          }}
-          className="h-12 px-4 rounded-xl bg-slate-800/80 border border-white/10 text-white focus:ring-2 focus:ring-blue-500 cursor-pointer"
-        >
-          <option value="">All Brands</option>
-          {Object.keys(CAR_DATABASE.brands).map((b) => (
-            <option key={b} value={b}>{b}</option>
-          ))}
-        </select>
+      {/* Vehicle Fitment Bar & Quality Filter - Conditional Display */}
+      {query.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          {/* Brand */}
+          <select
+            value={brand}
+            onChange={(e) => {
+              setBrand(e.target.value);
+              setModel(""); // Reset model when brand changes
+            }}
+            className="h-12 px-4 rounded-xl bg-slate-800/80 border border-white/10 text-white focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          >
+            <option value="">Marca (Todos)</option>
+            {Object.keys(CAR_DATABASE.brands).map((b) => (
+              <option key={b} value={b}>{b}</option>
+            ))}
+          </select>
 
-        {/* Model */}
-        <select
-          value={model}
-          onChange={(e) => setModel(e.target.value)}
-          disabled={!brand}
-          className={`h-12 px-4 rounded-xl border border-white/10 text-white focus:ring-2 focus:ring-blue-500 cursor-pointer ${
-            !brand ? 'bg-slate-800/40 text-white/30 cursor-not-allowed' : 'bg-slate-800/80'
-          }`}
-        >
-          <option value="">All Models</option>
-          {models.map((m) => (
-            <option key={m.name} value={m.name}>{m.name}</option>
-          ))}
-        </select>
+          {/* Model */}
+          <select
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            disabled={!brand}
+            className={`h-12 px-4 rounded-xl border border-white/10 text-white focus:ring-2 focus:ring-blue-500 cursor-pointer ${
+              !brand ? 'bg-slate-800/40 text-white/30 cursor-not-allowed' : 'bg-slate-800/80'
+            }`}
+          >
+            <option value="">Modelo (Todos)</option>
+            {models.map((m) => (
+              <option key={m.name} value={m.name}>{m.name}</option>
+            ))}
+          </select>
 
-        {/* Year (Simple text or dropdown range) */}
-        <Input
-          type="text"
-          placeholder="Year (e.g. 2020)"
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          className="h-12 bg-slate-800/80 border-white/10 text-white"
-        />
+          {/* Year (Simple text or dropdown range) */}
+          <Input
+            type="text"
+            placeholder="Ano (ex: 2020)"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            className="h-12 bg-slate-800/80 border-white/10 text-white"
+          />
 
-        {/* Quality */}
-        <select
-          value={quality}
-          onChange={(e) => setQuality(e.target.value)}
-          className="h-12 px-4 rounded-xl bg-slate-800/80 border border-white/10 text-white focus:ring-2 focus:ring-blue-500 cursor-pointer"
-        >
-          <option value="">All Qualities</option>
-          {QUALITIES.map((q) => (
-            <option key={q.value} value={q.value}>{q.label}</option>
-          ))}
-        </select>
-      </div>
+          {/* Quality */}
+          <select
+            value={quality}
+            onChange={(e) => setQuality(e.target.value)}
+            className="h-12 px-4 rounded-xl bg-slate-800/80 border border-white/10 text-white focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          >
+            <option value="">Qualidade (Todas)</option>
+            {QUALITIES.map((q) => (
+              <option key={q.value} value={q.value}>{q.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
   );
 };
