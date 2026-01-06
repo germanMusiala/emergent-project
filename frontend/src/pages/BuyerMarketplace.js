@@ -513,10 +513,12 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
               </ul>
             </div>
             <div>
-              <h4 className="text-white font-semibold mb-4">Legal</h4>
+              <h4 className="text-white font-semibold mb-4">Legal & Segurança</h4>
               <ul className="space-y-2">
                 <li><a href="/privacy" className="text-white/50 hover:text-white text-sm transition-colors">Privacidade</a></li>
                 <li><a href="/terms" className="text-white/50 hover:text-white text-sm transition-colors">Termos de Uso</a></li>
+                <li><a href="/warranty" className="text-white/50 hover:text-white text-sm transition-colors">Política de Garantia</a></li>
+                <li><a href="/security" className="text-white/50 hover:text-white text-sm transition-colors">Segurança</a></li>
               </ul>
             </div>
             <div>
