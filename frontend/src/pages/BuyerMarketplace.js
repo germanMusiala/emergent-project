@@ -296,8 +296,8 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         <BannerAd position="main_hero_banner" className="rounded-2xl overflow-hidden" />
       </div>
 
-      {/* Featured Cars */}
-      <FeaturedCarsCarousel />
+      {/* Featured Cars - Hidden when searching */}
+      {!isSearching && <FeaturedCarsCarousel />}
 
       {/* Hero Search Section */}
       <section ref={heroRef} className={`relative py-12 px-4 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
