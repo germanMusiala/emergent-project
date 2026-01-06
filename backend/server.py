@@ -5902,10 +5902,25 @@ async def search_car_parts(
     # Note: car_year might need to be fuzzy or range if stored as string/int
     # Assuming exact match or regex for now if year is part of model string
     if car_year:
-        # If year is stored separately
-        # filter_query["car_year"] = car_year
-        # Or if it's part of title/description
-        pass 
+        # Search for year in car_model, title, or description
+        year_regex = {"$regex": car_year, "$options": "i"}
+        # If we had a specific year field, we'd use it. Since we don't, we fuzzy search.
+        if "$or" in filter_query:
+            # Combine with existing OR if present (this is tricky with MongoDB structure)
+            # Easier: Add an AND condition
+            filter_query["$and"] = filter_query.get("$and", []) + [{
+                "$or": [
+                    {"car_model": year_regex},
+                    {"title": year_regex},
+                    {"description": year_regex}
+                ]
+            }]
+        else:
+            filter_query["$or"] = [
+                {"car_model": year_regex},
+                {"title": year_regex},
+                {"description": year_regex}
+            ] 
         
     if quality:
         filter_query["quality"] = quality
