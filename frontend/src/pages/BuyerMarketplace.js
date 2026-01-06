@@ -127,7 +127,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
 
   // Advanced Search Handler (from Search Bar)
   const handleAdvancedSearch = async (filters) => {
-    setIsSearching(true);
+    // Determine if we are searching (any filter active or query present)
+    const hasActiveSearch = !!filters.q || !!filters.car_brand || !!filters.car_model || !!filters.quality;
+    setIsSearching(hasActiveSearch);
+    
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -140,8 +143,10 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
       const response = await axios.get(`${API}/car-parts/search?${params.toString()}`);
       setFilteredParts(response.data);
       
-      // Scroll to results
-      document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' });
+      // Scroll to results only if searching
+      if (hasActiveSearch) {
+        document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' });
+      }
     } catch (error) {
       console.error("Search error:", error);
       toast.error("Erro na pesquisa");
