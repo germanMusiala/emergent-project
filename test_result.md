@@ -1900,6 +1900,42 @@ agent_communication:
       Once authentication is fixed, the Province Hero Banner should be fully testable.
   - agent: "testing"
     message: |
+      ✅ TRUST & SAFETY INFORMATION AND FOOTER LINKS VERIFICATION COMPLETED
+      
+      🎯 REVIEW REQUEST: Verify Trust & Safety Information section and Footer links
+      
+      📊 VERIFICATION RESULTS (2/2 requirements verified - 100%):
+      
+      1️⃣ TRUST & SAFETY INFORMATION SECTION - ✅ FULLY VERIFIED:
+      - ✅ Section found in BuyerMarketplace.js at lines 433-486
+      - ✅ Located above the footer (footer starts at line 488)
+      - ✅ Contains 4 trust elements with proper styling:
+        * 💎 Qualidade Garantida - Quality assurance information
+        * 🔒 Pagamento 100% Seguro - Secure payment information
+        * 🛡️ Garantia e Proteção - Warranty and protection details
+        * 🚚 Entrega em Todo Angola - Delivery coverage information
+      - ✅ Section has proper CSS classes: bg-slate-900 border-t border-white/10 py-12 px-4
+      - ✅ Grid layout with responsive design (grid-cols-1 md:grid-cols-4)
+      
+      2️⃣ FOOTER LINKS VERIFICATION - ✅ FULLY VERIFIED:
+      - ✅ "Política de Garantia" link found at line 520
+      - ✅ "Segurança" link found at line 521
+      - ✅ Both links are in the "Legal & Segurança" section (lines 516-523)
+      - ✅ Links have proper href attributes (/warranty and /security)
+      - ✅ Links have proper CSS styling with hover effects
+      
+      🎯 SUCCESS CRITERIA VERIFICATION:
+      - ✅ Trust & Safety Information section present above footer ✓
+      - ✅ Footer includes "Política de Garantia" link ✓
+      - ✅ Footer includes "Segurança" link ✓
+      - ✅ Content/code presence verified (no visual testing required) ✓
+      
+      🎉 CONCLUSION:
+      Both requirements from the review request have been successfully verified.
+      Trust & Safety Information section is properly positioned above the footer,
+      and the footer contains the required "Política de Garantia" and "Segurança" links.
+  - agent: "testing"
+    message: |
       ✅ PROVINCE BANNER BACKEND API TESTING COMPLETED SUCCESSFULLY
       
       📊 TESTING RESULTS: All review request requirements verified (4/4 tests passed - 100%)
