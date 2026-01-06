@@ -430,6 +430,61 @@ const BuyerMarketplace = ({ user, onLogout, language, toggleLanguage, token }) =
         </div>
       </section>
 
+      {/* Trust & Safety Information */}
+      <section className="bg-slate-900 border-t border-white/10 py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center text-2xl flex-shrink-0">
+                💎
+              </div>
+              <div>
+                <h4 className="text-white font-bold mb-1">Qualidade Garantida</h4>
+                <p className="text-white/50 text-sm">
+                  Todas as peças passam por rigoroso controle de qualidade. Trabalhamos apenas com fornecedores certificados.
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center text-2xl flex-shrink-0">
+                🔒
+              </div>
+              <div>
+                <h4 className="text-white font-bold mb-1">Pagamento 100% Seguro</h4>
+                <p className="text-white/50 text-sm">
+                  Seus dados são protegidos com criptografia SSL de ponta a ponta. Transações monitoradas 24/7.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center text-2xl flex-shrink-0">
+                🛡️
+              </div>
+              <div>
+                <h4 className="text-white font-bold mb-1">Garantia e Proteção</h4>
+                <p className="text-white/50 text-sm">
+                  Garantia de 30 dias para todas as peças. Reembolso integral em caso de defeito ou incompatibilidade.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center text-2xl flex-shrink-0">
+                🚚
+              </div>
+              <div>
+                <h4 className="text-white font-bold mb-1">Entrega em Todo Angola</h4>
+                <p className="text-white/50 text-sm">
+                  Rede logística abrangente cobrindo as 18 províncias. Rastreamento em tempo real do seu pedido.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="py-12 px-4 border-t border-white/10 bg-slate-950">
         <div className="max-w-7xl mx-auto">
